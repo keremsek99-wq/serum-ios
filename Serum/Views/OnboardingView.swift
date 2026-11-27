@@ -74,6 +74,7 @@ struct OnboardingView: View {
                         halfLifeDays: preset.halfLifeDays
                     )
                 )
+                try? context.save()
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(!isReady)

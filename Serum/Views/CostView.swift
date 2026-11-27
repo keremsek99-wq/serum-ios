@@ -122,6 +122,7 @@ struct CostView: View {
                     Button("Kutuyu kaydet") {
                         guard let price = parsedPrice else { return }
                         context.insert(SupplyBox(doseText: medication.doseText, vialCount: vialCount, pricePaid: price))
+                        try? context.save()
                         priceText = ""
                     }
                     .buttonStyle(PrimaryButtonStyle())

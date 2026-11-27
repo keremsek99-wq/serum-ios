@@ -167,6 +167,8 @@ struct HomeView: View {
 
     private func logDose() {
         context.insert(DoseLog(medicationName: medication.name, doseText: medication.doseText))
+        // Otomatik kaydi beklemeden diske yaz: kayittan hemen sonra uygulama kapatilirsa veri kaybolmasin.
+        try? context.save()
     }
 }
 

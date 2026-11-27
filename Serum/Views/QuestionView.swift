@@ -42,6 +42,7 @@ struct QuestionView: View {
                             guard let kg = Weight.parse(weightText) else { return }
                             context.insert(WeightEntry(kg: kg))
                             context.insert(DailyAnswer(questionID: question.id, answer: "Tartıldım"))
+                            try? context.save()
                             picked = "Tartıldım"
                         }
                         .buttonStyle(PrimaryButtonStyle())
@@ -58,6 +59,7 @@ struct QuestionView: View {
                             guard picked == nil else { return }
                             picked = option
                             context.insert(DailyAnswer(questionID: question.id, answer: option))
+                            try? context.save()
                         } label: {
                             Text(option.uppercased(with: Locale(identifier: "tr_TR")))
                                 .font(Theme.display(26))
