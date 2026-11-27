@@ -10,17 +10,39 @@ targets:
     sources: [Serum]
     scheme:
       testTargets:
+        - SerumTests
         - SerumUITests
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum
+        # Individual team: Kerem Sekerci. Simulator CI passes CODE_SIGNING_ALLOWED=NO.
+        DEVELOPMENT_TEAM: Y2QMC43SDB
+        CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_CFBundleDisplayName: Serum
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_TESTABILITY: YES
+  SerumTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [SerumTests]
+    dependencies:
+      - target: Serum
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum.tests
+        DEVELOPMENT_TEAM: Y2QMC43SDB
+        CODE_SIGN_STYLE: Automatic
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Serum.app/Serum"
+        BUNDLE_LOADER: "$(TEST_HOST)"
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
   SerumUITests:
@@ -33,6 +55,8 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum.uitests
+        DEVELOPMENT_TEAM: Y2QMC43SDB
+        CODE_SIGN_STYLE: Automatic
         TEST_TARGET_NAME: Serum
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"

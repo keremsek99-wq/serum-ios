@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -49,6 +50,8 @@ jobs:
             -destination "id=$UDID" \
             -configuration Debug \
             -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
             | tee build.log
 
       - name: Summarize warnings and errors

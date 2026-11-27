@@ -96,7 +96,7 @@ struct PhaseView: View {
                     .padding(.top, 10)
                 Button("Dozu güncelle") {
                     guard !trimmedDose.isEmpty else { return }
-                    medication.doseText = trimmedDose
+                    medication.adoptDose(trimmedDose)
                     if context.saveReporting() {
                         newDose = ""
                     } else {
@@ -107,7 +107,7 @@ struct PhaseView: View {
                 .disabled(trimmedDose.isEmpty)
                 .opacity(trimmedDose.isEmpty ? 0.4 : 1)
                 .padding(.top, 10)
-                Text("Serum doz önermez. Doktorunun söylediği dozu yaz; sonraki kayıtlar bu dozla tutulur, öncekiler değişmez.")
+                Text("Serum doz önermez. Doktorunun söylediği dozu yaz. Bugünden sonraki kayıtlar bu dozla tutulur. Dün yaptım, değişiklikten önceki dozu kullanır.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 8)

@@ -131,7 +131,9 @@ struct DossierPaper: View {
                 }
                 .font(.system(size: 12, weight: .semibold))
                 .padding(.vertical, 6)
-                Rectangle().fill(ink).frame(height: 1)
+                GridRow {
+                    Rectangle().fill(ink).frame(height: 1).gridCellColumns(4)
+                }
 
                 ForEach(steps) { step in
                     GridRow {
@@ -142,7 +144,9 @@ struct DossierPaper: View {
                     }
                     .font(.system(size: 12))
                     .padding(.vertical, 8)
-                    Rectangle().fill(rule).frame(height: 1)
+                    GridRow {
+                        Rectangle().fill(rule).frame(height: 1).gridCellColumns(4)
+                    }
                 }
 
                 GridRow {

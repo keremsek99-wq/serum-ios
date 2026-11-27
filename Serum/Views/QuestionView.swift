@@ -45,10 +45,14 @@ struct QuestionView: View {
                     if picked == nil {
                         Button("Kaydet") {
                             guard let kg = Weight.parse(weightText) else { return }
-                            // Gunde tek tarti: bugun kayit varsa uzerine yazilir.
-                            if let today = weights.first(where: { Calendar.current.isDateInToday($0.date) }) {
-                                today.kg = kg
-                                today.date = .now
+                            // Gunde tek tarti: ayni gunun kayitlarindan yalnizca sonuncusu kalir.
+                            let plan = WeightDay.sameDayIndexes(in: weights.map(\.date), on: .now)
+                            if let keep = plan.keep {
+                                let keeper = weights[keep]
+                                let extras = plan.drop.map { weights[$0] }
+                                keeper.kg = kg
+                                keeper.date = .now
+                                for extra in extras { context.delete(extra) }
                             } else {
                                 context.insert(WeightEntry(kg: kg))
                             }
