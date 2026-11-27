@@ -23,33 +23,8 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
-      - name: Build for iOS Simulator (no signing)
+      - name: Pick simulator
         run: |
-          set -o pipefail
-          xcodebuild build \
-            -project Serum.xcodeproj \
-            -scheme Serum \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -configuration Debug \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            | tee build.log
-
-      - name: Summarize warnings and errors
-        if: always()
-        run: |
-          {
-            echo '### Build log summary'
-            echo '```'
-            grep -E "(warning|error):" build.log | sort -u | head -60 || true
-            grep -E "BUILD (SUCCEEDED|FAILED)" build.log || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Capture simulator screenshots
-        run: |
-          set -euo pipefail
           UDID=$(xcrun simctl list devices available -j | python3 -c "
           import json, sys
           devices = json.load(sys.stdin)['devices']
@@ -62,8 +37,36 @@ jobs:
                       sys.exit(0)
           sys.exit('no iPhone 16 simulator found')
           ")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
           echo "Simulator: $UDID"
-          xcrun simctl boot "$UDID"
+
+      - name: Build and run UI tests
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Serum.xcodeproj \
+            -scheme Serum \
+            -destination "id=$UDID" \
+            -configuration Debug \
+            -derivedDataPath build \
+            | tee build.log
+
+      - name: Summarize warnings and errors
+        if: always()
+        run: |
+          {
+            echo '### Build log summary'
+            echo '```'
+            grep -E "(warning|error):" build.log | sort -u | head -60 || true
+            grep -E "(Test Case .* (passed|failed)|\*\* TEST (SUCCEEDED|FAILED)|BUILD FAILED)" build.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Capture simulator screenshots
+        if: always()
+        run: |
+          set -euo pipefail
+          xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Serum.app
           mkdir -p shots
@@ -82,6 +85,7 @@ jobs:
           shot 05-chapter -seedState midweek -openSheet chapter
 
       - name: Publish screenshots to ci-screenshots branch
+        if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
