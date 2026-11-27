@@ -58,4 +58,19 @@ final class SerumUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Toplam harcama gorunmeli")
         XCTAssertTrue(app.staticTexts["Son flakon. Yeni kutuyu bu hafta al."].exists, "4 flakondan 3'u kullanildi, 1 kalmali")
     }
+
+    /// Doktor dosyasi iki doz basamagini ve toplam kilo degisimini dogru hesaplar.
+    func testDossierShowsDoseStepsAndTotals() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedState", "dossier", "-openSheet", "dossier"]
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["TEDAVİ ÖZETİ"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts["2,5 mg"].exists, "Ilk doz basamagi gorunmeli")
+        XCTAssertTrue(app.staticTexts["4 doz"].exists)
+        XCTAssertTrue(app.staticTexts["7 doz"].exists)
+        XCTAssertTrue(app.staticTexts["\u{2212}2,9 kg"].exists, "2,5 mg basamaginda 97,7 -> 94,8")
+        XCTAssertTrue(app.staticTexts["\u{2212}4,5 kg"].exists, "5 mg basamaginda 94,8 -> 90,3")
+        XCTAssertTrue(app.staticTexts["\u{2212}7,4 kg"].exists, "Toplam 97,7 -> 90,3")
+    }
 }
