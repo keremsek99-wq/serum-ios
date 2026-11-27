@@ -109,6 +109,7 @@ final class SerumUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 30), "Doz kaydi yeniden acilista korunmali")
         XCTAssertFalse(app.buttons["TİRZEPATİD"].exists, "Kurulum ekrani tekrar gelmemeli")
+        XCTAssertEqual(app.buttons["Stok"].value as? String, "3 flakon", "Kutudan once ayni gun kaydedilen doz stoktan dusmeli")
         app.buttons["Stok"].tap()
         XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Kutu kaydi yeniden acilista korunmali")
     }
@@ -132,5 +133,51 @@ final class SerumUITests: XCTestCase {
         let updated = NSPredicate(format: "value CONTAINS %@", "DENGE")
         expectation(for: updated, evaluatedWith: phaseButton)
         waitForExpectations(timeout: 10)
+    }
+
+    /// Doz degistirilince sonraki kayit yeni dozla tutulur ve doktor dosyasinda ayri basamak olur.
+    func testDoseChangeCreatesNewDossierStep() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedState", "doseDay"]
+        app.launch()
+
+        let phaseButton = app.buttons["Evre"]
+        XCTAssertTrue(phaseButton.waitForExistence(timeout: 30))
+        phaseButton.tap()
+
+        let field = app.textFields["newDoseField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("7,5 mg\n")
+        app.buttons["Dozu güncelle"].tap()
+        XCTAssertTrue(app.staticTexts["Şu anki doz: 7,5 mg"].waitForExistence(timeout: 5))
+        app.buttons["Kapat"].tap()
+
+        let core = app.buttons["Dozu kaydet"]
+        XCTAssertTrue(core.waitForExistence(timeout: 10))
+        core.press(forDuration: 1.8)
+        XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 10))
+
+        app.buttons["Bölüm kartı"].tap()
+        let dossier = app.buttons["Doktor dosyası"]
+        XCTAssertTrue(dossier.waitForExistence(timeout: 10))
+        dossier.tap()
+        XCTAssertTrue(app.staticTexts["TEDAVİ ÖZETİ"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["5 mg"].exists, "Eski doz basamagi korunmali")
+        XCTAssertTrue(app.staticTexts["7,5 mg"].exists, "Yeni doz ayri basamak olmali")
+        XCTAssertTrue(app.staticTexts["3 doz"].exists)
+        XCTAssertTrue(app.staticTexts["1 doz"].exists)
+    }
+
+    /// "Dun yaptim" dozu dunun tarihiyle kaydeder; sonraki doza 6 gun kalir.
+    func testBackdatedDoseCountsFromYesterday() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedState", "doseDay"]
+        app.launch()
+
+        let yesterday = app.buttons["Dün yaptım"]
+        XCTAssertTrue(yesterday.waitForExistence(timeout: 30))
+        yesterday.tap()
+        XCTAssertTrue(app.staticTexts["6 gün"].waitForExistence(timeout: 10), "Dun yapilan dozdan sonra 6 gun kalmali")
     }
 }
