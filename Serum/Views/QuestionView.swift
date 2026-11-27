@@ -10,6 +10,7 @@ struct QuestionView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var picked: String?
     @State private var weightText = ""
+    @State private var saveFailed = false
 
     private var isWeightQuestion: Bool { question.id == "tarti" }
 
@@ -46,8 +47,11 @@ struct QuestionView: View {
                             if recordsDailyAnswer {
                                 context.insert(DailyAnswer(questionID: question.id, answer: "Tartıldım"))
                             }
-                            try? context.save()
-                            picked = "Tartıldım"
+                            if context.saveReporting() {
+                                picked = "Tartıldım"
+                            } else {
+                                saveFailed = true
+                            }
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(Weight.parse(weightText) == nil)
@@ -61,9 +65,12 @@ struct QuestionView: View {
                         let isOn = picked == option
                         Button {
                             guard picked == nil else { return }
-                            picked = option
                             context.insert(DailyAnswer(questionID: question.id, answer: option))
-                            try? context.save()
+                            if context.saveReporting() {
+                                picked = option
+                            } else {
+                                saveFailed = true
+                            }
                         } label: {
                             Text(option.uppercased(with: Locale(identifier: "tr_TR")))
                                 .font(Theme.display(26))
@@ -104,6 +111,11 @@ struct QuestionView: View {
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(.white)
         .sensoryFeedback(.selection, trigger: picked)
+        .alert("Kaydedilemedi", isPresented: $saveFailed) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("Cevap diske yazılamadı. Tekrar dene.")
+        }
         .presentationDragIndicator(.visible)
     }
 }

@@ -15,9 +15,13 @@ struct HomeView: View {
     @State private var showCost = false
     @State private var showDossier = false
     @State private var showPhase = false
+    @State private var saveFailed = false
+    /// Ekranin "simdi" bildigi an. Gun degisince ve uygulama one gelince yenilenir.
+    @State private var now = Date.now
+    @Environment(\.scenePhase) private var scenePhase
 
     private var phase: Phase {
-        Phase.current(doseCount: doses.count, weights: weights, isMaintenance: medication.isMaintenance)
+        Phase.current(doseCount: doses.count, weights: weights, isMaintenance: medication.isMaintenance, now: now)
     }
     @State private var showChapter = false
 
@@ -31,18 +35,18 @@ struct HomeView: View {
 
     private var isDoseDay: Bool {
         guard let nextDose else { return true }
-        return Date.now >= nextDose
+        return now >= nextDose
     }
 
     private var daysLeft: Int {
         guard let nextDose else { return 0 }
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: .now), to: nextDose).day ?? 0
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: nextDose).day ?? 0
         return max(0, days)
     }
 
     private var daysSinceDose: Int? {
         guard let lastDose else { return nil }
-        return calendar.dateComponents([.day], from: calendar.startOfDay(for: lastDose), to: calendar.startOfDay(for: .now)).day
+        return calendar.dateComponents([.day], from: calendar.startOfDay(for: lastDose), to: calendar.startOfDay(for: now)).day
     }
 
     private var level: Double? {
@@ -50,7 +54,8 @@ struct HomeView: View {
         return LevelEstimator.level(
             doses: doses.map(\.date),
             halfLifeDays: halfLife,
-            intervalDays: medication.intervalDays
+            intervalDays: medication.intervalDays,
+            at: now
         )
     }
 
@@ -65,7 +70,7 @@ struct HomeView: View {
 
     private var answeredToday: Bool {
         guard let last = answers.first else { return false }
-        return calendar.isDateInToday(last.date)
+        return calendar.isDate(last.date, inSameDayAs: now)
     }
 
     private var phaseLine: String {
@@ -182,6 +187,17 @@ struct HomeView: View {
         .sheet(isPresented: $showPhase) {
             PhaseView(medication: medication, phase: phase)
         }
+        .alert("Kaydedilemedi", isPresented: $saveFailed) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("Kayıt diske yazılamadı. Tekrar dene.")
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { now = .now }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            now = .now
+        }
         .onAppear {
             // "-openSheet question|chapter" baslatma argumani: ekran goruntusu icin.
             switch UserDefaults.standard.string(forKey: "openSheet") {
@@ -204,7 +220,15 @@ struct HomeView: View {
         let date = calendar.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
         context.insert(DoseLog(date: date, medicationName: medication.name, doseText: medication.doseText))
         // Otomatik kaydi beklemeden diske yaz: kayittan hemen sonra uygulama kapatilirsa veri kaybolmasin.
-        try? context.save()
+        guard context.saveReporting() else {
+            saveFailed = true
+            return
+        }
+        now = .now
+        let upcoming = calendar.date(byAdding: .day, value: medication.intervalDays, to: calendar.startOfDay(for: date))
+        // Sorgu bu kaydi henuz icermiyor; az once dusen flakonu elle cikar.
+        let remaining = Stock.remaining(boxes: boxes, doses: doses).map { max(0, $0 - 1) }
+        Task { await Reminders.refresh(nextDose: upcoming, remainingVials: remaining) }
     }
 }
 

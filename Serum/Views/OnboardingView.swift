@@ -6,6 +6,7 @@ struct OnboardingView: View {
     @State private var preset: MedicationPreset?
     @State private var customName = ""
     @State private var doseText = ""
+    @State private var saveFailed = false
 
     private var name: String {
         guard let preset else { return "" }
@@ -74,7 +75,7 @@ struct OnboardingView: View {
                         halfLifeDays: preset.halfLifeDays
                     )
                 )
-                try? context.save()
+                if !context.saveReporting() { saveFailed = true }
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(!isReady)
@@ -85,6 +86,11 @@ struct OnboardingView: View {
         .padding(.vertical, 20)
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(.white)
+        .alert("Kaydedilemedi", isPresented: $saveFailed) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("Kurulum diske yazılamadı. Tekrar dene.")
+        }
     }
 }
 

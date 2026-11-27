@@ -8,6 +8,7 @@ struct PhaseView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var newDose = ""
+    @State private var saveFailed = false
 
     private var trimmedDose: String { newDose.trimmingCharacters(in: .whitespaces) }
 
@@ -96,8 +97,11 @@ struct PhaseView: View {
                 Button("Dozu güncelle") {
                     guard !trimmedDose.isEmpty else { return }
                     medication.doseText = trimmedDose
-                    try? context.save()
-                    newDose = ""
+                    if context.saveReporting() {
+                        newDose = ""
+                    } else {
+                        saveFailed = true
+                    }
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(trimmedDose.isEmpty)
@@ -119,7 +123,14 @@ struct PhaseView: View {
         .foregroundStyle(.white)
         .presentationDragIndicator(.visible)
         .onChange(of: medication.isMaintenance) {
-            try? context.save()
+            if context.hasChanges, !context.saveReporting() {
+                saveFailed = true
+            }
+        }
+        .alert("Kaydedilemedi", isPresented: $saveFailed) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("Değişiklik diske yazılamadı. Tekrar dene.")
         }
     }
 }

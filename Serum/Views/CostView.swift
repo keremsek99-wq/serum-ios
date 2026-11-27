@@ -12,6 +12,8 @@ struct CostView: View {
 
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
 
+    @State private var saveFailed = false
+    @State private var reminderStatus: Reminders.Status?
     @State private var priceText = ""
     @State private var vialCount = 4
 
@@ -122,14 +124,24 @@ struct CostView: View {
                     Button("Kutuyu kaydet") {
                         guard let price = parsedPrice else { return }
                         context.insert(SupplyBox(doseText: medication.doseText, vialCount: vialCount, pricePaid: price))
-                        try? context.save()
-                        priceText = ""
+                        if context.saveReporting() {
+                            priceText = ""
+                        } else {
+                            saveFailed = true
+                        }
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(parsedPrice == nil)
                     .opacity(parsedPrice == nil ? 0.4 : 1)
                 }
                 .padding(.top, 24)
+
+                if let reminderStatus {
+                    Text(reminderStatus.text)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.muted)
+                        .padding(.top, 12)
+                }
 
                 Text("Fiyatı sen girersin. Serum fiyat veya doz önermez.")
                     .font(.system(size: 12))
@@ -146,5 +158,13 @@ struct CostView: View {
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(.white)
         .presentationDragIndicator(.visible)
+        .task {
+            reminderStatus = await Reminders.status()
+        }
+        .alert("Kaydedilemedi", isPresented: $saveFailed) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("Kutu diske yazılamadı. Tekrar dene.")
+        }
     }
 }
