@@ -3,19 +3,20 @@ import SwiftData
 
 struct OnboardingView: View {
     @Environment(\.modelContext) private var context
+    @State private var query = ""
     @State private var preset: MedicationPreset?
     @State private var customName = ""
+    @State private var customDaily = false
     @State private var doseText = ""
     @State private var saveFailed = false
 
-    private var name: String {
-        guard let preset else { return "" }
-        return preset.halfLifeDays == nil ? customName.trimmingCharacters(in: .whitespaces) : preset.title
+    private var profile: StoredMedicationProfile? {
+        guard let preset else { return nil }
+        return MedicationEdit.profile(preset: preset, customName: customName, daily: customDaily)
     }
 
-    private var isReady: Bool {
-        !name.isEmpty && !doseText.trimmingCharacters(in: .whitespaces).isEmpty
-    }
+    private var trimmedDose: String { doseText.trimmingCharacters(in: .whitespaces) }
+    private var isReady: Bool { profile != nil && !trimmedDose.isEmpty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -24,66 +25,48 @@ struct OnboardingView: View {
                 .kerning(3)
 
             Text("Ne kullanıyorsun?")
-                .font(Theme.display(52))
-                .padding(.top, 40)
+                .font(Theme.display(40))
+                .padding(.top, 16)
 
-            VStack(spacing: 10) {
-                ForEach(MedicationPreset.all) { item in
-                    let isOn = preset == item
-                    Button {
-                        preset = item
-                    } label: {
-                        Text(item.title.uppercased(with: Locale(identifier: "tr_TR")))
-                            .font(Theme.display(26))
-                            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-                            .padding(.horizontal, 20)
-                            .background(isOn ? Theme.accent : Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-                            .foregroundStyle(isOn ? Theme.ground : Color.white)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                }
+            ScrollView {
+                MedicationPresetList(query: $query, preset: $preset)
+                    .padding(.top, 16)
+                    .padding(.bottom, 8)
             }
-            .padding(.top, 24)
 
             if let preset {
-                VStack(spacing: 10) {
-                    if preset.halfLifeDays == nil {
+                VStack(alignment: .leading, spacing: 10) {
+                    if preset.isCustom {
                         TextField("Adı", text: $customName)
                             .textFieldStyle(SerumFieldStyle())
+                        Toggle("Her gün", isOn: $customDaily)
+                            .font(.system(size: 14, weight: .semibold))
+                            .tint(Theme.accent)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 44)
+                            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                     }
+                    StrengthChips(strengths: preset.strengths, selected: trimmedDose) { doseText = $0 }
                     TextField("Doz (örnek: 5 mg)", text: $doseText)
                         .textFieldStyle(SerumFieldStyle())
                         .accessibilityIdentifier("doseField")
                 }
-                .padding(.top, 16)
+                .padding(.top, 10)
             }
-
-            Spacer()
 
             Text("Hesap yok. Veri bu telefonda kalır. Serum doz önermez, yalnızca girdiğini kaydeder.")
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.muted)
+                .padding(.top, 10)
 
-            Button("Çekirdeği başlat") {
-                guard let preset, isReady else { return }
-                context.insert(
-                    Medication(
-                        name: name,
-                        doseText: doseText.trimmingCharacters(in: .whitespaces),
-                        intervalDays: preset.intervalDays,
-                        halfLifeDays: preset.halfLifeDays
-                    )
-                )
-                if !context.saveReporting() { saveFailed = true }
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .disabled(!isReady)
-            .opacity(isReady ? 1 : 0.4)
-            .padding(.top, 14)
+            Button("Çekirdeği başlat") { start() }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(!isReady)
+                .opacity(isReady ? 1 : 0.4)
+                .padding(.top, 14)
         }
         .padding(.horizontal, 24)
-        .padding(.vertical, 20)
+        .padding(.vertical, 16)
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(.white)
         .alert("Kaydedilemedi", isPresented: $saveFailed) {
@@ -92,14 +75,17 @@ struct OnboardingView: View {
             Text("Kurulum diske yazılamadı. Tekrar dene.")
         }
     }
-}
 
-private struct SerumFieldStyle: TextFieldStyle {
-    func _body(configuration: TextField<Self._Label>) -> some View {
-        configuration
-            .font(.system(size: 16))
-            .padding(.horizontal, 16)
-            .frame(minHeight: 56)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+    private func start() {
+        guard let profile, isReady else { return }
+        context.insert(
+            Medication(
+                name: profile.name,
+                doseText: trimmedDose,
+                intervalDays: profile.intervalDays,
+                halfLifeDays: profile.halfLifeDays
+            )
+        )
+        if !context.saveReporting() { saveFailed = true }
     }
 }

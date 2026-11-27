@@ -1,0 +1,49 @@
+import Foundation
+
+/// Kacirilan doz icin urun bilgisindeki pencere. Kisisel tavsiye degildir.
+enum MissedDose {
+    /// Planlanan doz gununden bugune kac tam gun gectigi. Bugun doz gunuyse 0.
+    static func daysLate(lastDose: Date?, intervalDays: Int, now: Date, calendar: Calendar = .current) -> Int {
+        guard let due = DoseSchedule.nextDate(afterLastDose: lastDose, intervalDays: intervalDays, calendar: calendar) else { return 0 }
+        let days = calendar.dateComponents([.day], from: due, to: calendar.startOfDay(for: now)).day ?? 0
+        return max(0, days)
+    }
+
+    /// Urun bilgisi ozeti. Her metin "tavsiye degildir" diye biter.
+    /// Kaynaklar (ABD urun bilgisi, doz bolumu):
+    /// - Ozempic: kacirilan dozdan sonra 5 gun icinde alinabilir; 5 gunden fazlaysa atlanir.
+    /// - Wegovy: sonraki planli doza 2 gunden (48 saat) fazla varsa alinabilir; azsa atlanir.
+    /// - Mounjaro / Zepbound: 4 gun (96 saat) icinde; fazlaysa atlanir.
+    /// - Trulicity: sonraki doza en az 3 gun (72 saat) varsa alinabilir; azsa atlanir.
+    /// - Rybelsus: kacirilan doz atlanir, ertesi gun devam. Ayni gun cift doz yok.
+    /// - Saxenda: sonraki planli dozla devam. 3 gunden fazla ara icin doktoruna sor (0,6 mg ile yeniden baslama urun bilgisinde gecer).
+    /// - Victoza: sonraki planli dozla devam. Telafi dozu yok.
+    /// - Retatrutid: onayli urun bilgisi yok.
+    static func note(presetID: String?, daysLate: Int) -> String {
+        let late = daysLate > 0 ? "Planlanan günden \(daysLate) gün geçti. " : ""
+        let body: String
+        switch presetID {
+        case "ozempic":
+            body = "Ozempic ürün bilgisi, kaçırılan dozdan sonraki 5 gün içinde alınabileceğini, 5 günden fazla geçtiyse o dozun atlanıp olağan güne dönüleceğini yazar."
+        case "wegovy":
+            body = "Wegovy ürün bilgisi, sonraki planlı doza 2 günden fazla varsa kaçırılan dozun alınabileceğini, 2 günden azsa atlanacağını yazar."
+        case "mounjaro", "zepbound", "tirzepatid":
+            body = "Tirzepatid ürün bilgisi (Mounjaro, Zepbound), kaçırılan dozdan sonraki 4 gün içinde alınabileceğini, 4 günden fazla geçtiyse atlanacağını yazar."
+        case "trulicity":
+            body = "Trulicity ürün bilgisi, sonraki doza en az 3 gün varsa kaçırılan dozun alınabileceğini, 3 günden azsa atlanacağını yazar."
+        case "rybelsus":
+            body = "Rybelsus ürün bilgisi, kaçırılan dozun atlanıp ertesi gün devam edilmesini yazar. Aynı gün iki doz alınmaz."
+        case "saxenda":
+            body = "Saxenda ürün bilgisi, kaçırılan dozun telafi edilmeden sonraki planlı dozla devam edilmesini yazar. Ara 3 günü geçtiyse doktoruna sor."
+        case "victoza":
+            body = "Victoza ürün bilgisi, kaçırılan dozun telafi edilmeden sonraki planlı dozla devam edilmesini yazar."
+        case "semaglutid":
+            body = "Semaglutidde pencere ürüne göre değişir: Ozempic için 5 gün, Wegovy için sonraki doza 2 günden fazla olması geçer."
+        case "retatrutid":
+            body = "Retatrutid için onaylı ürün bilgisi yok. Kaçırılan dozda doktoruna sor."
+        default:
+            body = "Bu ilaç için hazır bir ürün metni yok. Kaçırılan dozda kutu prospektüsüne bak veya doktoruna sor."
+        }
+        return late + body + " Bu tıbbi tavsiye değildir."
+    }
+}

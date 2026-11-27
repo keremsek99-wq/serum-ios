@@ -1,6 +1,8 @@
 import SwiftUI
 import SwiftData
 import UIKit
+import UniformTypeIdentifiers
+import CoreTransferable
 
 /// Tum kayitlar: tarih duzeltme, tek kayit silme ve tum veriyi silme.
 struct RecordsView: View {
@@ -10,6 +12,12 @@ struct RecordsView: View {
     @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
     @Query(sort: \SupplyBox.date, order: .reverse) private var boxes: [SupplyBox]
     @Query(sort: \DailyAnswer.date, order: .reverse) private var answers: [DailyAnswer]
+    @Query(sort: \DoseSite.date, order: .reverse) private var sites: [DoseSite]
+    @Query(sort: \SymptomNote.date, order: .reverse) private var symptoms: [SymptomNote]
+    @Query(sort: \DailyHabit.date, order: .reverse) private var habits: [DailyHabit]
+    @Query private var medications: [Medication]
+
+    @State private var csvURL: URL?
 
     @State private var pendingDelete: (() -> Void)?
     @State private var confirmDelete = false
@@ -37,13 +45,24 @@ struct RecordsView: View {
                 header("DOZLAR", count: doses.count)
                 ForEach(Array(doses.enumerated()), id: \.element.persistentModelID) { index, dose in
                     row(id: "dose-\(index)", value: dose.doseText, editID: "edit-dose-\(index)") {
-                        datePicker(Binding(get: { dose.date }, set: { dose.date = $0; save() }))
+                        VStack(alignment: .leading, spacing: 2) {
+                            datePicker(Binding(get: { dose.date }, set: { dose.date = $0; save() }))
+                            if let site = siteName(for: dose.date) {
+                                Text(site)
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(Theme.muted)
+                            }
+                        }
                     } onEdit: {
                         editText = dose.doseText
                         editingWeight = nil
                         editingDose = dose.persistentModelID
                     } onDelete: {
+                        let loggedAt = dose.date
                         context.delete(dose)
+                        for site in sites where abs(site.date.timeIntervalSince(loggedAt)) < 1 {
+                            context.delete(site)
+                        }
                     }
                     if editingDose == dose.persistentModelID {
                         editor(fieldID: "editDoseField", buttonID: "saveDoseEdit", keyboard: .default) {
@@ -88,6 +107,22 @@ struct RecordsView: View {
                     }
                 }
 
+                header("YAN ETKİLER", count: symptoms.count)
+                ForEach(Array(symptoms.enumerated()), id: \.element.persistentModelID) { index, note in
+                    row(id: "symptom-\(index)", value: note.severity) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(note.date.formatted(Self.dayFormat))
+                                .font(.system(size: 14))
+                                .foregroundStyle(Theme.muted)
+                            Text(note.kind)
+                                .font(.system(size: 12))
+                                .foregroundStyle(Theme.muted)
+                        }
+                    } onDelete: {
+                        context.delete(note)
+                    }
+                }
+
                 header("GÜNLÜK CEVAPLAR", count: answers.count)
                 ForEach(Array(answers.enumerated()), id: \.element.persistentModelID) { index, answer in
                     row(id: "answer-\(index)", value: answer.answer) {
@@ -98,6 +133,26 @@ struct RecordsView: View {
                         context.delete(answer)
                     }
                 }
+
+                if let csvURL {
+                    ShareLink(item: CSVFile(url: csvURL), preview: SharePreview("Serum kayıtları")) {
+                        Text("CSV paylaş")
+                            .font(.system(size: 16, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
+                            .foregroundStyle(Theme.ground)
+                    }
+                    .padding(.top, 28)
+                } else {
+                    Button("CSV olarak dışa aktar") { csvURL = writeCSV() }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .disabled(medications.isEmpty && doses.isEmpty)
+                        .padding(.top, 28)
+                }
+                Text("Dosya bu telefonda üretilir. Bir yere göndermek senin paylaşımın.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.top, 8)
 
                 Button("Tüm veriyi sil") { confirmEraseAll = true }
                     .font(.system(size: 16, weight: .semibold))
@@ -212,6 +267,43 @@ struct RecordsView: View {
             .environment(\.locale, Locale(identifier: "tr_TR"))
     }
 
+    private func siteName(for date: Date) -> String? {
+        sites.first { abs($0.date.timeIntervalSince(date)) < 1 }?.site
+    }
+
+    private func writeCSV() -> URL? {
+        let medication = medications.first
+        let text = SerumCSV.text(
+            medicationName: medication?.name ?? "",
+            doseText: medication?.doseText ?? "",
+            intervalDays: medication?.intervalDays ?? 0,
+            rows: csvRows()
+        )
+        var data = Data([0xEF, 0xBB, 0xBF])
+        guard let body = text.data(using: .utf8) else { return nil }
+        data.append(body)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("serum-kayitlar.csv")
+        do {
+            try data.write(to: url, options: .atomic)
+            return url
+        } catch {
+            saveFailed = true
+            return nil
+        }
+    }
+
+    private func csvRows() -> [SerumCSV.Row] {
+        let doseRows = doses.map { dose in
+            SerumCSV.Row(kind: "doz", date: dose.date, detail: siteName(for: dose.date) ?? dose.medicationName, value: dose.doseText)
+        }
+        let weightRows = weights.map { SerumCSV.Row(kind: "kilo", date: $0.date, detail: "", value: Weight.kg($0.kg)) }
+        let answerRows = answers.map { SerumCSV.Row(kind: "cevap", date: $0.date, detail: $0.questionID, value: $0.answer) }
+        let symptomRows = symptoms.map { SerumCSV.Row(kind: "belirti", date: $0.date, detail: $0.kind, value: $0.severity) }
+        let habitRows = habits.map { SerumCSV.Row(kind: "alışkanlık", date: $0.date, detail: "su \($0.waterGlasses) bardak", value: $0.proteinMarked ? "protein var" : "protein yok") }
+        let boxRows = boxes.map { SerumCSV.Row(kind: "kutu", date: $0.date, detail: "\($0.vialCount) · \($0.doseText)", value: Money.tl($0.pricePaid)) }
+        return doseRows + weightRows + answerRows + symptomRows + habitRows + boxRows
+    }
+
     private func save() {
         if context.saveReporting() {
             Reminders.sync(context: context)
@@ -227,6 +319,16 @@ struct RecordsView: View {
         } catch {
             context.rollback()
             saveFailed = true
+        }
+    }
+}
+
+struct CSVFile: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .commaSeparatedText) { file in
+            SentTransferredFile(file.url)
         }
     }
 }
