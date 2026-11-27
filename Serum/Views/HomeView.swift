@@ -10,6 +10,7 @@ struct HomeView: View {
 
     @Query(sort: \SupplyBox.date) private var boxes: [SupplyBox]
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    @Query(sort: \DoseSite.date, order: .reverse) private var sites: [DoseSite]
 
     @State private var showQuestion = false
     @State private var showCost = false
@@ -17,6 +18,8 @@ struct HomeView: View {
     @State private var showPhase = false
     @State private var showRecords = false
     @State private var showLevelInfo = false
+    @State private var showSites = false
+    @State private var siteChoice = ""
     @State private var confirmYesterday = false
     @State private var saveFailed = false
     /// Bu oturumda son kaydedilen doz; "Geri al" icin tutulur.
@@ -34,8 +37,7 @@ struct HomeView: View {
     private var lastDose: Date? { doses.first?.date }
 
     private var nextDose: Date? {
-        guard let lastDose else { return nil }
-        return calendar.date(byAdding: .day, value: medication.intervalDays, to: calendar.startOfDay(for: lastDose))
+        DoseSchedule.nextDate(afterLastDose: lastDose, intervalDays: medication.intervalDays, calendar: calendar)
     }
 
     private var isDoseDay: Bool {
@@ -59,7 +61,7 @@ struct HomeView: View {
         return LevelEstimator.level(
             doses: doses.map(\.date),
             halfLifeDays: halfLife,
-            intervalDays: medication.intervalDays,
+            intervalDays: Double(medication.intervalDays),
             at: now
         )
     }
@@ -82,13 +84,22 @@ struct HomeView: View {
         "\(phase.kicker) · \(medication.name) · \(medication.doseText)"
     }
 
+    private var stockUnit: String {
+        MedicationPreset.matching(name: medication.name)?.stockUnit ?? "flakon"
+    }
+
+    private var showsSiteControl: Bool {
+        isDoseDay && MedicationPreset.matching(name: medication.name)?.route != .oral
+    }
+
     private var stockLabel: String {
         guard let left = Stock.remaining(boxes: boxes, doses: doses) else { return "Ekle" }
-        return "\(left) flakon"
+        return "\(left) \(stockUnit)"
     }
 
     private var headline: String {
         if isDoseDay { return "Doz günü. Hazırsın." }
+        if medication.intervalDays <= 1 { return "Yarın doz günü." }
         if daysLeft <= 2 { return "Seviye düşüyor. \(daysLeft)\u{00A0}gün\u{00A0}kaldı." }
         return "Yoldasın. \(daysLeft)\u{00A0}gün\u{00A0}kaldı."
     }
@@ -238,11 +249,30 @@ struct HomeView: View {
                 .accessibilityLabel("Stok")
                 .accessibilityValue(stockLabel)
             }
-            Text("tahmini, tıbbi ölçüm değildir")
-                .font(.system(size: 11))
-                .foregroundStyle(Theme.muted)
-                .padding(.top, 6)
-                .accessibilityIdentifier("levelDisclaimer")
+            HStack(spacing: 8) {
+                Text("tahmini, tıbbi ölçüm değildir")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityIdentifier("levelDisclaimer")
+                Spacer(minLength: 4)
+                if showsSiteControl {
+                    Button(siteChoice.isEmpty ? "Bölge" : siteChoice) { showSites = true }
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                        .accessibilityLabel("Enjeksiyon bölgesi")
+                        .confirmationDialog("Enjeksiyon bölgesi", isPresented: $showSites, titleVisibility: .visible) {
+                            ForEach(InjectionSite.allCases) { site in
+                                Button(site.rawValue) { siteChoice = site.rawValue }
+                            }
+                            Button("Seçme", role: .cancel) { siteChoice = "" }
+                        } message: {
+                            Text(InjectionSite.hint(after: sites.first?.site))
+                        }
+                }
+            }
+            .padding(.top, 6)
 
             HStack(spacing: 10) {
                 if isDoseDay {
@@ -263,7 +293,11 @@ struct HomeView: View {
     /// Yanlislikla yapilan kaydi siler. Yalnizca bu oturumda kaydedilen son doz icin.
     private func undoLastDose() {
         guard let log = lastLogged else { return }
+        let loggedAt = log.date
         context.delete(log)
+        for site in sites where site.date == loggedAt {
+            context.delete(site)
+        }
         guard context.saveReporting() else {
             saveFailed = true
             return
@@ -283,6 +317,9 @@ struct HomeView: View {
         let strength = daysAgo == 0 ? medication.doseText : medication.doseText(on: date, calendar: calendar)
         let log = DoseLog(date: date, medicationName: medication.name, doseText: strength)
         context.insert(log)
+        if showsSiteControl, !siteChoice.isEmpty {
+            context.insert(DoseSite(date: date, site: siteChoice))
+        }
         // Otomatik kaydi beklemeden diske yaz: kayittan hemen sonra uygulama kapatilirsa veri kaybolmasin.
         guard context.saveReporting() else {
             saveFailed = true

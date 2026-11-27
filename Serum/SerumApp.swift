@@ -57,7 +57,7 @@ enum Store {
         if allowSimulatedFailure, defaults.bool(forKey: "simulateStoreFailure") {
             return .failed("Test: depo hatası benzetimi.")
         }
-        let schema = Schema(versionedSchema: SerumSchemaV2.self)
+        let schema = Schema(versionedSchema: SerumSchemaV3.self)
         do {
             if let seed = defaults.string(forKey: "seedState") {
                 // Ekran goruntusu ve test icin: veri bellekte tutulur, kalici depoya dokunulmaz.
@@ -83,6 +83,8 @@ enum Store {
     static func eraseAll(_ context: ModelContext) throws {
         // Toplu silme yerine tek tek silinir: acik ekranlarin sorgulari degisikligi boyle gorur.
         for item in try context.fetch(FetchDescriptor<DoseLog>()) { context.delete(item) }
+        for item in try context.fetch(FetchDescriptor<DoseSite>()) { context.delete(item) }
+        for item in try context.fetch(FetchDescriptor<SymptomNote>()) { context.delete(item) }
         for item in try context.fetch(FetchDescriptor<DailyAnswer>()) { context.delete(item) }
         for item in try context.fetch(FetchDescriptor<SupplyBox>()) { context.delete(item) }
         for item in try context.fetch(FetchDescriptor<WeightEntry>()) { context.delete(item) }

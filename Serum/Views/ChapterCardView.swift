@@ -13,6 +13,7 @@ struct ChapterCardView: View {
     @State private var hideName = true
     @State private var showDossier = false
     @State private var showWeight = false
+    @State private var showSymptom = false
     @State private var showRecords = false
 
     private var weightLabel: String {
@@ -72,6 +73,8 @@ struct ChapterCardView: View {
             HStack(spacing: 10) {
                 Button("Kilo ekle") { showWeight = true }
                     .buttonStyle(SecondaryButtonStyle())
+                Button("Yan etki") { showSymptom = true }
+                    .buttonStyle(SecondaryButtonStyle())
                 Button("Doktor dosyası") { showDossier = true }
                     .buttonStyle(PrimaryButtonStyle())
             }
@@ -95,6 +98,9 @@ struct ChapterCardView: View {
         }
         .sheet(isPresented: $showWeight) {
             QuestionView(question: QuestionPicker.weight, recordsDailyAnswer: false)
+        }
+        .sheet(isPresented: $showSymptom) {
+            SymptomView()
         }
     }
 }

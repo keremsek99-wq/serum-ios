@@ -30,6 +30,13 @@ final class Medication {
         DoseHistory.text(current: doseText, prior: priorDoseText, changedAt: doseTextChangedAt, on: date, calendar: calendar)
     }
 
+    /// Ilaci degistirir (ornegin Ozempic'ten Mounjaro'ya). Doz metni ve eski doz kayitlari durur.
+    func adoptMedication(name: String, halfLifeDays: Double?, intervalDays: Int) {
+        self.name = name
+        self.halfLifeDays = halfLifeDays
+        self.intervalDays = intervalDays
+    }
+
     /// Doktorun soyledigi yeni dozu kaydeder. Ayni gun icinde ikinci degisiklik, dunku metni korur.
     func adoptDose(_ newText: String, now: Date = .now, calendar: Calendar = .current) {
         let next = DoseHistory.adopting(
@@ -100,6 +107,32 @@ final class WeightEntry {
     }
 }
 
+/// Dozla ayni anda secilen enjeksiyon bolgesi. Bos birakilabilir; doz kaydinin kendisi degismez.
+@Model
+final class DoseSite {
+    var date: Date
+    var site: String
+
+    init(date: Date, site: String) {
+        self.date = date
+        self.site = site
+    }
+}
+
+/// Kullanicinin isaretledigi belirti. Gunluk sorudan bagimsizdir.
+@Model
+final class SymptomNote {
+    var date: Date
+    var kind: String
+    var severity: String
+
+    init(date: Date = .now, kind: String, severity: String) {
+        self.date = date
+        self.kind = kind
+        self.severity = severity
+    }
+}
+
 /// Depo semasinin surumleri. Model degistiginde yeni bir surum eklenir ve gecis plani yazilir;
 /// boylece eski surumle olusturulmus depo acilirken veri kaybolmaz.
 enum SerumSchemaV1: VersionedSchema {
@@ -137,16 +170,31 @@ enum SerumSchemaV2: VersionedSchema {
     }
 }
 
+/// Bolge ve belirti notu ekler. Onceki kayitlarin alanlari ayni kalir.
+enum SerumSchemaV3: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(3, 0, 0) }
+
+    static var models: [any PersistentModel.Type] {
+        [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self, DoseSite.self, SymptomNote.self]
+    }
+}
+
 enum SerumMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SerumSchemaV1.self, SerumSchemaV2.self] }
+    static var schemas: [any VersionedSchema.Type] { [SerumSchemaV1.self, SerumSchemaV2.self, SerumSchemaV3.self] }
 
     static var stages: [MigrationStage] {
-        [migrateV1toV2]
+        [migrateV1toV2, migrateV2toV3]
     }
 
     /// Yeni alanlar varsayilan degerle eklenir: priorDoseText bos, doseTextChangedAt yok.
     static let migrateV1toV2 = MigrationStage.lightweight(
         fromVersion: SerumSchemaV1.self,
         toVersion: SerumSchemaV2.self
+    )
+
+    /// DoseSite ve SymptomNote tablolari eklenir. Eski doz, tarti ve kutu kayitlari tasinir.
+    static let migrateV2toV3 = MigrationStage.lightweight(
+        fromVersion: SerumSchemaV2.self,
+        toVersion: SerumSchemaV3.self
     )
 }

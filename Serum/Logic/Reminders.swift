@@ -68,8 +68,7 @@ enum Reminders {
         let doses = (try? context.fetch(FetchDescriptor<DoseLog>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
         let boxes = (try? context.fetch(FetchDescriptor<SupplyBox>())) ?? []
         let calendar = Calendar.current
-        let interval = medication.intervalDays
-        let next = doses.first.flatMap { calendar.date(byAdding: .day, value: interval, to: calendar.startOfDay(for: $0.date)) }
+        let next = DoseSchedule.nextDate(afterLastDose: doses.first?.date, intervalDays: medication.intervalDays, calendar: calendar)
         let remaining = Stock.remaining(boxes: boxes, doses: doses)
         Task { await refresh(nextDose: next, remainingVials: remaining) }
     }

@@ -33,6 +33,10 @@ struct QuestionView: View {
 
             if isWeightQuestion {
                 VStack(spacing: 10) {
+                    let points = WeightTrend.dailyPoints(from: weights)
+                    if points.count >= 2 {
+                        WeightTrendChart(points: points)
+                    }
                     TextField("Kilo (örnek: 90,3)", text: $weightText)
                         .keyboardType(.decimalPad)
                         .font(Theme.display(32))

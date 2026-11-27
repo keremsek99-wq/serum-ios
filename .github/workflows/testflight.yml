@@ -67,6 +67,12 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -euo pipefail
+          # Last successful upload used this workflow's run number 3.
+          # Never go below the committed CURRENT_PROJECT_VERSION in project.yml.
+          FILE_BUILD=$(python3 -c "import re,pathlib; text=pathlib.Path('project.yml').read_text(); print(re.search(r'CURRENT_PROJECT_VERSION: \"(\d+)\"', text).group(1))")
+          RUN_BUILD="${{ github.run_number }}"
+          if [ "$RUN_BUILD" -gt "$FILE_BUILD" ]; then BUILD="$RUN_BUILD"; else BUILD="$FILE_BUILD"; fi
+          echo "CFBundleVersion=$BUILD (file $FILE_BUILD, run $RUN_BUILD)"
           xcodebuild archive \
             -project Serum.xcodeproj \
             -scheme Serum \
@@ -77,7 +83,7 @@ jobs:
             -authenticationKeyPath "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+            CURRENT_PROJECT_VERSION="$BUILD"
 
       - name: Export and upload the ipa
         if: steps.gate.outputs.ready == 'true'

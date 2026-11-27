@@ -21,6 +21,7 @@ struct CostView: View {
     private var total: Double { boxes.reduce(0) { $0 + $1.pricePaid } }
     private var totalVials: Int { boxes.reduce(0) { $0 + $1.vialCount } }
     private var remaining: Int? { Stock.remaining(boxes: boxes, doses: doses) }
+    private var stockUnit: String { MedicationPreset.matching(name: medication.name)?.stockUnit ?? "flakon" }
     private var parsedPrice: Double? { Money.parse(priceText) }
 
     private func reminderLine(_ status: Reminders.Status) -> String {
@@ -68,7 +69,7 @@ struct CostView: View {
                                 .font(Theme.label(11))
                                 .foregroundStyle(Theme.muted)
                             Spacer()
-                            Text("\(remaining) flakon")
+                            Text("\(remaining) \(stockUnit)")
                                 .font(Theme.label(12))
                         }
                         HStack(spacing: 8) {
@@ -83,7 +84,7 @@ struct CostView: View {
                             }
                         }
                         .accessibilityHidden(true)
-                        Text(Stock.reminder(remaining: remaining, intervalDays: medication.intervalDays))
+                        Text(Stock.reminder(remaining: remaining, intervalDays: medication.intervalDays, unit: stockUnit))
                             .font(.system(size: 13))
                             .foregroundStyle(.white.opacity(0.85))
                     }
@@ -96,7 +97,7 @@ struct CostView: View {
                     VStack(spacing: 8) {
                         ForEach(Array(boxes.enumerated()), id: \.element.persistentModelID) { index, box in
                             HStack {
-                                Text("\(index + 1). kutu · \(box.doseText) · \(box.vialCount) flakon")
+                                Text("\(index + 1). kutu · \(box.doseText) · \(box.vialCount) \(stockUnit)")
                                     .foregroundStyle(Theme.muted)
                                 Spacer()
                                 Text(Money.tl(box.pricePaid))
@@ -123,7 +124,7 @@ struct CostView: View {
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                         .accessibilityLabel("Ödenen tutar")
                         .accessibilityIdentifier("priceField")
-                    Stepper("Kutuda \(vialCount) flakon", value: $vialCount, in: 1...12)
+                    Stepper("Kutuda \(vialCount) \(stockUnit)", value: $vialCount, in: 1...12)
                         .font(.system(size: 14, weight: .semibold))
                         .padding(.horizontal, 16)
                         .frame(minHeight: 56)
