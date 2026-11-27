@@ -44,4 +44,18 @@ final class SerumUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Dozu kaydet"].exists, "Kisa dokunus kayit yapmamali")
         XCTAssertTrue(app.staticTexts["Bugün"].exists)
     }
+
+    /// Stok kutusu maliyet ekranini acar; ornek kutunun tutari ve kalan flakon gorunur.
+    func testStockTileOpensCostSheet() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedState", "midweek"]
+        app.launch()
+
+        let stock = app.buttons["Stok"]
+        XCTAssertTrue(stock.waitForExistence(timeout: 30))
+        stock.tap()
+
+        XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Toplam harcama gorunmeli")
+        XCTAssertTrue(app.staticTexts["Son flakon. Yeni kutuyu bu hafta al."].exists, "4 flakondan 3'u kullanildi, 1 kalmali")
+    }
 }
