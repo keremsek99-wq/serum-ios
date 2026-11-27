@@ -15,7 +15,10 @@ struct HomeView: View {
     @State private var showCost = false
     @State private var showDossier = false
     @State private var showPhase = false
+    @State private var showRecords = false
     @State private var saveFailed = false
+    /// Bu oturumda son kaydedilen doz; "Geri al" icin tutulur.
+    @State private var lastLogged: DoseLog?
     /// Ekranin "simdi" bildigi an. Gun degisince ve uygulama one gelince yenilenir.
     @State private var now = Date.now
     @Environment(\.scenePhase) private var scenePhase
@@ -139,7 +142,16 @@ struct HomeView: View {
             )
             .frame(maxWidth: .infinity)
 
-            Spacer(minLength: 12)
+            if lastLogged != nil {
+                Button("Kaydedildi · Geri al") { undoLastDose() }
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .underline()
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .accessibilityLabel("Geri al")
+            } else {
+                Spacer(minLength: 12)
+            }
 
             HStack(spacing: 10) {
                 StatTile(title: "TAH. SEVİYE", value: level.map { "%\(Int(($0 * 100).rounded()))" } ?? "Yok")
@@ -184,6 +196,9 @@ struct HomeView: View {
         .sheet(isPresented: $showDossier) {
             DossierView(medication: medication)
         }
+        .sheet(isPresented: $showRecords) {
+            RecordsView()
+        }
         .sheet(isPresented: $showPhase) {
             PhaseView(medication: medication, phase: phase)
         }
@@ -194,6 +209,7 @@ struct HomeView: View {
         }
         .onChange(of: scenePhase) {
             if scenePhase == .active { now = .now }
+            if scenePhase == .background { lastLogged = nil }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             now = .now
@@ -206,9 +222,28 @@ struct HomeView: View {
             case "cost": showCost = true
             case "dossier": showDossier = true
             case "phase": showPhase = true
+            case "records": showRecords = true
             default: break
             }
         }
+    }
+
+    /// Yanlislikla yapilan kaydi siler. Yalnizca bu oturumda kaydedilen son doz icin.
+    private func undoLastDose() {
+        guard let log = lastLogged else { return }
+        let remainingDoses = doses.filter { $0.persistentModelID != log.persistentModelID }
+        context.delete(log)
+        guard context.saveReporting() else {
+            saveFailed = true
+            return
+        }
+        lastLogged = nil
+        now = .now
+        let previousNext = remainingDoses.first.flatMap {
+            calendar.date(byAdding: .day, value: medication.intervalDays, to: calendar.startOfDay(for: $0.date))
+        }
+        let remaining = Stock.remaining(boxes: boxes, doses: remainingDoses)
+        Task { await Reminders.refresh(nextDose: previousNext, remainingVials: remaining) }
     }
 
     private func logDose() {
@@ -218,12 +253,14 @@ struct HomeView: View {
     /// daysAgo > 0: kullanici dozu gecmis bir gunde yapmis ama kaydetmemis.
     private func logDose(daysAgo: Int) {
         let date = calendar.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
-        context.insert(DoseLog(date: date, medicationName: medication.name, doseText: medication.doseText))
+        let log = DoseLog(date: date, medicationName: medication.name, doseText: medication.doseText)
+        context.insert(log)
         // Otomatik kaydi beklemeden diske yaz: kayittan hemen sonra uygulama kapatilirsa veri kaybolmasin.
         guard context.saveReporting() else {
             saveFailed = true
             return
         }
+        lastLogged = log
         now = .now
         let upcoming = calendar.date(byAdding: .day, value: medication.intervalDays, to: calendar.startOfDay(for: date))
         // Sorgu bu kaydi henuz icermiyor; az once dusen flakonu elle cikar.
