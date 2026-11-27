@@ -3,6 +3,8 @@ import SwiftData
 
 struct QuestionView: View {
     let question: DailyQuestion
+    /// false ise cevap gunluk soru hakkini harcamaz (her gun kilo ekleme icin).
+    var recordsDailyAnswer = true
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -41,7 +43,9 @@ struct QuestionView: View {
                         Button("Kaydet") {
                             guard let kg = Weight.parse(weightText) else { return }
                             context.insert(WeightEntry(kg: kg))
-                            context.insert(DailyAnswer(questionID: question.id, answer: "Tartıldım"))
+                            if recordsDailyAnswer {
+                                context.insert(DailyAnswer(questionID: question.id, answer: "Tartıldım"))
+                            }
                             try? context.save()
                             picked = "Tartıldım"
                         }
@@ -83,13 +87,13 @@ struct QuestionView: View {
             Spacer()
 
             if picked != nil {
-                Text("Kaydedildi. Bugünlük bu kadar.")
+                Text(recordsDailyAnswer ? "Kaydedildi. Bugünlük bu kadar." : "Kaydedildi.")
                     .font(Theme.display(28))
                 Button("Kapat") { dismiss() }
                     .buttonStyle(PrimaryButtonStyle())
                     .padding(.top, 14)
             } else {
-                Text("Günde tek soru. Soru, son dozdan geçen güne göre değişir.")
+                Text(recordsDailyAnswer ? "Günde tek soru. Soru, son dozdan geçen güne göre değişir." : "İstediğin gün tartı ekleyebilirsin.")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
             }

@@ -69,7 +69,7 @@ struct HomeView: View {
     }
 
     private var phaseLine: String {
-        "\(phase.kicker) · \(medication.doseText.uppercased(with: Locale(identifier: "tr_TR")))"
+        "\(phase.kicker) · \(medication.name) · \(medication.doseText)"
     }
 
     private var stockLabel: String {
@@ -99,13 +99,18 @@ struct HomeView: View {
             Button {
                 showPhase = true
             } label: {
-                Text(phaseLine)
-                    .font(Theme.label())
-                    .kerning(2)
-                    .foregroundStyle(phase.colors.main)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .frame(minHeight: 44, alignment: .bottomLeading)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(phase.kicker)
+                        .font(Theme.label())
+                        .kerning(2)
+                        .foregroundStyle(phase.colors.main)
+                    Text("\(medication.name) · \(medication.doseText)")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.muted)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(minHeight: 50, alignment: .bottomLeading)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Evre")
@@ -144,15 +149,17 @@ struct HomeView: View {
                 .accessibilityValue(stockLabel)
             }
 
-            Group {
-                if !answeredToday && !isDoseDay {
+            HStack(spacing: 10) {
+                if isDoseDay {
+                    Button("Dün yaptım") { logDose(daysAgo: 1) }
+                        .buttonStyle(SecondaryButtonStyle())
+                } else if !answeredToday {
                     Button("Bugünün sorusu") { showQuestion = true }
                         .buttonStyle(PrimaryButtonStyle())
-                } else {
-                    Button("Son bölüm kartı") { showChapter = true }
-                        .buttonStyle(SecondaryButtonStyle())
-                        .disabled(doses.isEmpty)
                 }
+                Button("Bölüm kartı") { showChapter = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .disabled(doses.isEmpty)
             }
             .padding(.top, 14)
         }
@@ -189,7 +196,13 @@ struct HomeView: View {
     }
 
     private func logDose() {
-        context.insert(DoseLog(medicationName: medication.name, doseText: medication.doseText))
+        logDose(daysAgo: 0)
+    }
+
+    /// daysAgo > 0: kullanici dozu gecmis bir gunde yapmis ama kaydetmemis.
+    private func logDose(daysAgo: Int) {
+        let date = calendar.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
+        context.insert(DoseLog(date: date, medicationName: medication.name, doseText: medication.doseText))
         // Otomatik kaydi beklemeden diske yaz: kayittan hemen sonra uygulama kapatilirsa veri kaybolmasin.
         try? context.save()
     }

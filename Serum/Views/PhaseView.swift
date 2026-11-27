@@ -7,6 +7,9 @@ struct PhaseView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @State private var newDose = ""
+
+    private var trimmedDose: String { newDose.trimmingCharacters(in: .whitespaces) }
 
     var body: some View {
         ScrollView {
@@ -72,6 +75,35 @@ struct PhaseView: View {
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                     .padding(.top, 18)
                 Text("Hedef kiloya ulaştıysan veya doktorun idame dedi ise aç. Diğer evreler kayıtlarından kendiliğinden belirlenir.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.top, 8)
+
+                Text("DOZ")
+                    .font(Theme.label(11))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.top, 24)
+                Text("Şu anki doz: \(medication.doseText)")
+                    .font(.system(size: 15, weight: .semibold))
+                    .padding(.top, 6)
+                TextField("Yeni doz (örnek: 7,5 mg)", text: $newDose)
+                    .font(.system(size: 16))
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 56)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                    .accessibilityIdentifier("newDoseField")
+                    .padding(.top, 10)
+                Button("Dozu güncelle") {
+                    guard !trimmedDose.isEmpty else { return }
+                    medication.doseText = trimmedDose
+                    try? context.save()
+                    newDose = ""
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(trimmedDose.isEmpty)
+                .opacity(trimmedDose.isEmpty ? 0.4 : 1)
+                .padding(.top, 10)
+                Text("Serum doz önermez. Doktorunun söylediği dozu yaz; sonraki kayıtlar bu dozla tutulur, öncekiler değişmez.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 8)
