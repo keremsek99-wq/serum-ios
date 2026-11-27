@@ -3,12 +3,31 @@ import SwiftData
 
 @main
 struct SerumApp: App {
+    private let container: ModelContainer
+
+    @MainActor
+    init() {
+        let schema = Schema([Medication.self, DoseLog.self, DailyAnswer.self])
+        do {
+            if let seed = UserDefaults.standard.string(forKey: "seedState") {
+                // Ekran goruntusu ve test icin: veri bellekte tutulur, kalici depoya dokunulmaz.
+                let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+                container = try ModelContainer(for: schema, configurations: config)
+                PreviewSeed.apply(seed, to: container.mainContext)
+            } else {
+                container = try ModelContainer(for: schema)
+            }
+        } catch {
+            fatalError("Model deposu acilamadi: \(error)")
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
                 .preferredColorScheme(.dark)
         }
-        .modelContainer(for: [Medication.self, DoseLog.self, DailyAnswer.self])
+        .modelContainer(container)
     }
 }
 
