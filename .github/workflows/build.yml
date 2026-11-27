@@ -85,6 +85,7 @@ jobs:
           shot 05-chapter -seedState midweek -openSheet chapter
           shot 06-cost -seedState midweek -openSheet cost
           shot 07-weight -seedState preDose -openSheet question
+          shot 08-dossier -seedState dossier -openSheet dossier
 
       - name: Publish screenshots to ci-screenshots branch
         if: always()
