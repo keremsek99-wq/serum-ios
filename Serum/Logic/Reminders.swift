@@ -1,0 +1,81 @@
+import Foundation
+import UserNotifications
+import SwiftData
+
+/// Yerel bildirimler: doz gunu ve son flakon. Sunucu yok; bildirimler cihazda planlanir.
+enum Reminders {
+    private static let doseDayID = "serum.doseDay"
+    private static let lastVialID = "serum.lastVial"
+
+    /// Ekran goruntusu ve arayuz testlerinde izin penceresi akisi kesmesin diye kapali.
+    static var isDisabled: Bool {
+        let defaults = UserDefaults.standard
+        return defaults.string(forKey: "seedState") != nil || defaults.bool(forKey: "uiTesting")
+    }
+
+    enum Status {
+        case on, off, notAsked, unavailable
+
+        var text: String {
+            switch self {
+            case .on: return "Doz günü ve son flakon için bildirim açık."
+            case .off: return "Bildirimler kapalı. iPhone Ayarlar'dan Serum için açabilirsin."
+            case .notAsked: return "İlk doz kaydından sonra bildirim izni sorulur."
+            case .unavailable: return "Bu oturumda bildirimler devre dışı."
+            }
+        }
+    }
+
+    static func status() async -> Status {
+        if isDisabled { return .unavailable }
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        switch settings.authorizationStatus {
+        case .authorized, .provisional, .ephemeral: return .on
+        case .denied: return .off
+        case .notDetermined: return .notAsked
+        @unknown default: return .off
+        }
+    }
+
+    /// Kayitlardan sonra cagrilir: izin yoksa ister, sonra iki bildirimi bastan planlar.
+    static func refresh(nextDose: Date?, remainingVials: Int?) async {
+        guard !isDisabled else { return }
+        let center = UNUserNotificationCenter.current()
+        let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+        center.removePendingNotificationRequests(withIdentifiers: [doseDayID, lastVialID])
+        guard granted, let nextDose else { return }
+
+        let calendar = Calendar.current
+        if let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: nextDose), fire > .now {
+            await schedule(id: doseDayID, title: "Doz günü.", body: "Hazırsın. Çekirdeğe basılı tutup kaydet.", at: fire)
+        }
+        if remainingVials == 1,
+           let twoDaysBefore = calendar.date(byAdding: .day, value: -2, to: nextDose),
+           let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: twoDaysBefore), fire > .now {
+            await schedule(id: lastVialID, title: "Son flakon.", body: "Sonraki doz için elinde bir flakon kaldı. Yeni kutuyu al.", at: fire)
+        }
+    }
+
+    private static func schedule(id: String, title: String, body: String, at date: Date) async {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+}
+
+extension ModelContext {
+    /// Diske yazar. Basarisiz olursa bellekteki degisikligi geri alir ki ekran kaydedilmemis veriyi gostermesin.
+    func saveReporting() -> Bool {
+        do {
+            try save()
+            return true
+        } catch {
+            rollback()
+            return false
+        }
+    }
+}

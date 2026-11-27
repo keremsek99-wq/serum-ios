@@ -19,7 +19,7 @@ enum Stock {
         case 1:
             return "Son flakon. Yeni kutuyu bu hafta al."
         default:
-            return "\(remaining) doz yeter. Yeni kutu hatırlatması \((remaining - 1) * intervalDays) gün sonra."
+            return "\(remaining) doz yeter, yaklaşık \(remaining * intervalDays) gün."
         }
     }
 }
