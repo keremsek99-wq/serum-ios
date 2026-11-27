@@ -3,13 +3,15 @@ name: build
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   simulator-build:
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -30,8 +32,75 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             | tee build.log
+
+      - name: Summarize warnings and errors
+        if: always()
+        run: |
+          {
+            echo '### Build log summary'
+            echo '```'
+            grep -E "(warning|error):" build.log | sort -u | head -60 || true
+            grep -E "BUILD (SUCCEEDED|FAILED)" build.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Capture simulator screenshots
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          for runtime in sorted(devices, reverse=True):
+              if 'iOS' not in runtime:
+                  continue
+              for d in devices[runtime]:
+                  if d['name'].startswith('iPhone 16'):
+                      print(d['udid'])
+                      sys.exit(0)
+          sys.exit('no iPhone 16 simulator found')
+          ")
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Serum.app
+          mkdir -p shots
+          shot() {
+            name=$1; shift
+            xcrun simctl launch "$UDID" com.example.serum "$@"
+            sleep 7
+            xcrun simctl io "$UDID" screenshot "shots/$name.png"
+            xcrun simctl terminate "$UDID" com.example.serum || true
+            sleep 1
+          }
+          shot 01-onboarding -seedState empty
+          shot 02-dose-day -seedState doseDay
+          shot 03-midweek -seedState midweek
+          shot 04-question -seedState midweek -openSheet question
+          shot 05-chapter -seedState midweek -openSheet chapter
+
+      - name: Publish screenshots to ci-screenshots branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd shots
+          for f in *.png; do sips -Z 1400 "$f" >/dev/null; done
+          {
+            echo "# Screenshots"
+            echo
+            echo "Commit: $GITHUB_SHA"
+            echo
+            for f in *.png; do echo "<img src=\"$f\" width=\"240\">"; done
+          } > README.md
+          git init -q -b ci-screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "ci: screenshots for $GITHUB_SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
 
       - name: Upload build log
         if: always()
