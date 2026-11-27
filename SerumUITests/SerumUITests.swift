@@ -178,6 +178,9 @@ final class SerumUITests: XCTestCase {
         let yesterday = app.buttons["Dün yaptım"]
         XCTAssertTrue(yesterday.waitForExistence(timeout: 30))
         yesterday.tap()
+        let confirm = app.buttons["Dünkü dozu kaydet"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Dunku doz tek dokunusla degil, onayla kaydedilmeli")
+        confirm.tap()
         XCTAssertTrue(app.staticTexts["6 gün"].waitForExistence(timeout: 10), "Dun yapilan dozdan sonra 6 gun kalmali")
     }
 
