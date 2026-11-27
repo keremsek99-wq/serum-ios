@@ -9,6 +9,10 @@ enum PreviewSeed {
             applyDossier(to: context)
             return
         }
+        if state == "plateau" {
+            applyPlateau(to: context)
+            return
+        }
         let dayOffsets: [Int]
         switch state {
         case "doseDay":
@@ -61,6 +65,22 @@ enum PreviewSeed {
         }
         for (offset, dose, price) in [(-74, "2,5 mg", 12_294.55), (-46, "5 mg", 16_031.91), (-18, "5 mg", 16_031.91)] {
             context.insert(SupplyBox(date: day(offset), doseText: dose, vialCount: 4, pricePaid: price))
+        }
+        try? context.save()
+    }
+
+    /// 8 doz ve son 3 haftada sabit kilo: Plato evresi.
+    @MainActor
+    private static func applyPlateau(to context: ModelContext) {
+        func day(_ offset: Int) -> Date {
+            Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now
+        }
+        context.insert(Medication(name: "Tirzepatid", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5))
+        for offset in stride(from: -3, through: -52, by: -7) {
+            context.insert(DoseLog(date: day(offset), medicationName: "Tirzepatid", doseText: "5 mg"))
+        }
+        for (offset, kg) in [(-50, 95.0), (-30, 91.0), (-18, 90.4), (-11, 90.2), (-4, 90.5)] {
+            context.insert(WeightEntry(date: day(offset), kg: kg))
         }
         try? context.save()
     }
