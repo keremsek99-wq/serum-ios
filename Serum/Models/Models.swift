@@ -45,3 +45,20 @@ final class DailyAnswer {
         self.answer = answer
     }
 }
+
+/// Satin alinan bir kutu. Fiyati kullanici girer; uygulama fiyat onermez.
+@Model
+final class SupplyBox {
+    var date: Date
+    var doseText: String
+    var vialCount: Int
+    /// Odenen tutar, TL.
+    var pricePaid: Double
+
+    init(date: Date = .now, doseText: String, vialCount: Int, pricePaid: Double) {
+        self.date = date
+        self.doseText = doseText
+        self.vialCount = vialCount
+        self.pricePaid = pricePaid
+    }
+}
