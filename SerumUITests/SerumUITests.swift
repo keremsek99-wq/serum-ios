@@ -112,4 +112,25 @@ final class SerumUITests: XCTestCase {
         app.buttons["Stok"].tap()
         XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Kutu kaydi yeniden acilista korunmali")
     }
+
+    /// Sabit kilo Plato evresini tetikler; kullanici Denge evresini acinca ana ekran Denge'ye gecer.
+    func testPlateauPhaseAndMaintenanceToggle() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedState", "plateau"]
+        app.launch()
+
+        let phaseButton = app.buttons["Evre"]
+        XCTAssertTrue(phaseButton.waitForExistence(timeout: 30))
+        XCTAssertTrue((phaseButton.value as? String ?? "").contains("PLATO"), "8 doz ve sabit kilo Plato olmali")
+        phaseButton.tap()
+
+        let toggle = app.switches["Denge evresi"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        app.buttons["Kapat"].tap()
+
+        let updated = NSPredicate(format: "value CONTAINS %@", "DENGE")
+        expectation(for: updated, evaluatedWith: phaseButton)
+        waitForExpectations(timeout: 10)
+    }
 }
