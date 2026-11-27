@@ -10,6 +10,8 @@ final class Medication {
     /// Yalnizca yarilanma omru yayimlanmis onayli ilaclarda dolu. Bos ise seviye tahmini gosterilmez.
     var halfLifeDays: Double?
     var createdAt: Date
+    /// Kullanici Denge (idame) evresini kendisi acar.
+    var isMaintenance: Bool = false
 
     init(name: String, doseText: String, intervalDays: Int, halfLifeDays: Double?, createdAt: Date = .now) {
         self.name = name
