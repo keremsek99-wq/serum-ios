@@ -15,9 +15,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum
-        # Apple Team ID (10 characters) from developer.apple.com → Membership.
-        # Leave empty until that ID is filled in. Simulator CI does not need a team.
-        DEVELOPMENT_TEAM: ""
+        # Individual team: Kerem Sekerci. Simulator CI passes CODE_SIGNING_ALLOWED=NO.
+        DEVELOPMENT_TEAM: Y2QMC43SDB
+        CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
@@ -39,6 +39,8 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum.tests
+        DEVELOPMENT_TEAM: Y2QMC43SDB
+        CODE_SIGN_STYLE: Automatic
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Serum.app/Serum"
         BUNDLE_LOADER: "$(TEST_HOST)"
         SWIFT_VERSION: "5.9"
@@ -53,6 +55,8 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum.uitests
+        DEVELOPMENT_TEAM: Y2QMC43SDB
+        CODE_SIGN_STYLE: Automatic
         TEST_TARGET_NAME: Serum
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
