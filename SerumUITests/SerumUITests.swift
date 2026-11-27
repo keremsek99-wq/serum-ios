@@ -244,4 +244,36 @@ final class SerumUITests: XCTestCase {
         confirm.tap()
         XCTAssertTrue(app.buttons["TİRZEPATİD"].waitForExistence(timeout: 15), "Sifirlamadan sonra kurulum ekrani gelmeli")
     }
+
+    /// Ayni gun iki kez kilo girilirse tek tarti tutulur; ikincisi birincinin yerini alir.
+    func testSameDayWeightReplacesPrevious() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedState", "midweek"]
+        app.launch()
+
+        let chapter = app.buttons["Bölüm kartı"]
+        XCTAssertTrue(chapter.waitForExistence(timeout: 30))
+        chapter.tap()
+
+        for value in ["90,0", "89,5"] {
+            let add = app.buttons["Kilo ekle"]
+            XCTAssertTrue(add.waitForExistence(timeout: 10))
+            add.tap()
+            let field = app.textFields["weightField"]
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            field.tap()
+            field.typeText(value)
+            app.buttons["Kaydet"].tap()
+            let close = app.buttons["questionClose"]
+            XCTAssertTrue(close.waitForExistence(timeout: 10), "Kilo kaydedilmeli")
+            close.tap()
+        }
+
+        let records = app.buttons["Kayıtlar"]
+        XCTAssertTrue(records.waitForExistence(timeout: 10))
+        records.tap()
+        XCTAssertTrue(app.staticTexts["TARTILAR · 4"].waitForExistence(timeout: 10), "3 ornek tarti + bugun icin tek tarti olmali")
+        XCTAssertTrue(app.staticTexts["89,5 kg"].exists, "Bugunun tartisi son girilen deger olmali")
+        XCTAssertFalse(app.staticTexts["90,0 kg"].exists, "Ilk girilen deger yerini birakmali")
+    }
 }
