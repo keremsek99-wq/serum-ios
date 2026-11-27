@@ -47,3 +47,27 @@ enum Money {
         return value
     }
 }
+
+enum Weight {
+    private static let turkish = Locale(identifier: "tr_TR")
+
+    static func kg(_ value: Double, signed: Bool = false) -> String {
+        let number = abs(value).formatted(.number.locale(turkish).precision(.fractionLength(1)))
+        guard signed else { return number + " kg" }
+        if value < -0.05 { return "\u{2212}" + number + " kg" }
+        if value > 0.05 { return "+" + number + " kg" }
+        return "0,0 kg"
+    }
+
+    /// Ilk kayittan son kayda degisim. Iki kayittan az varsa nil.
+    static func change(_ entries: [WeightEntry]) -> Double? {
+        let sorted = entries.sorted { $0.date < $1.date }
+        guard sorted.count >= 2, let first = sorted.first, let last = sorted.last else { return nil }
+        return last.kg - first.kg
+    }
+
+    static func parse(_ text: String) -> Double? {
+        guard let value = Money.parse(text.replacingOccurrences(of: "kg", with: "")), (20...400).contains(value) else { return nil }
+        return value
+    }
+}

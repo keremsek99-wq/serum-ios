@@ -29,8 +29,8 @@ enum QuestionPicker {
             return DailyQuestion(
                 id: "tarti",
                 kicker: "Doz öncesi",
-                text: "Bugün tartıldın mı?",
-                options: ["Tartıldım", "Sonra"]
+                text: "Bugün kaç kilosun?",
+                options: []
             )
         }
     }
