@@ -1,0 +1,140 @@
+import SwiftUI
+import SwiftData
+
+/// Maliyet ve stok modulu. Harcama kullanicinin girdigi kutu fiyatlarindan, stok doz kayitlarindan hesaplanir.
+struct CostView: View {
+    let medication: Medication
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \SupplyBox.date) private var boxes: [SupplyBox]
+    @Query(sort: \DoseLog.date) private var doses: [DoseLog]
+
+    @State private var priceText = ""
+    @State private var vialCount = 4
+
+    private var total: Double { boxes.reduce(0) { $0 + $1.pricePaid } }
+    private var totalVials: Int { boxes.reduce(0) { $0 + $1.vialCount } }
+    private var remaining: Int? { Stock.remaining(boxes: boxes, doses: doses) }
+    private var parsedPrice: Double? { Money.parse(priceText) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("MALİYET VE STOK")
+                    .font(Theme.label())
+                    .kerning(2)
+                    .foregroundStyle(Theme.accent)
+                    .padding(.top, 32)
+
+                Text("BUGÜNE KADAR HARCANAN")
+                    .font(Theme.label(11))
+                    .kerning(1)
+                    .foregroundStyle(Theme.muted)
+                    .padding(.top, 20)
+                Text(Money.tl(total))
+                    .font(Theme.display(56))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.top, 4)
+                if totalVials > 0 {
+                    Text("\(boxes.count) kutu · doz başına \(Money.tl(total / Double(totalVials)))")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Theme.muted)
+                        .padding(.top, 6)
+                }
+
+                if let remaining {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("KALAN STOK")
+                                .font(Theme.label(11))
+                                .foregroundStyle(Theme.muted)
+                            Spacer()
+                            Text("\(remaining) flakon")
+                                .font(Theme.label(12))
+                        }
+                        HStack(spacing: 8) {
+                            ForEach(0..<min(max(remaining, 4), 8), id: \.self) { index in
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(index < remaining ? Theme.accent : Theme.ground)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .stroke(index < remaining ? Theme.accent : Theme.line, lineWidth: 2)
+                                    )
+                                    .frame(height: 52)
+                            }
+                        }
+                        .accessibilityHidden(true)
+                        Text(Stock.reminder(remaining: remaining, intervalDays: medication.intervalDays))
+                            .font(.system(size: 13))
+                            .foregroundStyle(.white.opacity(0.85))
+                    }
+                    .padding(16)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
+                    .padding(.top, 20)
+                }
+
+                if !boxes.isEmpty {
+                    VStack(spacing: 8) {
+                        ForEach(Array(boxes.enumerated()), id: \.element.persistentModelID) { index, box in
+                            HStack {
+                                Text("\(index + 1). kutu · \(box.doseText) · \(box.vialCount) flakon")
+                                    .foregroundStyle(Theme.muted)
+                                Spacer()
+                                Text(Money.tl(box.pricePaid))
+                                    .fontWeight(.semibold)
+                            }
+                            .font(.system(size: 14))
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 48)
+                            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+                        }
+                    }
+                    .padding(.top, 12)
+                }
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("KUTU EKLE")
+                        .font(Theme.label(11))
+                        .foregroundStyle(Theme.muted)
+                    TextField("Ödenen tutar (TL)", text: $priceText)
+                        .keyboardType(.decimalPad)
+                        .font(.system(size: 16))
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 56)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                        .accessibilityLabel("Ödenen tutar")
+                    Stepper("Kutuda \(vialCount) flakon", value: $vialCount, in: 1...12)
+                        .font(.system(size: 14, weight: .semibold))
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 56)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                    Button("Kutuyu kaydet") {
+                        guard let price = parsedPrice else { return }
+                        context.insert(SupplyBox(doseText: medication.doseText, vialCount: vialCount, pricePaid: price))
+                        priceText = ""
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(parsedPrice == nil)
+                    .opacity(parsedPrice == nil ? 0.4 : 1)
+                }
+                .padding(.top, 24)
+
+                Text("Fiyatı sen girersin. Serum fiyat veya doz önermez.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.top, 12)
+
+                Button("Kapat") { dismiss() }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .padding(.top, 16)
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+        }
+        .background(Theme.ground.ignoresSafeArea())
+        .foregroundStyle(.white)
+        .presentationDragIndicator(.visible)
+    }
+}

@@ -8,7 +8,10 @@ struct HomeView: View {
     @Query(sort: \DoseLog.date, order: .reverse) private var doses: [DoseLog]
     @Query(sort: \DailyAnswer.date, order: .reverse) private var answers: [DailyAnswer]
 
+    @Query(sort: \SupplyBox.date) private var boxes: [SupplyBox]
+
     @State private var showQuestion = false
+    @State private var showCost = false
     @State private var showChapter = false
 
     private var calendar: Calendar { .current }
@@ -58,6 +61,11 @@ struct HomeView: View {
         return calendar.isDateInToday(last.date)
     }
 
+    private var stockLabel: String {
+        guard let left = Stock.remaining(boxes: boxes, doses: doses) else { return "Ekle" }
+        return "\(left) flakon"
+    }
+
     private var headline: String {
         if isDoseDay { return "Doz günü. Hazırsın." }
         if daysLeft <= 2 { return "Seviye düşüyor. \(daysLeft)\u{00A0}gün\u{00A0}kaldı." }
@@ -77,9 +85,16 @@ struct HomeView: View {
                     .foregroundStyle(Theme.accent)
             }
 
+            Text("\(medication.name) · \(medication.doseText)".uppercased(with: Locale(identifier: "tr_TR")))
+                .font(Theme.label())
+                .kerning(2)
+                .foregroundStyle(Theme.muted)
+                .lineLimit(1)
+                .padding(.top, 22)
+
             Text(headline)
                 .font(Theme.display(48))
-                .padding(.top, 28)
+                .padding(.top, 6)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 12)
@@ -99,7 +114,14 @@ struct HomeView: View {
             HStack(spacing: 10) {
                 StatTile(title: "TAH. SEVİYE", value: level.map { "%\(Int(($0 * 100).rounded()))" } ?? "Yok")
                 StatTile(title: "SONRAKİ DOZ", value: isDoseDay ? "Bugün" : "\(daysLeft) gün")
-                StatTile(title: "DOZ", value: medication.doseText)
+                Button {
+                    showCost = true
+                } label: {
+                    StatTile(title: "STOK", value: stockLabel)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Stok")
+                .accessibilityValue(stockLabel)
             }
 
             Group {
@@ -124,11 +146,15 @@ struct HomeView: View {
         .sheet(isPresented: $showChapter) {
             ChapterCardView(medication: medication)
         }
+        .sheet(isPresented: $showCost) {
+            CostView(medication: medication)
+        }
         .onAppear {
             // "-openSheet question|chapter" baslatma argumani: ekran goruntusu icin.
             switch UserDefaults.standard.string(forKey: "openSheet") {
             case "question": showQuestion = true
             case "chapter": showChapter = true
+            case "cost": showCost = true
             default: break
             }
         }
