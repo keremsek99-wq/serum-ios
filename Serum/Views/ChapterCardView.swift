@@ -9,7 +9,13 @@ struct ChapterCardView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \DoseLog.date, order: .reverse) private var doses: [DoseLog]
     @Query(sort: \DailyAnswer.date, order: .reverse) private var answers: [DailyAnswer]
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @State private var hideName = true
+
+    private var weightLabel: String {
+        guard let change = Weight.change(weights) else { return "Yok" }
+        return hideName ? "Gizli" : Weight.kg(change, signed: true)
+    }
 
     private var weekAnswers: [DailyAnswer] {
         guard let start = doses.first?.date else { return [] }
@@ -37,6 +43,7 @@ struct ChapterCardView: View {
                     CardTile(title: "DOZ", value: medication.doseText, note: hideName ? "İlaç adı gizli" : medication.name)
                     CardTile(title: "BULANTI", value: "\(nauseaDays) gün", note: "\(weekAnswers.count) cevap")
                 }
+                CardTile(title: "KİLO", value: weightLabel, note: "İlk kayıttan beri · \(weights.count) tartı")
 
                 Text("\(doses.count) DOZ KAYDEDİLDİ")
                     .font(Theme.display(22))
@@ -52,7 +59,7 @@ struct ChapterCardView: View {
 
             Spacer()
 
-            Toggle("İlaç adını gizle", isOn: $hideName)
+            Toggle("Kilo ve ilaç adını gizle", isOn: $hideName)
                 .font(.system(size: 14, weight: .semibold))
                 .tint(Theme.accent)
                 .padding(.horizontal, 16)

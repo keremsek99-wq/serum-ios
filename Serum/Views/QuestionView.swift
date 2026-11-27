@@ -7,6 +7,9 @@ struct QuestionView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var picked: String?
+    @State private var weightText = ""
+
+    private var isWeightQuestion: Bool { question.id == "tarti" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -24,31 +27,56 @@ struct QuestionView: View {
                 .padding(.top, 20)
                 .fixedSize(horizontal: false, vertical: true)
 
-            VStack(spacing: 10) {
-                ForEach(question.options, id: \.self) { option in
-                    let isOn = picked == option
-                    Button {
-                        guard picked == nil else { return }
-                        picked = option
-                        context.insert(DailyAnswer(questionID: question.id, answer: option))
-                    } label: {
-                        Text(option.uppercased(with: Locale(identifier: "tr_TR")))
-                            .font(Theme.display(26))
-                            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-                            .padding(.horizontal, 20)
-                            .background(isOn ? Theme.accent : Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .stroke(isOn ? Theme.accent : Theme.line, lineWidth: 2)
-                            )
-                            .foregroundStyle(isOn ? Theme.ground : Color.white)
+            if isWeightQuestion {
+                VStack(spacing: 10) {
+                    TextField("Kilo (örnek: 90,3)", text: $weightText)
+                        .keyboardType(.decimalPad)
+                        .font(Theme.display(32))
+                        .padding(.horizontal, 20)
+                        .frame(minHeight: 72)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                        .accessibilityLabel("Kilo")
+                        .disabled(picked != nil)
+                    if picked == nil {
+                        Button("Kaydet") {
+                            guard let kg = Weight.parse(weightText) else { return }
+                            context.insert(WeightEntry(kg: kg))
+                            context.insert(DailyAnswer(questionID: question.id, answer: "Tartıldım"))
+                            picked = "Tartıldım"
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(Weight.parse(weightText) == nil)
+                        .opacity(Weight.parse(weightText) == nil ? 0.4 : 1)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
+                .padding(.top, 36)
+            } else {
+                VStack(spacing: 10) {
+                    ForEach(question.options, id: \.self) { option in
+                        let isOn = picked == option
+                        Button {
+                            guard picked == nil else { return }
+                            picked = option
+                            context.insert(DailyAnswer(questionID: question.id, answer: option))
+                        } label: {
+                            Text(option.uppercased(with: Locale(identifier: "tr_TR")))
+                                .font(Theme.display(26))
+                                .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+                                .padding(.horizontal, 20)
+                                .background(isOn ? Theme.accent : Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(isOn ? Theme.accent : Theme.line, lineWidth: 2)
+                                )
+                                .foregroundStyle(isOn ? Theme.ground : Color.white)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(isOn ? .isSelected : [])
+                    }
+                }
+                .padding(.top, 36)
             }
-            .padding(.top, 36)
-            .sensoryFeedback(.selection, trigger: picked)
+
 
             Spacer()
 
@@ -69,6 +97,7 @@ struct QuestionView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(.white)
+        .sensoryFeedback(.selection, trigger: picked)
         .presentationDragIndicator(.visible)
     }
 }

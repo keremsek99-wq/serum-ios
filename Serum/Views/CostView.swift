@@ -10,6 +10,8 @@ struct CostView: View {
     @Query(sort: \SupplyBox.date) private var boxes: [SupplyBox]
     @Query(sort: \DoseLog.date) private var doses: [DoseLog]
 
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+
     @State private var priceText = ""
     @State private var vialCount = 4
 
@@ -42,6 +44,12 @@ struct CostView: View {
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 6)
+                }
+                if let change = Weight.change(weights), change < -0.05, total > 0 {
+                    Text("Verilen kilo başına \(Money.tl(total / abs(change)))")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Theme.muted)
+                        .padding(.top, 2)
                 }
 
                 if let remaining {
