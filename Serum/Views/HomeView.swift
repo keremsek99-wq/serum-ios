@@ -124,6 +124,14 @@ struct HomeView: View {
         .sheet(isPresented: $showChapter) {
             ChapterCardView(medication: medication)
         }
+        .onAppear {
+            // "-openSheet question|chapter" baslatma argumani: ekran goruntusu icin.
+            switch UserDefaults.standard.string(forKey: "openSheet") {
+            case "question": showQuestion = true
+            case "chapter": showChapter = true
+            default: break
+            }
+        }
     }
 
     private func logDose() {
