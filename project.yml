@@ -8,7 +8,9 @@ targets:
     type: application
     platform: iOS
     sources: [Serum]
-    scheme: {}
+    scheme:
+      testTargets:
+        - SerumUITests
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.serum
@@ -18,5 +20,18 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_CFBundleDisplayName: Serum
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+  SerumUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SerumUITests]
+    dependencies:
+      - target: Serum
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.serum.uitests
+        TEST_TARGET_NAME: Serum
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
