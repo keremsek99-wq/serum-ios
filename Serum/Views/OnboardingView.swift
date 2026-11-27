@@ -53,6 +53,7 @@ struct OnboardingView: View {
                     }
                     TextField("Doz (örnek: 5 mg)", text: $doseText)
                         .textFieldStyle(SerumFieldStyle())
+                        .accessibilityIdentifier("doseField")
                 }
                 .padding(.top, 16)
             }

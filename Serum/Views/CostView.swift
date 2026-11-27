@@ -113,6 +113,7 @@ struct CostView: View {
                         .frame(minHeight: 56)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                         .accessibilityLabel("Ödenen tutar")
+                        .accessibilityIdentifier("priceField")
                     Stepper("Kutuda \(vialCount) flakon", value: $vialCount, in: 1...12)
                         .font(.system(size: 14, weight: .semibold))
                         .padding(.horizontal, 16)
