@@ -83,6 +83,7 @@ jobs:
           shot 03-midweek -seedState midweek
           shot 04-question -seedState midweek -openSheet question
           shot 05-chapter -seedState midweek -openSheet chapter
+          shot 06-cost -seedState midweek -openSheet cost
 
       - name: Publish screenshots to ci-screenshots branch
         if: always()
