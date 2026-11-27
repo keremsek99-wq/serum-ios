@@ -11,6 +11,7 @@ struct ChapterCardView: View {
     @Query(sort: \DailyAnswer.date, order: .reverse) private var answers: [DailyAnswer]
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @State private var hideName = true
+    @State private var showDossier = false
 
     private var weightLabel: String {
         guard let change = Weight.change(weights) else { return "Yok" }
@@ -66,6 +67,9 @@ struct ChapterCardView: View {
                 .frame(minHeight: 56)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
 
+            Button("Doktor dosyası") { showDossier = true }
+                .buttonStyle(PrimaryButtonStyle())
+
             Button("Kapat") { dismiss() }
                 .buttonStyle(SecondaryButtonStyle())
         }
@@ -73,6 +77,9 @@ struct ChapterCardView: View {
         .padding(.vertical, 24)
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(.white)
+        .sheet(isPresented: $showDossier) {
+            DossierView(medication: medication)
+        }
     }
 }
 

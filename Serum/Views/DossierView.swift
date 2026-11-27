@@ -1,0 +1,167 @@
+import SwiftUI
+import SwiftData
+
+/// Doktora goturulecek tek sayfalik ozet. Yalnizca kullanicinin kendi kayitlarini gosterir.
+struct DossierView: View {
+    let medication: Medication
+
+    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \DoseLog.date) private var doses: [DoseLog]
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    @Query(sort: \DailyAnswer.date) private var answers: [DailyAnswer]
+    @Query(sort: \SupplyBox.date) private var boxes: [SupplyBox]
+
+    @State private var includeCost = false
+    @State private var pdfURL: URL?
+
+    private var steps: [DoseStep] { Dossier.steps(doses: doses, weights: weights, answers: answers) }
+    private var totalSpent: Double { boxes.reduce(0) { $0 + $1.pricePaid } }
+
+    private var paper: DossierPaper {
+        DossierPaper(
+            medicationName: medication.name,
+            steps: steps,
+            totalChange: Weight.change(weights),
+            totalSpent: includeCost && totalSpent > 0 ? totalSpent : nil,
+            date: .now
+        )
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("DOSYA")
+                    .font(Theme.label())
+                    .kerning(2)
+                    .foregroundStyle(Theme.accent)
+                    .padding(.top, 32)
+
+                paper
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+
+                Toggle("Harcamayı dosyaya ekle", isOn: $includeCost)
+                    .font(.system(size: 14, weight: .semibold))
+                    .tint(Theme.accent)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 56)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+
+                if let pdfURL {
+                    ShareLink(item: pdfURL) {
+                        Text("PDF olarak paylaş")
+                            .font(.system(size: 16, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
+                            .foregroundStyle(Theme.ground)
+                    }
+                } else {
+                    Button("PDF hazırla") {
+                        pdfURL = Dossier.writePDF(paper, width: 420)
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(doses.isEmpty)
+                }
+
+                Button("Kapat") { dismiss() }
+                    .buttonStyle(SecondaryButtonStyle())
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+        }
+        .background(Theme.ground.ignoresSafeArea())
+        .foregroundStyle(.white)
+        .presentationDragIndicator(.visible)
+        .onChange(of: includeCost) {
+            pdfURL = nil
+        }
+    }
+}
+
+/// Beyaz kagit gorunumu. PDF de bu gorunumden uretilir.
+struct DossierPaper: View {
+    let medicationName: String
+    let steps: [DoseStep]
+    let totalChange: Double?
+    let totalSpent: Double?
+    let date: Date
+
+    private let ink = Color(hex: 0x0A0A0A)
+    private let soft = Color(hex: 0x4A4A4A)
+    private let rule = Color(hex: 0xD4D4D4)
+
+    private var totalDoses: Int { steps.reduce(0) { $0 + $1.doseCount } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("TEDAVİ ÖZETİ")
+                        .font(Theme.display(28))
+                    Text("\(medicationName) · \(totalDoses) doz")
+                        .font(.system(size: 12))
+                        .foregroundStyle(soft)
+                }
+                Spacer()
+                Text(date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "tr_TR"))))
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(soft)
+            }
+            .padding(.bottom, 10)
+            .overlay(alignment: .bottom) { Rectangle().fill(ink).frame(height: 2) }
+
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 0) {
+                GridRow {
+                    Text("Doz")
+                    Text("Süre")
+                    Text("Kilo")
+                    Text("Bulantı")
+                }
+                .font(.system(size: 12, weight: .semibold))
+                .padding(.vertical, 6)
+                Rectangle().fill(ink).frame(height: 1)
+
+                ForEach(steps) { step in
+                    GridRow {
+                        Text(step.doseText).fontWeight(.semibold)
+                        Text("\(step.doseCount) doz")
+                        Text(step.weightChange.map { Weight.kg($0, signed: true) } ?? "Kayıt yok")
+                        Text("\(step.nauseaDays) gün")
+                    }
+                    .font(.system(size: 12))
+                    .padding(.vertical, 8)
+                    Rectangle().fill(rule).frame(height: 1)
+                }
+
+                GridRow {
+                    Text("Toplam").fontWeight(.semibold)
+                    Text("\(totalDoses) doz")
+                    Text(totalChange.map { Weight.kg($0, signed: true) } ?? "Kayıt yok").fontWeight(.semibold)
+                    Text("\(steps.reduce(0) { $0 + $1.nauseaDays }) gün")
+                }
+                .font(.system(size: 12))
+                .padding(.vertical, 8)
+            }
+
+            if let totalSpent {
+                HStack {
+                    Text("Hastanın ödediği toplam")
+                    Spacer()
+                    Text(Money.tl(totalSpent)).fontWeight(.semibold)
+                }
+                .font(.system(size: 12))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(Color(hex: 0xF0F0F0), in: RoundedRectangle(cornerRadius: 4))
+            }
+
+            Text("Hastanın kendi kayıtlarından üretilmiştir. Tıbbi değerlendirme içermez.")
+                .font(.system(size: 10))
+                .foregroundStyle(soft)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white)
+        .foregroundStyle(ink)
+        .environment(\.colorScheme, .light)
+    }
+}

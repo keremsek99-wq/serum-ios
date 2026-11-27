@@ -12,6 +12,7 @@ struct HomeView: View {
 
     @State private var showQuestion = false
     @State private var showCost = false
+    @State private var showDossier = false
     @State private var showChapter = false
 
     private var calendar: Calendar { .current }
@@ -149,12 +150,16 @@ struct HomeView: View {
         .sheet(isPresented: $showCost) {
             CostView(medication: medication)
         }
+        .sheet(isPresented: $showDossier) {
+            DossierView(medication: medication)
+        }
         .onAppear {
             // "-openSheet question|chapter" baslatma argumani: ekran goruntusu icin.
             switch UserDefaults.standard.string(forKey: "openSheet") {
             case "question": showQuestion = true
             case "chapter": showChapter = true
             case "cost": showCost = true
+            case "dossier": showDossier = true
             default: break
             }
         }
