@@ -75,3 +75,18 @@ final class WeightEntry {
         self.kg = kg
     }
 }
+
+/// Depo semasinin surumleri. Model degistiginde yeni bir surum eklenir ve gecis plani yazilir;
+/// boylece eski surumle olusturulmus depo acilirken veri kaybolmaz.
+enum SerumSchemaV1: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
+
+    static var models: [any PersistentModel.Type] {
+        [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self]
+    }
+}
+
+enum SerumMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] { [SerumSchemaV1.self] }
+    static var stages: [MigrationStage] { [] }
+}
