@@ -16,6 +16,16 @@ struct SerumApp: App {
                 PreviewSeed.apply(seed, to: container.mainContext)
             } else {
                 container = try ModelContainer(for: schema)
+                if UserDefaults.standard.bool(forKey: "resetStore") {
+                    // Test icin: kalici depoyu bosaltir. Yalnizca "-resetStore YES" argumaniyla calisir.
+                    let context = container.mainContext
+                    try context.delete(model: Medication.self)
+                    try context.delete(model: DoseLog.self)
+                    try context.delete(model: DailyAnswer.self)
+                    try context.delete(model: SupplyBox.self)
+                    try context.delete(model: WeightEntry.self)
+                    try context.save()
+                }
             }
         } catch {
             fatalError("Model deposu acilamadi: \(error)")
