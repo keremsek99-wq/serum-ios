@@ -12,6 +12,10 @@ final class Medication {
     var createdAt: Date
     /// Kullanici Denge (idame) evresini kendisi acar.
     var isMaintenance: Bool = false
+    /// Doz metni bugun degistiyse, degisiklikten onceki metin. Dunun kaydi bunu kullanir.
+    var priorDoseText: String = ""
+    /// Guncel doz metninin gecerli olmaya basladigi an. Bos ise hic degismemis demektir.
+    var doseTextChangedAt: Date? = nil
 
     init(name: String, doseText: String, intervalDays: Int, halfLifeDays: Double?, createdAt: Date = .now) {
         self.name = name
@@ -19,6 +23,26 @@ final class Medication {
         self.intervalDays = intervalDays
         self.halfLifeDays = halfLifeDays
         self.createdAt = createdAt
+    }
+
+    /// Verilen gunde gecerli olan doz metni. Bugunku degisiklik dunu etkilemez.
+    func doseText(on date: Date, calendar: Calendar = .current) -> String {
+        DoseHistory.text(current: doseText, prior: priorDoseText, changedAt: doseTextChangedAt, on: date, calendar: calendar)
+    }
+
+    /// Doktorun soyledigi yeni dozu kaydeder. Ayni gun icinde ikinci degisiklik, dunku metni korur.
+    func adoptDose(_ newText: String, now: Date = .now, calendar: Calendar = .current) {
+        let next = DoseHistory.adopting(
+            current: doseText,
+            prior: priorDoseText,
+            changedAt: doseTextChangedAt,
+            newText: newText,
+            now: now,
+            calendar: calendar
+        )
+        doseText = next.dose
+        priorDoseText = next.prior
+        doseTextChangedAt = next.changedAt
     }
 }
 
@@ -84,9 +108,45 @@ enum SerumSchemaV1: VersionedSchema {
     static var models: [any PersistentModel.Type] {
         [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self]
     }
+
+    /// Surum 1'deki ilac kaydi. Doz gecmisi alanlari yoktur. Varlik adi guncel Medication ile ayni kalir.
+    @Model
+    final class Medication {
+        var name: String
+        var doseText: String
+        var intervalDays: Int
+        var halfLifeDays: Double?
+        var createdAt: Date
+        var isMaintenance: Bool = false
+
+        init(name: String, doseText: String, intervalDays: Int, halfLifeDays: Double?, createdAt: Date = .now) {
+            self.name = name
+            self.doseText = doseText
+            self.intervalDays = intervalDays
+            self.halfLifeDays = halfLifeDays
+            self.createdAt = createdAt
+        }
+    }
+}
+
+enum SerumSchemaV2: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
+
+    static var models: [any PersistentModel.Type] {
+        [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self]
+    }
 }
 
 enum SerumMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SerumSchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
+    static var schemas: [any VersionedSchema.Type] { [SerumSchemaV1.self, SerumSchemaV2.self] }
+
+    static var stages: [MigrationStage] {
+        [migrateV1toV2]
+    }
+
+    /// Yeni alanlar varsayilan degerle eklenir: priorDoseText bos, doseTextChangedAt yok.
+    static let migrateV1toV2 = MigrationStage.lightweight(
+        fromVersion: SerumSchemaV1.self,
+        toVersion: SerumSchemaV2.self
+    )
 }

@@ -1,5 +1,7 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
+import CoreTransferable
 
 @main
 struct SerumApp: App {
@@ -33,6 +35,17 @@ enum Boot {
     case failed(String)
 }
 
+/// Kurtarma ekranindan depo dosyasinin kendisi paylasilsin, yalnizca adresi degil.
+struct StoreFile: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .data) { file in
+            SentTransferredFile(file.url)
+        }
+    }
+}
+
 /// Kalici deponun acilmasi, bosaltilmasi ve sifirlanmasi.
 @MainActor
 enum Store {
@@ -44,7 +57,7 @@ enum Store {
         if allowSimulatedFailure, defaults.bool(forKey: "simulateStoreFailure") {
             return .failed("Test: depo hatası benzetimi.")
         }
-        let schema = Schema(versionedSchema: SerumSchemaV1.self)
+        let schema = Schema(versionedSchema: SerumSchemaV2.self)
         do {
             if let seed = defaults.string(forKey: "seedState") {
                 // Ekran goruntusu ve test icin: veri bellekte tutulur, kalici depoya dokunulmaz.
@@ -130,7 +143,7 @@ struct RecoveryView: View {
             Spacer()
 
             if storeExists {
-                ShareLink(item: Store.url) {
+                ShareLink(item: StoreFile(url: Store.url), preview: SharePreview("Serum depo dosyası")) {
                     Text("Depo dosyasını dışa aktar")
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: 56)

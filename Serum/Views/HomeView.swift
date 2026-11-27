@@ -93,16 +93,18 @@ struct HomeView: View {
         return "Yoldasın. \(daysLeft)\u{00A0}gün\u{00A0}kaldı."
     }
 
+    private var yesterdayDoseText: String {
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: now) ?? now
+        return medication.doseText(on: yesterday, calendar: calendar)
+    }
+
     var body: some View {
-        // Ekran kisaysa cekirdek kuculur; icerik hicbir telefonda tasmaz.
-        ViewThatFits(in: .vertical) {
+        ScrollView {
             layout(coreSize: 300)
-            layout(coreSize: 250)
-            layout(coreSize: 205)
-            layout(coreSize: 165)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 20)
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 20)
+        .scrollBounceBehavior(.basedOnSize)
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(.white)
         .sheet(isPresented: $showQuestion) {
@@ -129,7 +131,7 @@ struct HomeView: View {
         } message: {
             Text("Bu yüzde, ilacın yarılanma ömrüne göre yapılan kaba bir tahmindir. Emilim süresini hesaba katmaz. Tıbbi ölçüm değildir; doz kararı için kullanma.")
         }
-        .confirmationDialog("Dünkü doz \(medication.doseText) olarak kaydedilsin mi?", isPresented: $confirmYesterday, titleVisibility: .visible) {
+        .confirmationDialog("Dünkü doz \(yesterdayDoseText) olarak kaydedilsin mi?", isPresented: $confirmYesterday, titleVisibility: .visible) {
             Button("Dünkü dozu kaydet") { logDose(daysAgo: 1) }
             Button("Vazgeç", role: .cancel) {}
         }
@@ -225,7 +227,7 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Tahmini seviye")
-                .accessibilityHint("Tıbbi ölçüm değildir")
+                .accessibilityHint("tahmini, tıbbi ölçüm değildir")
                 StatTile(title: "SONRAKİ DOZ", value: isDoseDay ? "Bugün" : "\(daysLeft) gün")
                 Button {
                     showCost = true
@@ -236,6 +238,11 @@ struct HomeView: View {
                 .accessibilityLabel("Stok")
                 .accessibilityValue(stockLabel)
             }
+            Text("tahmini, tıbbi ölçüm değildir")
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.muted)
+                .padding(.top, 6)
+                .accessibilityIdentifier("levelDisclaimer")
 
             HStack(spacing: 10) {
                 if isDoseDay {
@@ -273,7 +280,8 @@ struct HomeView: View {
     /// daysAgo > 0: kullanici dozu gecmis bir gunde yapmis ama kaydetmemis.
     private func logDose(daysAgo: Int) {
         let date = calendar.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
-        let log = DoseLog(date: date, medicationName: medication.name, doseText: medication.doseText)
+        let strength = daysAgo == 0 ? medication.doseText : medication.doseText(on: date, calendar: calendar)
+        let log = DoseLog(date: date, medicationName: medication.name, doseText: strength)
         context.insert(log)
         // Otomatik kaydi beklemeden diske yaz: kayittan hemen sonra uygulama kapatilirsa veri kaybolmasin.
         guard context.saveReporting() else {

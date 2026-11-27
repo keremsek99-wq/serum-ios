@@ -184,6 +184,37 @@ final class SerumUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["6 gün"].waitForExistence(timeout: 10), "Dun yapilan dozdan sonra 6 gun kalmali")
     }
 
+    /// Bugun degisen doz, "Dun yaptim" kaydina yazilmaz; dun eski dozla kalir.
+    func testYesterdayDoseKeepsPreviousStrength() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedState", "doseDay"]
+        app.launch()
+
+        let phaseButton = app.buttons["Evre"]
+        XCTAssertTrue(phaseButton.waitForExistence(timeout: 30))
+        phaseButton.tap()
+        let field = app.textFields["newDoseField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("7,5 mg\n")
+        app.buttons["Dozu güncelle"].tap()
+        XCTAssertTrue(app.staticTexts["Şu anki doz: 7,5 mg"].waitForExistence(timeout: 5))
+        app.buttons["Kapat"].tap()
+
+        app.buttons["Dün yaptım"].tap()
+        let prompt = app.staticTexts["Dünkü doz 5 mg olarak kaydedilsin mi?"]
+        XCTAssertTrue(prompt.waitForExistence(timeout: 5), "Onay, bugunku degil dunku dozu soylemeli")
+        app.buttons["Dünkü dozu kaydet"].tap()
+        XCTAssertTrue(app.staticTexts["6 gün"].waitForExistence(timeout: 10))
+
+        app.buttons["Bölüm kartı"].tap()
+        XCTAssertTrue(app.buttons["Doktor dosyası"].waitForExistence(timeout: 10))
+        app.buttons["Doktor dosyası"].tap()
+        XCTAssertTrue(app.staticTexts["TEDAVİ ÖZETİ"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["4 doz"].waitForExistence(timeout: 5), "Uc ornek doz ve dun, hepsi 5 mg")
+        XCTAssertFalse(app.staticTexts["7,5 mg"].exists)
+    }
+
     /// Yanlislikla kaydedilen doz "Geri al" ile silinir; ekran doz gunune doner.
     func testUndoLastDose() {
         let app = XCUIApplication()

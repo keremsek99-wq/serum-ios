@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 /// Tum kayitlar: tarih duzeltme, tek kayit silme ve tum veriyi silme.
 struct RecordsView: View {
@@ -14,6 +15,9 @@ struct RecordsView: View {
     @State private var confirmDelete = false
     @State private var confirmEraseAll = false
     @State private var saveFailed = false
+    @State private var editingDose: PersistentIdentifier?
+    @State private var editingWeight: PersistentIdentifier?
+    @State private var editText = ""
 
     private static let dayFormat = Date.FormatStyle.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "tr_TR"))
 
@@ -25,26 +29,51 @@ struct RecordsView: View {
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 32)
-                Text("Yanlış kaydı sil, tarihi düzelt. Değeri yanlış girdiysen silip yeniden ekle.")
+                Text("Tarihi veya değeri düzelt, yanlış kaydı sil.")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 6)
 
                 header("DOZLAR", count: doses.count)
                 ForEach(Array(doses.enumerated()), id: \.element.persistentModelID) { index, dose in
-                    row(id: "dose-\(index)", value: dose.doseText) {
+                    row(id: "dose-\(index)", value: dose.doseText, editID: "edit-dose-\(index)") {
                         datePicker(Binding(get: { dose.date }, set: { dose.date = $0; save() }))
+                    } onEdit: {
+                        editText = dose.doseText
+                        editingWeight = nil
+                        editingDose = dose.persistentModelID
                     } onDelete: {
                         context.delete(dose)
+                    }
+                    if editingDose == dose.persistentModelID {
+                        editor(fieldID: "editDoseField", buttonID: "saveDoseEdit", keyboard: .default) {
+                            let trimmed = editText.trimmingCharacters(in: .whitespacesAndNewlines)
+                            guard !trimmed.isEmpty else { return }
+                            dose.doseText = trimmed
+                            editingDose = nil
+                            save()
+                        }
                     }
                 }
 
                 header("TARTILAR", count: weights.count)
                 ForEach(Array(weights.enumerated()), id: \.element.persistentModelID) { index, entry in
-                    row(id: "weight-\(index)", value: Weight.kg(entry.kg)) {
+                    row(id: "weight-\(index)", value: Weight.kg(entry.kg), editID: "edit-weight-\(index)") {
                         datePicker(Binding(get: { entry.date }, set: { entry.date = $0; save() }))
+                    } onEdit: {
+                        editText = Weight.kg(entry.kg).replacingOccurrences(of: " kg", with: "")
+                        editingDose = nil
+                        editingWeight = entry.persistentModelID
                     } onDelete: {
                         context.delete(entry)
+                    }
+                    if editingWeight == entry.persistentModelID {
+                        editor(fieldID: "editWeightField", buttonID: "saveWeightEdit", keyboard: .decimalPad) {
+                            guard let kg = Weight.parse(editText) else { return }
+                            entry.kg = kg
+                            editingWeight = nil
+                            save()
+                        }
                     }
                 }
 
@@ -120,13 +149,27 @@ struct RecordsView: View {
             .padding(.bottom, 8)
     }
 
-    private func row<Leading: View>(id: String, value: String, @ViewBuilder leading: () -> Leading, onDelete: @escaping () -> Void) -> some View {
+    private func row<Leading: View>(
+        id: String,
+        value: String,
+        editID: String? = nil,
+        @ViewBuilder leading: () -> Leading,
+        onEdit: (() -> Void)? = nil,
+        onDelete: @escaping () -> Void
+    ) -> some View {
         HStack(spacing: 10) {
             leading()
             Spacer(minLength: 4)
             Text(value)
                 .font(.system(size: 14, weight: .semibold))
                 .lineLimit(1)
+            if let editID, let onEdit {
+                Button("Düzelt", action: onEdit)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityIdentifier(editID)
+            }
             Button("Sil") {
                 pendingDelete = onDelete
                 confirmDelete = true
@@ -140,6 +183,26 @@ struct RecordsView: View {
         .padding(.trailing, 6)
         .frame(minHeight: 52)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+        .padding(.bottom, 8)
+    }
+
+    private func editor(fieldID: String, buttonID: String, keyboard: UIKeyboardType, saveEdit: @escaping () -> Void) -> some View {
+        HStack(spacing: 8) {
+            TextField("Yeni değer", text: $editText)
+                .keyboardType(keyboard)
+                .font(.system(size: 16))
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background(Theme.ground, in: RoundedRectangle(cornerRadius: 12))
+                .accessibilityIdentifier(fieldID)
+            Button("Kaydet", action: saveEdit)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.ground)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background(Theme.accent, in: RoundedRectangle(cornerRadius: 12))
+                .accessibilityIdentifier(buttonID)
+        }
         .padding(.bottom, 8)
     }
 
