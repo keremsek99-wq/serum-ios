@@ -3,41 +3,86 @@ import SwiftData
 
 @main
 struct SerumApp: App {
-    private let container: ModelContainer
+    @State private var boot: Boot
 
     @MainActor
     init() {
-        let schema = Schema([Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self])
-        do {
-            if let seed = UserDefaults.standard.string(forKey: "seedState") {
-                // Ekran goruntusu ve test icin: veri bellekte tutulur, kalici depoya dokunulmaz.
-                let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-                container = try ModelContainer(for: schema, configurations: config)
-                PreviewSeed.apply(seed, to: container.mainContext)
-            } else {
-                container = try ModelContainer(for: schema)
-                if UserDefaults.standard.bool(forKey: "resetStore") {
-                    // Test icin: kalici depoyu bosaltir. Yalnizca "-resetStore YES" argumaniyla calisir.
-                    let context = container.mainContext
-                    try context.delete(model: Medication.self)
-                    try context.delete(model: DoseLog.self)
-                    try context.delete(model: DailyAnswer.self)
-                    try context.delete(model: SupplyBox.self)
-                    try context.delete(model: WeightEntry.self)
-                    try context.save()
-                }
-            }
-        } catch {
-            fatalError("Model deposu acilamadi: \(error)")
-        }
+        _boot = State(initialValue: Store.open())
     }
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .preferredColorScheme(.dark)
+            Group {
+                switch boot {
+                case .ready(let container):
+                    RootView()
+                        .modelContainer(container)
+                case .failed(let message):
+                    RecoveryView(message: message) {
+                        boot = Store.resetAndOpen()
+                    }
+                }
+            }
+            .preferredColorScheme(.dark)
         }
-        .modelContainer(container)
+    }
+}
+
+enum Boot {
+    case ready(ModelContainer)
+    case failed(String)
+}
+
+/// Kalici deponun acilmasi, bosaltilmasi ve sifirlanmasi.
+@MainActor
+enum Store {
+    private static var directory: URL { URL.applicationSupportDirectory }
+    static var url: URL { directory.appending(path: "Serum.store") }
+
+    static func open(allowSimulatedFailure: Bool = true) -> Boot {
+        let defaults = UserDefaults.standard
+        if allowSimulatedFailure, defaults.bool(forKey: "simulateStoreFailure") {
+            return .failed("Test: depo hatası benzetimi.")
+        }
+        let schema = Schema(versionedSchema: SerumSchemaV1.self)
+        do {
+            if let seed = defaults.string(forKey: "seedState") {
+                // Ekran goruntusu ve test icin: veri bellekte tutulur, kalici depoya dokunulmaz.
+                let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+                let container = try ModelContainer(for: schema, migrationPlan: SerumMigrationPlan.self, configurations: config)
+                PreviewSeed.apply(seed, to: container.mainContext)
+                return .ready(container)
+            }
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let config = ModelConfiguration(schema: schema, url: url)
+            let container = try ModelContainer(for: schema, migrationPlan: SerumMigrationPlan.self, configurations: config)
+            if defaults.bool(forKey: "resetStore") {
+                // Test icin: yalnizca "-resetStore YES" argumaniyla calisir.
+                try eraseAll(container.mainContext)
+            }
+            return .ready(container)
+        } catch {
+            return .failed(error.localizedDescription)
+        }
+    }
+
+    /// Tum kayitlari siler. Kullanici "Tum veriyi sil" dediginde de kullanilir.
+    static func eraseAll(_ context: ModelContext) throws {
+        // Toplu silme yerine tek tek silinir: acik ekranlarin sorgulari degisikligi boyle gorur.
+        for item in try context.fetch(FetchDescriptor<DoseLog>()) { context.delete(item) }
+        for item in try context.fetch(FetchDescriptor<DailyAnswer>()) { context.delete(item) }
+        for item in try context.fetch(FetchDescriptor<SupplyBox>()) { context.delete(item) }
+        for item in try context.fetch(FetchDescriptor<WeightEntry>()) { context.delete(item) }
+        for item in try context.fetch(FetchDescriptor<Medication>()) { context.delete(item) }
+        try context.save()
+    }
+
+    /// Acilamayan depo dosyalarini kaldirip bos bir depo acar.
+    static func resetAndOpen() -> Boot {
+        for suffix in ["", "-wal", "-shm"] {
+            try? FileManager.default.removeItem(at: URL(fileURLWithPath: url.path + suffix))
+        }
+        return open(allowSimulatedFailure: false)
     }
 }
 
@@ -49,6 +94,62 @@ struct RootView: View {
             HomeView(medication: medication)
         } else {
             OnboardingView()
+        }
+    }
+}
+
+/// Depo acilamadiginda cokmek yerine gosterilen ekran.
+struct RecoveryView: View {
+    let message: String
+    let onReset: () -> Void
+
+    @State private var confirmReset = false
+
+    private var storeExists: Bool {
+        FileManager.default.fileExists(atPath: Store.url.path)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("SERUM")
+                .font(Theme.display(26))
+                .kerning(3)
+            Text("Veri deposu açılamadı")
+                .font(Theme.display(44))
+                .padding(.top, 40)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Kayıtların telefonda duruyor olabilir, ama uygulama şu an okuyamıyor. Önce dosyayı dışa aktar, sonra sıfırla.")
+                .font(.system(size: 15))
+                .foregroundStyle(.white.opacity(0.85))
+                .padding(.top, 12)
+            Text(message)
+                .font(.system(size: 12, design: .monospaced))
+                .foregroundStyle(Theme.muted)
+                .padding(.top, 16)
+
+            Spacer()
+
+            if storeExists {
+                ShareLink(item: Store.url) {
+                    Text("Depo dosyasını dışa aktar")
+                        .font(.system(size: 16, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                        .foregroundStyle(.white)
+                }
+                .padding(.bottom, 10)
+            }
+            Button("Depoyu sıfırla") { confirmReset = true }
+                .buttonStyle(PrimaryButtonStyle())
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.ground.ignoresSafeArea())
+        .foregroundStyle(.white)
+        .confirmationDialog("Tüm kayıtlar silinir ve geri alınamaz.", isPresented: $confirmReset, titleVisibility: .visible) {
+            Button("Sıfırla ve baştan başla", role: .destructive) { onReset() }
+            Button("Vazgeç", role: .cancel) {}
         }
     }
 }
