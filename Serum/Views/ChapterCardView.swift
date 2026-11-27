@@ -1,0 +1,95 @@
+import SwiftUI
+import SwiftData
+
+/// Son dozla baslayan haftanin ozeti. Ilk surumde yalnizca doz ve gunluk cevaplari gosterir;
+/// kilo ve harcama modulleri eklendiginde kart genisler.
+struct ChapterCardView: View {
+    let medication: Medication
+
+    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \DoseLog.date, order: .reverse) private var doses: [DoseLog]
+    @Query(sort: \DailyAnswer.date, order: .reverse) private var answers: [DailyAnswer]
+    @State private var hideName = true
+
+    private var weekAnswers: [DailyAnswer] {
+        guard let start = doses.first?.date else { return [] }
+        return answers.filter { $0.date >= start }
+    }
+
+    private var nauseaDays: Int {
+        weekAnswers.filter { $0.questionID == "bulanti" && $0.answer != "Yok" }.count
+    }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("SERUM")
+                        .font(Theme.label())
+                        .kerning(2)
+                    Text("BÖLÜM \(doses.count)")
+                        .font(Theme.display(68))
+                    Text("SÜRÜYOR.")
+                        .font(Theme.display(28))
+                }
+
+                HStack(spacing: 10) {
+                    CardTile(title: "DOZ", value: medication.doseText, note: hideName ? "İlaç adı gizli" : medication.name)
+                    CardTile(title: "BULANTI", value: "\(nauseaDays) gün", note: "\(weekAnswers.count) cevap")
+                }
+
+                Text("\(doses.count) DOZ KAYDEDİLDİ")
+                    .font(Theme.display(22))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 14)
+                    .overlay(alignment: .top) {
+                        Rectangle().fill(Theme.ground).frame(height: 2)
+                    }
+            }
+            .padding(24)
+            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 28))
+            .foregroundStyle(Theme.ground)
+
+            Spacer()
+
+            Toggle("İlaç adını gizle", isOn: $hideName)
+                .font(.system(size: 14, weight: .semibold))
+                .tint(Theme.accent)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 56)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+
+            Button("Kapat") { dismiss() }
+                .buttonStyle(SecondaryButtonStyle())
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 24)
+        .background(Theme.ground.ignoresSafeArea())
+        .foregroundStyle(.white)
+    }
+}
+
+private struct CardTile: View {
+    let title: String
+    let value: String
+    let note: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(Theme.label(11))
+                .foregroundStyle(Theme.muted)
+            Text(value)
+                .font(Theme.display(28))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(note)
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Theme.ground, in: RoundedRectangle(cornerRadius: 16))
+        .foregroundStyle(.white)
+    }
+}

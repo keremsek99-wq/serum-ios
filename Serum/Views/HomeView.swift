@@ -1,0 +1,177 @@
+import SwiftUI
+import SwiftData
+
+struct HomeView: View {
+    let medication: Medication
+
+    @Environment(\.modelContext) private var context
+    @Query(sort: \DoseLog.date, order: .reverse) private var doses: [DoseLog]
+    @Query(sort: \DailyAnswer.date, order: .reverse) private var answers: [DailyAnswer]
+
+    @State private var showQuestion = false
+    @State private var showChapter = false
+
+    private var calendar: Calendar { .current }
+    private var lastDose: Date? { doses.first?.date }
+
+    private var nextDose: Date? {
+        guard let lastDose else { return nil }
+        return calendar.date(byAdding: .day, value: medication.intervalDays, to: calendar.startOfDay(for: lastDose))
+    }
+
+    private var isDoseDay: Bool {
+        guard let nextDose else { return true }
+        return Date.now >= nextDose
+    }
+
+    private var daysLeft: Int {
+        guard let nextDose else { return 0 }
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: .now), to: nextDose).day ?? 0
+        return max(0, days)
+    }
+
+    private var daysSinceDose: Int? {
+        guard let lastDose else { return nil }
+        return calendar.dateComponents([.day], from: calendar.startOfDay(for: lastDose), to: calendar.startOfDay(for: .now)).day
+    }
+
+    private var level: Double? {
+        guard let halfLife = medication.halfLifeDays else { return nil }
+        return LevelEstimator.level(
+            doses: doses.map(\.date),
+            halfLifeDays: halfLife,
+            intervalDays: medication.intervalDays
+        )
+    }
+
+    private var ringProgress: Double {
+        guard medication.intervalDays > 0 else { return 0 }
+        return Double(daysLeft) / Double(medication.intervalDays)
+    }
+
+    private var chapter: Int {
+        max(1, doses.count + (isDoseDay ? 1 : 0))
+    }
+
+    private var answeredToday: Bool {
+        guard let last = answers.first else { return false }
+        return calendar.isDateInToday(last.date)
+    }
+
+    private var headline: String {
+        if isDoseDay { return "Doz günü. Hazırsın." }
+        if daysLeft <= 2 { return "Seviye düşüyor. \(daysLeft) gün kaldı." }
+        return "Yoldasın. \(daysLeft) gün kaldı."
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("SERUM")
+                    .font(Theme.display(26))
+                    .kerning(3)
+                Spacer()
+                Text("BÖLÜM \(chapter)")
+                    .font(Theme.display(18))
+                    .kerning(2)
+                    .foregroundStyle(Theme.accent)
+            }
+
+            Text(headline)
+                .font(Theme.display(48))
+                .padding(.top, 28)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 12)
+
+            CoreView(
+                level: level,
+                ringProgress: ringProgress,
+                canLog: isDoseDay,
+                label: isDoseDay ? "DOZ GÜNÜ" : "\(daysLeft) GÜN",
+                hint: isDoseDay ? "Basılı tut" : "Sonraki doza",
+                onLog: logDose
+            )
+            .frame(maxWidth: .infinity)
+
+            Spacer(minLength: 12)
+
+            HStack(spacing: 10) {
+                StatTile(title: "TAHMİNİ SEVİYE", value: level.map { "%\(Int(($0 * 100).rounded()))" } ?? "Yok")
+                StatTile(title: "SONRAKİ DOZ", value: isDoseDay ? "Bugün" : "\(daysLeft) gün")
+                StatTile(title: "DOZ", value: medication.doseText)
+            }
+
+            Group {
+                if !answeredToday && !isDoseDay {
+                    Button("Bugünün sorusu") { showQuestion = true }
+                        .buttonStyle(PrimaryButtonStyle())
+                } else {
+                    Button("Son bölüm kartı") { showChapter = true }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .disabled(doses.isEmpty)
+                }
+            }
+            .padding(.top, 14)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 20)
+        .background(Theme.ground.ignoresSafeArea())
+        .foregroundStyle(.white)
+        .sheet(isPresented: $showQuestion) {
+            QuestionView(question: QuestionPicker.question(daysSinceDose: daysSinceDose))
+        }
+        .sheet(isPresented: $showChapter) {
+            ChapterCardView(medication: medication)
+        }
+    }
+
+    private func logDose() {
+        context.insert(DoseLog(medicationName: medication.name, doseText: medication.doseText))
+    }
+}
+
+struct StatTile: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(Theme.label(11))
+                .foregroundStyle(Theme.muted)
+            Text(value)
+                .font(Theme.display(28))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 14)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+struct PrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 16, weight: .semibold))
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
+            .foregroundStyle(Theme.ground)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+struct SecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 16, weight: .semibold))
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+            .foregroundStyle(isEnabled ? Color.white : Theme.muted)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
