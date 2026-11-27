@@ -17,6 +17,7 @@ struct CostView: View {
     @State private var nextReminder: Date?
     @State private var priceText = ""
     @State private var vialCount = 4
+    @State private var showCalculator = false
 
     private var total: Double { boxes.reduce(0) { $0 + $1.pricePaid } }
     private var totalVials: Int { boxes.reduce(0) { $0 + $1.vialCount } }
@@ -157,6 +158,11 @@ struct CostView: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 12)
 
+                Button("Kalem ve flakon hesabı") { showCalculator = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .padding(.top, 16)
+                    .accessibilityLabel("Kalem ve flakon hesabı")
+
                 Button("Kapat") { dismiss() }
                     .buttonStyle(SecondaryButtonStyle())
                     .padding(.top, 16)
@@ -167,6 +173,9 @@ struct CostView: View {
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(.white)
         .presentationDragIndicator(.visible)
+        .sheet(isPresented: $showCalculator) {
+            PenCalculatorView()
+        }
         .task {
             reminderStatus = await Reminders.status()
             nextReminder = await Reminders.nextScheduled()

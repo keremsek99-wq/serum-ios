@@ -259,6 +259,7 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(Stock.reminder(remaining: 4, intervalDays: 1, unit: "tablet"), "4 doz yeter, yaklaşık 4 gün.")
     }
 
+    @MainActor
     func testV2StoreMigratesAndKeepsExistingDoses() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("serum-mig-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -268,7 +269,7 @@ final class LogicTests: XCTestCase {
 
         let legacySchema = Schema(versionedSchema: SerumSchemaV2.self)
         let legacyConfig = ModelConfiguration(schema: legacySchema, url: url)
-        try autoreleasepool {
+        do {
             let container = try ModelContainer(for: legacySchema, configurations: legacyConfig)
             let context = container.mainContext
             context.insert(Medication(name: "Tirzepatid", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5, createdAt: when))
@@ -277,7 +278,7 @@ final class LogicTests: XCTestCase {
             XCTAssertTrue(context.saveReporting())
         }
 
-        let currentSchema = Schema(versionedSchema: SerumSchemaV3.self)
+        let currentSchema = Schema(versionedSchema: SerumSchemaV4.self)
         let currentConfig = ModelConfiguration(schema: currentSchema, url: url)
         let container = try ModelContainer(for: currentSchema, migrationPlan: SerumMigrationPlan.self, configurations: currentConfig)
         let context = container.mainContext
@@ -291,9 +292,85 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(try context.fetch(FetchDescriptor<WeightEntry>()).count, 1)
         context.insert(DoseSite(date: when, site: "Karın"))
         context.insert(SymptomNote(date: when, kind: "Bulantı", severity: "Hafif"))
+        context.insert(DailyHabit(date: when, waterGlasses: 3, proteinMarked: true))
         XCTAssertTrue(context.saveReporting())
         XCTAssertEqual(try context.fetch(FetchDescriptor<SymptomNote>()).count, 1)
         XCTAssertEqual(try context.fetch(FetchDescriptor<DoseSite>()).first?.site, "Karın")
+        XCTAssertEqual(try context.fetch(FetchDescriptor<DailyHabit>()).first?.waterGlasses, 3)
+    }
+
+    func testMissedDoseWindowIsInformational() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let last = day(-10, from: now)
+        XCTAssertEqual(MissedDose.daysLate(lastDose: last, intervalDays: 7, now: now, calendar: calendar), 3)
+        XCTAssertEqual(MissedDose.daysLate(lastDose: day(-7, from: now), intervalDays: 7, now: now, calendar: calendar), 0)
+        XCTAssertEqual(MissedDose.daysLate(lastDose: nil, intervalDays: 7, now: now, calendar: calendar), 0)
+        let ozempic = MissedDose.note(presetID: "ozempic", daysLate: 3)
+        XCTAssertTrue(ozempic.contains("5 gün"))
+        XCTAssertTrue(ozempic.contains("3 gün"))
+        XCTAssertTrue(ozempic.contains("tavsiye değildir"))
+        XCTAssertTrue(MissedDose.note(presetID: "wegovy", daysLate: 1).contains("2 gün"))
+        XCTAssertTrue(MissedDose.note(presetID: "mounjaro", daysLate: 1).contains("4 gün"))
+        XCTAssertTrue(MissedDose.note(presetID: "rybelsus", daysLate: 1).contains("atla"))
+        XCTAssertTrue(MissedDose.note(presetID: "retatrutid", daysLate: 2).contains("onaylı"))
+        XCTAssertTrue(MissedDose.note(presetID: nil, daysLate: 1).contains("tavsiye değildir"))
+    }
+
+    func testTitrationNextStepUsesTheLabelWait() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let started = day(-10, from: now)
+        let waiting = TitrationPlan.upcoming(presetID: "ozempic", currentDose: "0,25 mg", startedAt: started, now: now, calendar: calendar)
+        XCTAssertEqual(waiting?.nextStrength, "0,5 mg")
+        XCTAssertEqual(waiting?.minimumDays, 28)
+        XCTAssertEqual(waiting?.waiting, true)
+        XCTAssertEqual(
+            TitrationPlan.reminderDate(presetID: "ozempic", currentDose: "0,25 mg", startedAt: started, now: now, calendar: calendar),
+            calendar.date(byAdding: .day, value: 28, to: calendar.startOfDay(for: started))
+        )
+        let due = TitrationPlan.upcoming(presetID: "mounjaro", currentDose: "5 mg", startedAt: day(-40, from: now), now: now, calendar: calendar)
+        XCTAssertEqual(due?.nextStrength, "7,5 mg")
+        XCTAssertEqual(due?.waiting, false)
+        XCTAssertNil(TitrationPlan.reminderDate(presetID: "mounjaro", currentDose: "5 mg", startedAt: day(-40, from: now), now: now, calendar: calendar))
+        XCTAssertNil(TitrationPlan.upcoming(presetID: "ozempic", currentDose: "2 mg", startedAt: started, now: now, calendar: calendar))
+        XCTAssertNil(TitrationPlan.upcoming(presetID: "retatrutid", currentDose: "4 mg", startedAt: started, now: now, calendar: calendar))
+        XCTAssertEqual(TitrationPlan.normalize("0.25 MG"), "0,25mg")
+        let saxenda = TitrationPlan.upcoming(presetID: "saxenda", currentDose: "0,6 mg", startedAt: started, now: now, calendar: calendar)
+        XCTAssertEqual(saxenda?.nextStrength, "1,2 mg")
+        XCTAssertEqual(saxenda?.minimumDays, 7)
+    }
+
+    func testPenMathConvertsMillilitresAndClicks() {
+        XCTAssertEqual(PenMath.unitsToDraw(doseMg: 2, concentrationMgPerMl: 10), 20)
+        XCTAssertEqual(PenMath.volumeMl(doseMg: 2, concentrationMgPerMl: 10), 0.2)
+        XCTAssertEqual(PenMath.dosesRemaining(volumeMl: 2, concentrationMgPerMl: 10, doseMg: 2), 10)
+        XCTAssertNil(PenMath.unitsToDraw(doseMg: 0, concentrationMgPerMl: 10))
+        XCTAssertNil(PenMath.dosesRemaining(volumeMl: -1, concentrationMgPerMl: 10, doseMg: 2))
+        XCTAssertEqual(PenMath.doseFromClicks(clicks: 4, mgPerClick: 0.25), 1)
+        XCTAssertEqual(PenMath.wholeClicks(doseMg: 1, mgPerClick: 0.25), 4)
+        XCTAssertNil(PenMath.wholeClicks(doseMg: 1, mgPerClick: 0.3))
+        XCTAssertNil(PenMath.doseFromClicks(clicks: 0, mgPerClick: 0.25))
+    }
+
+    func testSymptomTrendCountsTheRecentWindow() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let notes = [
+            SymptomNote(date: day(-40, from: now), kind: "Bulantı", severity: "Şiddetli"),
+            SymptomNote(date: day(-3, from: now), kind: "Bulantı", severity: "Hafif"),
+            SymptomNote(date: day(-1, from: now), kind: "Bulantı", severity: "Orta"),
+            SymptomNote(date: day(0, from: now), kind: "Yorgunluk", severity: "Hafif")
+        ]
+        let rows = SymptomTrend.recent(notes: notes, withinDays: 28, now: now, calendar: calendar)
+        XCTAssertEqual(rows.map(\.kind), ["Bulantı", "Yorgunluk"])
+        XCTAssertEqual(rows[0].count, 2)
+        XCTAssertEqual(rows[0].latestSeverity, "Orta")
+        XCTAssertTrue(SymptomTrend.recent(notes: notes, withinDays: 0, now: now, calendar: calendar).isEmpty)
+    }
+
+    func testHabitDayKeepsOneIndexPerDay() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let dates = [day(-1, from: now), day(0, hour: 8, from: now), day(0, hour: 21, from: now)]
+        XCTAssertEqual(HabitDay.sameDayIndex(in: dates, on: now, calendar: calendar), 2)
+        XCTAssertNil(HabitDay.sameDayIndex(in: dates, on: day(-3, from: now), calendar: calendar))
     }
 
     private func flatWeights(now: Date) -> [WeightEntry] {

@@ -24,6 +24,7 @@ struct MedicationPresetList: View {
                 .textFieldStyle(SerumFieldStyle())
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .accessibilityLabel("İlaç ara")
                 .accessibilityIdentifier("medicationSearch")
 
             if groups.isEmpty {
@@ -142,7 +143,19 @@ struct MedicationChangeView: View {
 
                 if let preset, !preset.scheduleHint.isEmpty {
                     Text(preset.scheduleHint)
-                        .font(.system(size: 12))
+                        .serumText(12)
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let preset, let plan = TitrationPlan.upcoming(
+                    presetID: preset.id,
+                    currentDose: medication.doseText,
+                    startedAt: medication.doseTextChangedAt ?? medication.createdAt
+                ) {
+                    Text(plan.waiting
+                         ? "Tipik sonraki basamak \(plan.nextStrength), en erken \(plan.minimumDays) gün. Öneri değildir."
+                         : "Tipik bekleme dolmuş olabilir: \(plan.nextStrength). Öneri değildir.")
+                        .serumText(12)
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }

@@ -19,6 +19,7 @@ struct HomeView: View {
     @State private var showRecords = false
     @State private var showLevelInfo = false
     @State private var showSites = false
+    @State private var showMissedDose = false
     @State private var siteChoice = ""
     @State private var confirmYesterday = false
     @State private var saveFailed = false
@@ -95,6 +96,19 @@ struct HomeView: View {
     private var stockLabel: String {
         guard let left = Stock.remaining(boxes: boxes, doses: doses) else { return "Ekle" }
         return "\(left) \(stockUnit)"
+    }
+
+    private var daysLate: Int {
+        MissedDose.daysLate(lastDose: lastDose, intervalDays: medication.intervalDays, now: now, calendar: calendar)
+    }
+
+    /// Tipik bekleme dolmussa gosterilir. Yeni kurulan ornek veride henuz dolmamistir.
+    private var elapsedTitration: TitrationPlan.Upcoming? {
+        guard let id = MedicationPreset.matching(name: medication.name)?.id else { return nil }
+        let started = medication.doseTextChangedAt ?? medication.createdAt
+        guard let plan = TitrationPlan.upcoming(presetID: id, currentDose: medication.doseText, startedAt: started, now: now, calendar: calendar),
+              !plan.waiting else { return nil }
+        return plan
     }
 
     private var headline: String {
@@ -204,6 +218,25 @@ struct HomeView: View {
                 .font(Theme.display(48))
                 .padding(.top, 6)
                 .fixedSize(horizontal: false, vertical: true)
+
+            if daysLate >= 1 {
+                Button("Kaçırılan doz bilgisi") { showMissedDose = true }
+                    .serumText(14, weight: .semibold)
+                    .foregroundStyle(Theme.accent)
+                    .frame(minHeight: 44, alignment: .leading)
+                    .accessibilityLabel("Kaçırılan doz bilgisi")
+                    .alert("Kaçırılan doz", isPresented: $showMissedDose) {
+                        Button("Tamam", role: .cancel) {}
+                    } message: {
+                        Text(MissedDose.note(presetID: MedicationPreset.matching(name: medication.name)?.id, daysLate: daysLate))
+                    }
+            }
+            if let plan = elapsedTitration {
+                Text("Tipik bekleme dolmuş olabilir: \(plan.nextStrength). Öneri değildir.")
+                    .serumText(12)
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             Spacer(minLength: 12)
 

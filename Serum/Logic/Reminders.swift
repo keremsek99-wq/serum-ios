@@ -6,6 +6,7 @@ import SwiftData
 enum Reminders {
     private static let doseDayID = "serum.doseDay"
     private static let lastVialID = "serum.lastVial"
+    private static let titrationID = "serum.titration"
 
     /// Ekran goruntusu ve arayuz testlerinde izin penceresi akisi kesmesin diye kapali.
     static var isDisabled: Bool {
@@ -37,22 +38,33 @@ enum Reminders {
         }
     }
 
-    /// Kayitlardan sonra cagrilir: izin yoksa ister, sonra iki bildirimi bastan planlar.
-    static func refresh(nextDose: Date?, remainingVials: Int?) async {
+    /// Kayitlardan sonra cagrilir: izin yoksa ister, sonra bildirimleri bastan planlar.
+    /// titrationAt urun bilgisindeki tipik beklemenin bittigi gundur; doz onerisi degildir.
+    static func refresh(nextDose: Date?, remainingVials: Int?, stockUnit: String = "flakon", titrationAt: Date? = nil) async {
         guard !isDisabled else { return }
         let center = UNUserNotificationCenter.current()
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
-        center.removePendingNotificationRequests(withIdentifiers: [doseDayID, lastVialID])
-        guard granted, let nextDose else { return }
+        center.removePendingNotificationRequests(withIdentifiers: [doseDayID, lastVialID, titrationID])
+        guard granted else { return }
 
         let calendar = Calendar.current
-        if let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: nextDose), fire > .now {
-            await schedule(id: doseDayID, title: "Doz günü.", body: "Hazırsın. Çekirdeğe basılı tutup kaydet.", at: fire)
+        if let nextDose {
+            if let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: nextDose), fire > .now {
+                await schedule(id: doseDayID, title: "Doz günü.", body: "Hazırsın. Çekirdeğe basılı tutup kaydet.", at: fire)
+            }
+            if remainingVials == 1,
+               let twoDaysBefore = calendar.date(byAdding: .day, value: -2, to: nextDose),
+               let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: twoDaysBefore), fire > .now {
+                await schedule(id: lastVialID, title: "Son \(stockUnit).", body: "Sonraki doz için elinde bir \(stockUnit) kaldı.", at: fire)
+            }
         }
-        if remainingVials == 1,
-           let twoDaysBefore = calendar.date(byAdding: .day, value: -2, to: nextDose),
-           let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: twoDaysBefore), fire > .now {
-            await schedule(id: lastVialID, title: "Son flakon.", body: "Sonraki doz için elinde bir flakon kaldı. Yeni kutuyu al.", at: fire)
+        if let titrationAt, let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: titrationAt), fire > .now {
+            await schedule(
+                id: titrationID,
+                title: "Tipik bekleme süresi",
+                body: "Ürün bilgisindeki bekleme dolmuş olabilir. Bu bir doz önerisi değildir.",
+                at: fire
+            )
         }
     }
 
@@ -70,7 +82,13 @@ enum Reminders {
         let calendar = Calendar.current
         let next = DoseSchedule.nextDate(afterLastDose: doses.first?.date, intervalDays: medication.intervalDays, calendar: calendar)
         let remaining = Stock.remaining(boxes: boxes, doses: doses)
-        Task { await refresh(nextDose: next, remainingVials: remaining) }
+        let presetID = MedicationPreset.matching(name: medication.name)?.id
+        let started = medication.doseTextChangedAt ?? medication.createdAt
+        let titration = presetID.flatMap {
+            TitrationPlan.reminderDate(presetID: $0, currentDose: medication.doseText, startedAt: started, calendar: calendar)
+        }
+        let unit = MedicationPreset.matching(name: medication.name)?.stockUnit ?? "flakon"
+        Task { await refresh(nextDose: next, remainingVials: remaining, stockUnit: unit, titrationAt: titration) }
     }
 
     /// Planli bildirimlerin en yakini. Hic yoksa nil.

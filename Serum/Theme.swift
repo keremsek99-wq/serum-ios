@@ -20,6 +20,27 @@ enum Theme {
     }
 }
 
+/// Govde metni Dynamic Type ile buyur. Varsayilan boyutta `size` ile ayni kalir.
+struct SerumScaledFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    var weight: Font.Weight
+
+    init(size: CGFloat, weight: Font.Weight = .regular) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+        self.weight = weight
+    }
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: size, weight: weight))
+    }
+}
+
+extension View {
+    func serumText(_ size: CGFloat, weight: Font.Weight = .regular) -> some View {
+        modifier(SerumScaledFont(size: size, weight: weight))
+    }
+}
+
 extension Color {
     init(hex: UInt32) {
         self.init(

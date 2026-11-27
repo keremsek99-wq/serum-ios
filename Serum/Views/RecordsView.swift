@@ -14,6 +14,7 @@ struct RecordsView: View {
     @Query(sort: \DailyAnswer.date, order: .reverse) private var answers: [DailyAnswer]
     @Query(sort: \DoseSite.date, order: .reverse) private var sites: [DoseSite]
     @Query(sort: \SymptomNote.date, order: .reverse) private var symptoms: [SymptomNote]
+    @Query(sort: \DailyHabit.date, order: .reverse) private var habits: [DailyHabit]
     @Query private var medications: [Medication]
 
     @State private var csvURL: URL?
@@ -298,8 +299,9 @@ struct RecordsView: View {
         let weightRows = weights.map { SerumCSV.Row(kind: "kilo", date: $0.date, detail: "", value: Weight.kg($0.kg)) }
         let answerRows = answers.map { SerumCSV.Row(kind: "cevap", date: $0.date, detail: $0.questionID, value: $0.answer) }
         let symptomRows = symptoms.map { SerumCSV.Row(kind: "belirti", date: $0.date, detail: $0.kind, value: $0.severity) }
+        let habitRows = habits.map { SerumCSV.Row(kind: "alışkanlık", date: $0.date, detail: "su \($0.waterGlasses) bardak", value: $0.proteinMarked ? "protein var" : "protein yok") }
         let boxRows = boxes.map { SerumCSV.Row(kind: "kutu", date: $0.date, detail: "\($0.vialCount) · \($0.doseText)", value: Money.tl($0.pricePaid)) }
-        return doseRows + weightRows + answerRows + symptomRows + boxRows
+        return doseRows + weightRows + answerRows + symptomRows + habitRows + boxRows
     }
 
     private func save() {

@@ -5,6 +5,7 @@ import SwiftData
 struct SymptomView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \SymptomNote.date) private var notes: [SymptomNote]
     @State private var kind: String?
     @State private var severity: String?
     @State private var saveFailed = false
@@ -33,9 +34,28 @@ struct SymptomView: View {
                 }
 
                 Text("Serum bunu yorumlamaz. Şiddetli bir belirti varsa doktoruna sor.")
-                    .font(.system(size: 12))
+                    .serumText(12)
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 8)
+
+                let trend = SymptomTrend.recent(notes: notes, withinDays: 28)
+                if !trend.isEmpty {
+                    Text("SON 28 GÜN")
+                        .font(Theme.label(11))
+                        .foregroundStyle(Theme.muted)
+                        .padding(.top, 8)
+                    ForEach(trend, id: \.kind) { row in
+                        HStack {
+                            Text(row.kind)
+                            Spacer()
+                            Text("\(row.count) · son \(row.latestSeverity)")
+                                .foregroundStyle(Theme.muted)
+                        }
+                        .serumText(14)
+                        .frame(minHeight: 36)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
 
                 Button("Kaydet") { save() }
                     .buttonStyle(PrimaryButtonStyle())

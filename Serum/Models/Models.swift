@@ -133,6 +133,20 @@ final class SymptomNote {
     }
 }
 
+/// Gunluk su bardagi ve protein isareti. Gunde tek kayit tutulur.
+@Model
+final class DailyHabit {
+    var date: Date
+    var waterGlasses: Int
+    var proteinMarked: Bool
+
+    init(date: Date = .now, waterGlasses: Int, proteinMarked: Bool) {
+        self.date = date
+        self.waterGlasses = waterGlasses
+        self.proteinMarked = proteinMarked
+    }
+}
+
 /// Depo semasinin surumleri. Model degistiginde yeni bir surum eklenir ve gecis plani yazilir;
 /// boylece eski surumle olusturulmus depo acilirken veri kaybolmaz.
 enum SerumSchemaV1: VersionedSchema {
@@ -179,11 +193,22 @@ enum SerumSchemaV3: VersionedSchema {
     }
 }
 
+/// Gunluk su ve protein isareti. Onceki tablolara dokunmaz.
+enum SerumSchemaV4: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(4, 0, 0) }
+
+    static var models: [any PersistentModel.Type] {
+        [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self, DoseSite.self, SymptomNote.self, DailyHabit.self]
+    }
+}
+
 enum SerumMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SerumSchemaV1.self, SerumSchemaV2.self, SerumSchemaV3.self] }
+    static var schemas: [any VersionedSchema.Type] {
+        [SerumSchemaV1.self, SerumSchemaV2.self, SerumSchemaV3.self, SerumSchemaV4.self]
+    }
 
     static var stages: [MigrationStage] {
-        [migrateV1toV2, migrateV2toV3]
+        [migrateV1toV2, migrateV2toV3, migrateV3toV4]
     }
 
     /// Yeni alanlar varsayilan degerle eklenir: priorDoseText bos, doseTextChangedAt yok.
@@ -196,5 +221,11 @@ enum SerumMigrationPlan: SchemaMigrationPlan {
     static let migrateV2toV3 = MigrationStage.lightweight(
         fromVersion: SerumSchemaV2.self,
         toVersion: SerumSchemaV3.self
+    )
+
+    /// DailyHabit tablosu eklenir.
+    static let migrateV3toV4 = MigrationStage.lightweight(
+        fromVersion: SerumSchemaV3.self,
+        toVersion: SerumSchemaV4.self
     )
 }

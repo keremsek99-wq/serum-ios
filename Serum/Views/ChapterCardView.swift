@@ -14,6 +14,7 @@ struct ChapterCardView: View {
     @State private var showDossier = false
     @State private var showWeight = false
     @State private var showSymptom = false
+    @State private var showHabits = false
     @State private var showRecords = false
 
     private var weightLabel: String {
@@ -82,6 +83,9 @@ struct ChapterCardView: View {
             HStack(spacing: 10) {
                 Button("Kayıtlar") { showRecords = true }
                     .buttonStyle(SecondaryButtonStyle())
+                Button("Su") { showHabits = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityLabel("Su ve protein")
                 Button("Kapat") { dismiss() }
                     .buttonStyle(SecondaryButtonStyle())
             }
@@ -101,6 +105,9 @@ struct ChapterCardView: View {
         }
         .sheet(isPresented: $showSymptom) {
             SymptomView()
+        }
+        .sheet(isPresented: $showHabits) {
+            HabitView()
         }
     }
 }
