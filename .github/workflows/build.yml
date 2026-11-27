@@ -86,6 +86,8 @@ jobs:
           shot 06-cost -seedState midweek -openSheet cost
           shot 07-weight -seedState preDose -openSheet question
           shot 08-dossier -seedState dossier -openSheet dossier
+          shot 09-plateau -seedState plateau
+          shot 10-phase -seedState plateau -openSheet phase
 
       - name: Publish screenshots to ci-screenshots branch
         if: always()
