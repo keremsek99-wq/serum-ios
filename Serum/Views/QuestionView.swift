@@ -40,6 +40,7 @@ struct QuestionView: View {
                         .frame(minHeight: 72)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                         .accessibilityLabel("Kilo")
+                        .accessibilityIdentifier("weightField")
                         .disabled(picked != nil)
                     if picked == nil {
                         Button("Kaydet") {
@@ -105,6 +106,7 @@ struct QuestionView: View {
                     .font(Theme.display(28))
                 Button("Kapat") { dismiss() }
                     .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("questionClose")
                     .padding(.top, 14)
             } else {
                 Text(recordsDailyAnswer ? "Günde tek soru. Soru, son dozdan geçen güne göre değişir." : "Günde tek tartı tutulur; bugün tekrar girersen öncekinin yerini alır.")
