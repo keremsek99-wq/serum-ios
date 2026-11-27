@@ -7,7 +7,7 @@ struct SerumApp: App {
 
     @MainActor
     init() {
-        let schema = Schema([Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self])
+        let schema = Schema([Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self])
         do {
             if let seed = UserDefaults.standard.string(forKey: "seedState") {
                 // Ekran goruntusu ve test icin: veri bellekte tutulur, kalici depoya dokunulmaz.
