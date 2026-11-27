@@ -357,7 +357,7 @@ final class LogicTests: XCTestCase {
             SymptomNote(date: day(-40, from: now), kind: "Bulantı", severity: "Şiddetli"),
             SymptomNote(date: day(-3, from: now), kind: "Bulantı", severity: "Hafif"),
             SymptomNote(date: day(-1, from: now), kind: "Bulantı", severity: "Orta"),
-            SymptomNote(date: day(0, from: now), kind: "Yorgunluk", severity: "Hafif")
+            SymptomNote(date: now, kind: "Yorgunluk", severity: "Hafif")
         ]
         let rows = SymptomTrend.recent(notes: notes, withinDays: 28, now: now, calendar: calendar)
         XCTAssertEqual(rows.map(\.kind), ["Bulantı", "Yorgunluk"])
