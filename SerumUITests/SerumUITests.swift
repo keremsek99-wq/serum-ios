@@ -77,7 +77,7 @@ final class SerumUITests: XCTestCase {
     /// Gercek kalici depo: kurulum, doz kaydi ve kutu girisi uygulama kapatilip acilinca korunur.
     func testDataPersistsAcrossRelaunch() {
         let app = XCUIApplication()
-        app.launchArguments = ["-resetStore", "YES"]
+        app.launchArguments = ["-resetStore", "YES", "-uiTesting", "YES"]
         app.launch()
 
         let preset = app.buttons["TİRZEPATİD"]
@@ -104,7 +104,7 @@ final class SerumUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Girilen tutar Turkce bicimde gorunmeli")
 
         app.terminate()
-        app.launchArguments = []
+        app.launchArguments = ["-uiTesting", "YES"]
         app.launch()
 
         XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 30), "Doz kaydi yeniden acilista korunmali")
