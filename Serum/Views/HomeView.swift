@@ -9,10 +9,16 @@ struct HomeView: View {
     @Query(sort: \DailyAnswer.date, order: .reverse) private var answers: [DailyAnswer]
 
     @Query(sort: \SupplyBox.date) private var boxes: [SupplyBox]
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
 
     @State private var showQuestion = false
     @State private var showCost = false
     @State private var showDossier = false
+    @State private var showPhase = false
+
+    private var phase: Phase {
+        Phase.current(doseCount: doses.count, weights: weights, isMaintenance: medication.isMaintenance)
+    }
     @State private var showChapter = false
 
     private var calendar: Calendar { .current }
@@ -62,6 +68,10 @@ struct HomeView: View {
         return calendar.isDateInToday(last.date)
     }
 
+    private var phaseLine: String {
+        "\(phase.kicker) · \(medication.doseText.uppercased(with: Locale(identifier: "tr_TR")))"
+    }
+
     private var stockLabel: String {
         guard let left = Stock.remaining(boxes: boxes, doses: doses) else { return "Ekle" }
         return "\(left) flakon"
@@ -83,15 +93,23 @@ struct HomeView: View {
                 Text("BÖLÜM \(chapter)")
                     .font(Theme.display(18))
                     .kerning(2)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(phase.colors.main)
             }
 
-            Text("\(medication.name) · \(medication.doseText)".uppercased(with: Locale(identifier: "tr_TR")))
-                .font(Theme.label())
-                .kerning(2)
-                .foregroundStyle(Theme.muted)
-                .lineLimit(1)
-                .padding(.top, 22)
+            Button {
+                showPhase = true
+            } label: {
+                Text(phaseLine)
+                    .font(Theme.label())
+                    .kerning(2)
+                    .foregroundStyle(phase.colors.main)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(minHeight: 44, alignment: .bottomLeading)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Evre")
+            .accessibilityValue(phaseLine)
 
             Text(headline)
                 .font(Theme.display(48))
@@ -104,6 +122,7 @@ struct HomeView: View {
                 level: level,
                 ringProgress: ringProgress,
                 canLog: isDoseDay,
+                colors: phase.colors,
                 label: isDoseDay ? "DOZ GÜNÜ" : "\(daysLeft) GÜN",
                 hint: isDoseDay ? "Basılı tut" : "Sonraki doza",
                 onLog: logDose
@@ -153,6 +172,9 @@ struct HomeView: View {
         .sheet(isPresented: $showDossier) {
             DossierView(medication: medication)
         }
+        .sheet(isPresented: $showPhase) {
+            PhaseView(medication: medication, phase: phase)
+        }
         .onAppear {
             // "-openSheet question|chapter" baslatma argumani: ekran goruntusu icin.
             switch UserDefaults.standard.string(forKey: "openSheet") {
@@ -160,6 +182,7 @@ struct HomeView: View {
             case "chapter": showChapter = true
             case "cost": showCost = true
             case "dossier": showDossier = true
+            case "phase": showPhase = true
             default: break
             }
         }

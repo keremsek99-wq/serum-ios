@@ -8,6 +8,7 @@ struct CoreView: View {
     /// 0...1. Bir onceki dozdan sonraki doza kadar gecen surenin orani.
     let ringProgress: Double
     let canLog: Bool
+    var colors: PhaseColors = Phase.rise.colors
     let label: String
     let hint: String
     let onLog: () -> Void
@@ -26,7 +27,7 @@ struct CoreView: View {
                 .stroke(Theme.line, lineWidth: 6)
             Circle()
                 .trim(from: 0, to: canLog ? charge : ringProgress)
-                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                .stroke(colors.main, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
 
             Circle()
@@ -35,7 +36,7 @@ struct CoreView: View {
             Circle()
                 .fill(
                     RadialGradient(
-                        colors: [Theme.coreHighlight, Theme.accent, Theme.coreShade],
+                        colors: [colors.highlight, colors.main, colors.shade],
                         center: UnitPoint(x: 0.36, y: 0.30),
                         startRadius: 0,
                         endRadius: 150
@@ -43,7 +44,7 @@ struct CoreView: View {
                 )
                 .padding(38)
                 .opacity(0.3 + 0.7 * fill)
-                .shadow(color: Theme.accent.opacity(0.4 * fill), radius: 18 + 40 * fill)
+                .shadow(color: colors.main.opacity(0.4 * fill), radius: 18 + 40 * fill)
 
             VStack(spacing: 4) {
                 Text(label)
