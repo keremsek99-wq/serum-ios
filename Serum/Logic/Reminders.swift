@@ -56,6 +56,11 @@ enum Reminders {
         }
     }
 
+    static func cancelAll() {
+        guard !isDisabled else { return }
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+    }
+
     private static func schedule(id: String, title: String, body: String, at date: Date) async {
         let content = UNMutableNotificationContent()
         content.title = title
