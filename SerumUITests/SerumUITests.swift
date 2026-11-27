@@ -211,8 +211,12 @@ final class SerumUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Doktor dosyası"].waitForExistence(timeout: 10))
         app.buttons["Doktor dosyası"].tap()
         XCTAssertTrue(app.staticTexts["TEDAVİ ÖZETİ"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["4 doz"].waitForExistence(timeout: 5), "Uc ornek doz ve dun, hepsi 5 mg")
-        XCTAssertFalse(app.staticTexts["7,5 mg"].exists)
+        // Bolum karti guncel dozu ("7,5 mg") arkada gostermeye devam eder. Dosyada
+        // ayri bir 7,5 mg basamagi olsaydi "3 doz" ve "1 doz" gorunur, "4 doz" yalnizca toplamda kalirdi.
+        let fourDoseRows = app.staticTexts.matching(NSPredicate(format: "label == %@", "4 doz"))
+        XCTAssertEqual(fourDoseRows.count, 2, "5 mg basamagi ve toplam, ikisi de 4 doz olmali")
+        XCTAssertFalse(app.staticTexts["3 doz"].exists)
+        XCTAssertFalse(app.staticTexts["1 doz"].exists)
     }
 
     /// Yanlislikla kaydedilen doz "Geri al" ile silinir; ekran doz gunune doner.
