@@ -9,12 +9,15 @@ struct DailyQuestion {
 
 /// Gunde tek soru. Soru, son dozdan bu yana gecen gune gore secilir.
 enum QuestionPicker {
+    /// Gunluk sorudan bagimsiz, her gun acilabilen tarti sorusu.
+    static let weight = DailyQuestion(id: "tarti", kicker: "Tartı", text: "Bugün kaç kilosun?", options: [])
+
     static func question(daysSinceDose: Int?) -> DailyQuestion {
         switch daysSinceDose {
         case .some(0...2):
             return DailyQuestion(
                 id: "bulanti",
-                kicker: "Dozdan sonraki \(max(1, (daysSinceDose ?? 0))). gün",
+                kicker: (daysSinceDose ?? 0) == 0 ? "Doz günü" : "Dozdan sonraki \(daysSinceDose ?? 0). gün",
                 text: "Bulantı var mı?",
                 options: ["Yok", "Hafif", "Orta", "Şiddetli"]
             )

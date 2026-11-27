@@ -1,10 +1,12 @@
 import Foundation
 
 enum Stock {
-    /// Kalan flakon sayisi. Ilk kutu tarihinden sonraki her doz kaydi bir flakon dusurur.
+    /// Kalan flakon sayisi. Ilk kutunun girildigi gunun basindan itibaren her doz kaydi bir flakon dusurur.
+    /// Gun basi kullanilir, cunku kullanici cogu zaman once dozu kaydedip kutuyu sonra girer.
     /// Hic kutu girilmemisse nil doner.
     static func remaining(boxes: [SupplyBox], doses: [DoseLog]) -> Int? {
-        guard let first = boxes.map(\.date).min() else { return nil }
+        guard let firstBox = boxes.map(\.date).min() else { return nil }
+        let first = Calendar.current.startOfDay(for: firstBox)
         let total = boxes.reduce(0) { $0 + $1.vialCount }
         let used = doses.filter { $0.date >= first }.count
         return max(0, total - used)
