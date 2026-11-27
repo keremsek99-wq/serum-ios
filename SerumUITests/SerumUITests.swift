@@ -180,4 +180,65 @@ final class SerumUITests: XCTestCase {
         yesterday.tap()
         XCTAssertTrue(app.staticTexts["6 gün"].waitForExistence(timeout: 10), "Dun yapilan dozdan sonra 6 gun kalmali")
     }
+
+    /// Yanlislikla kaydedilen doz "Geri al" ile silinir; ekran doz gunune doner.
+    func testUndoLastDose() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedState", "doseDay"]
+        app.launch()
+
+        let core = app.buttons["Dozu kaydet"]
+        XCTAssertTrue(core.waitForExistence(timeout: 30))
+        core.press(forDuration: 1.8)
+        XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 10))
+
+        let undo = app.buttons["Geri al"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        undo.tap()
+        XCTAssertTrue(app.buttons["Dozu kaydet"].waitForExistence(timeout: 10), "Geri alinca ekran doz gunune donmeli")
+        XCTAssertTrue(app.staticTexts["Bugün"].exists)
+    }
+
+    /// Kayitlar ekraninda tek kayit silinir; "Tum veriyi sil" kuruluma dondurur.
+    func testDeleteRecordAndEraseAll() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedState", "midweek"]
+        app.launch()
+
+        let chapter = app.buttons["Bölüm kartı"]
+        XCTAssertTrue(chapter.waitForExistence(timeout: 30))
+        chapter.tap()
+        let records = app.buttons["Kayıtlar"]
+        XCTAssertTrue(records.waitForExistence(timeout: 10))
+        records.tap()
+
+        XCTAssertTrue(app.staticTexts["DOZLAR · 3"].waitForExistence(timeout: 10))
+        app.buttons["delete-dose-0"].tap()
+        let confirm = app.buttons["Kaydı sil"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["DOZLAR · 2"].waitForExistence(timeout: 10), "Silinen doz listeden dusmeli")
+
+        app.buttons["Tüm veriyi sil"].tap()
+        let eraseConfirm = app.buttons["Her şeyi sil"]
+        XCTAssertTrue(eraseConfirm.waitForExistence(timeout: 5))
+        eraseConfirm.tap()
+        XCTAssertTrue(app.buttons["TİRZEPATİD"].waitForExistence(timeout: 15), "Tum veri silinince kurulum ekrani gelmeli")
+    }
+
+    /// Depo acilamazsa uygulama cokmez, kurtarma ekrani gosterir.
+    func testRecoveryScreenInsteadOfCrash() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-simulateStoreFailure", "YES"]
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["Veri deposu açılamadı"].waitForExistence(timeout: 30))
+        let reset = app.buttons["Depoyu sıfırla"]
+        XCTAssertTrue(reset.exists)
+        reset.tap()
+        let confirm = app.buttons["Sıfırla ve baştan başla"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(app.buttons["TİRZEPATİD"].waitForExistence(timeout: 15), "Sifirlamadan sonra kurulum ekrani gelmeli")
+    }
 }
