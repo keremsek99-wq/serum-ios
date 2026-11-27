@@ -59,13 +59,25 @@ enum Phase: Int, CaseIterable, Identifiable {
     }
 
     /// Kural sirasi: kullanici Denge'yi sectiyse Denge; 4 dozdan azsa Baslangic;
-    /// son 21 gunde en az 3 tarti var ve aralarindaki fark 0,6 kg'i gecmiyorsa Plato; aksi halde Yukselis.
+    /// son 21 gunde en az 3 ayri gunde tarti var, ilk ve son tarti arasi en az 14 gun
+    /// ve aralarindaki fark 0,6 kg'i gecmiyorsa Plato; aksi halde Yukselis.
+    /// Ayni gunun birden fazla tartisi tek sayilir (gunun son tartisi).
     static func current(doseCount: Int, weights: [WeightEntry], isMaintenance: Bool, now: Date = .now) -> Phase {
         if isMaintenance { return .balance }
         if doseCount < 4 { return .start }
         let cutoff = Calendar.current.date(byAdding: .day, value: -21, to: now) ?? now
-        let recent = weights.filter { $0.date >= cutoff }.map(\.kg)
-        if recent.count >= 3, let low = recent.min(), let high = recent.max(), high - low <= 0.6 {
+        let calendar = Calendar.current
+        var latestPerDay: [Date: WeightEntry] = [:]
+        for entry in weights where entry.date >= cutoff {
+            let day = calendar.startOfDay(for: entry.date)
+            if let existing = latestPerDay[day], existing.date > entry.date { continue }
+            latestPerDay[day] = entry
+        }
+        let days = latestPerDay.keys.sorted()
+        let values = latestPerDay.values.map(\.kg)
+        if days.count >= 3, let firstDay = days.first, let lastDay = days.last,
+           (calendar.dateComponents([.day], from: firstDay, to: lastDay).day ?? 0) >= 14,
+           let low = values.min(), let high = values.max(), high - low <= 0.6 {
             return .plateau
         }
         return .rise

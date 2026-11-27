@@ -56,6 +56,31 @@ enum Reminders {
         }
     }
 
+    /// Depodaki guncel kayitlara gore bildirimleri bastan planlar.
+    /// Doz, kutu veya kayit duzeltmesinden sonra, diske yazildiktan sonra cagrilir.
+    @MainActor
+    static func sync(context: ModelContext) {
+        guard !isDisabled else { return }
+        guard let medication = try? context.fetch(FetchDescriptor<Medication>()).first else {
+            cancelAll()
+            return
+        }
+        let doses = (try? context.fetch(FetchDescriptor<DoseLog>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
+        let boxes = (try? context.fetch(FetchDescriptor<SupplyBox>())) ?? []
+        let calendar = Calendar.current
+        let interval = medication.intervalDays
+        let next = doses.first.flatMap { calendar.date(byAdding: .day, value: interval, to: calendar.startOfDay(for: $0.date)) }
+        let remaining = Stock.remaining(boxes: boxes, doses: doses)
+        Task { await refresh(nextDose: next, remainingVials: remaining) }
+    }
+
+    /// Planli bildirimlerin en yakini. Hic yoksa nil.
+    static func nextScheduled() async -> Date? {
+        guard !isDisabled else { return nil }
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        return pending.compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }.min()
+    }
+
     static func cancelAll() {
         guard !isDisabled else { return }
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
