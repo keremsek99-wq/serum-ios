@@ -5,6 +5,10 @@ import SwiftData
 enum PreviewSeed {
     @MainActor
     static func apply(_ state: String, to context: ModelContext) {
+        if state == "dossier" {
+            applyDossier(to: context)
+            return
+        }
         let dayOffsets: [Int]
         switch state {
         case "doseDay":
@@ -32,6 +36,31 @@ enum PreviewSeed {
         if state == "midweek" {
             let yesterday = Calendar.current.date(byAdding: .day, value: -2, to: .now) ?? .now
             context.insert(DailyAnswer(date: yesterday, questionID: "bulanti", answer: "Hafif"))
+        }
+        try? context.save()
+    }
+
+    /// Iki doz basamakli 11 haftalik ornek: 4 doz 2,5 mg, 7 doz 5 mg.
+    @MainActor
+    private static func applyDossier(to context: ModelContext) {
+        func day(_ offset: Int) -> Date {
+            Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now
+        }
+        context.insert(Medication(name: "Tirzepatid", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5))
+        for offset in [-73, -66, -59, -52] {
+            context.insert(DoseLog(date: day(offset), medicationName: "Tirzepatid", doseText: "2,5 mg"))
+        }
+        for offset in [-45, -38, -31, -24, -17, -10, -3] {
+            context.insert(DoseLog(date: day(offset), medicationName: "Tirzepatid", doseText: "5 mg"))
+        }
+        for (offset, kg) in [(-74, 97.7), (-46, 94.8), (-4, 90.3)] {
+            context.insert(WeightEntry(date: day(offset), kg: kg))
+        }
+        for (offset, answer) in [(-72, "Hafif"), (-65, "Hafif"), (-58, "Orta"), (-44, "Hafif"), (-37, "Hafif"), (-30, "Orta"), (-23, "Hafif"), (-16, "Hafif"), (-9, "Yok")] {
+            context.insert(DailyAnswer(date: day(offset), questionID: "bulanti", answer: answer))
+        }
+        for (offset, dose, price) in [(-74, "2,5 mg", 12_294.55), (-46, "5 mg", 16_031.91), (-18, "5 mg", 16_031.91)] {
+            context.insert(SupplyBox(date: day(offset), doseText: dose, vialCount: 4, pricePaid: price))
         }
         try? context.save()
     }
