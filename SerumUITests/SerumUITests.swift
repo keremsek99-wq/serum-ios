@@ -73,4 +73,43 @@ final class SerumUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["\u{2212}4,5 kg"].exists, "5 mg basamaginda 94,8 -> 90,3")
         XCTAssertTrue(app.staticTexts["\u{2212}7,4 kg"].exists, "Toplam 97,7 -> 90,3")
     }
+
+    /// Gercek kalici depo: kurulum, doz kaydi ve kutu girisi uygulama kapatilip acilinca korunur.
+    func testDataPersistsAcrossRelaunch() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetStore", "YES"]
+        app.launch()
+
+        let preset = app.buttons["TİRZEPATİD"]
+        XCTAssertTrue(preset.waitForExistence(timeout: 30), "Bos depoda kurulum ekrani acilmali")
+        preset.tap()
+
+        let doseField = app.textFields["doseField"]
+        XCTAssertTrue(doseField.waitForExistence(timeout: 10))
+        doseField.tap()
+        doseField.typeText("5 mg\n")
+        app.buttons["Çekirdeği başlat"].tap()
+
+        let core = app.buttons["Dozu kaydet"]
+        XCTAssertTrue(core.waitForExistence(timeout: 15), "Kurulumdan sonra ilk gun doz gunu olmali")
+        core.press(forDuration: 1.8)
+        XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 10))
+
+        app.buttons["Stok"].tap()
+        let priceField = app.textFields["priceField"]
+        XCTAssertTrue(priceField.waitForExistence(timeout: 10))
+        priceField.tap()
+        priceField.typeText("16031,91")
+        app.buttons["Kutuyu kaydet"].tap()
+        XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Girilen tutar Turkce bicimde gorunmeli")
+
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 30), "Doz kaydi yeniden acilista korunmali")
+        XCTAssertFalse(app.buttons["TİRZEPATİD"].exists, "Kurulum ekrani tekrar gelmemeli")
+        app.buttons["Stok"].tap()
+        XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Kutu kaydi yeniden acilista korunmali")
+    }
 }
