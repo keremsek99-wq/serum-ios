@@ -14,6 +14,7 @@ struct CostView: View {
 
     @State private var saveFailed = false
     @State private var reminderStatus: Reminders.Status?
+    @State private var nextReminder: Date?
     @State private var priceText = ""
     @State private var vialCount = 4
 
@@ -21,6 +22,12 @@ struct CostView: View {
     private var totalVials: Int { boxes.reduce(0) { $0 + $1.vialCount } }
     private var remaining: Int? { Stock.remaining(boxes: boxes, doses: doses) }
     private var parsedPrice: Double? { Money.parse(priceText) }
+
+    private func reminderLine(_ status: Reminders.Status) -> String {
+        guard case .on = status, let nextReminder else { return status.text }
+        let when = nextReminder.formatted(.dateTime.day(.twoDigits).month(.twoDigits).hour().minute().locale(Locale(identifier: "tr_TR")))
+        return "\(status.text) Sıradaki: \(when)."
+    }
 
     var body: some View {
         ScrollView {
@@ -126,6 +133,7 @@ struct CostView: View {
                         context.insert(SupplyBox(doseText: medication.doseText, vialCount: vialCount, pricePaid: price))
                         if context.saveReporting() {
                             priceText = ""
+                            Reminders.sync(context: context)
                         } else {
                             saveFailed = true
                         }
@@ -137,7 +145,7 @@ struct CostView: View {
                 .padding(.top, 24)
 
                 if let reminderStatus {
-                    Text(reminderStatus.text)
+                    Text(reminderLine(reminderStatus))
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 12)
@@ -160,6 +168,7 @@ struct CostView: View {
         .presentationDragIndicator(.visible)
         .task {
             reminderStatus = await Reminders.status()
+            nextReminder = await Reminders.nextScheduled()
         }
         .alert("Kaydedilemedi", isPresented: $saveFailed) {
             Button("Tamam", role: .cancel) {}

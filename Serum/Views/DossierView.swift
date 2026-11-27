@@ -1,5 +1,18 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
+import CoreTransferable
+
+/// Paylasim menusune adres degil PDF dosyasinin kendisi gitsin diye.
+struct PDFFile: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .pdf) { file in
+            SentTransferredFile(file.url)
+        }
+    }
+}
 
 /// Doktora goturulecek tek sayfalik ozet. Yalnizca kullanicinin kendi kayitlarini gosterir.
 struct DossierView: View {
@@ -47,7 +60,7 @@ struct DossierView: View {
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
 
                 if let pdfURL {
-                    ShareLink(item: pdfURL) {
+                    ShareLink(item: PDFFile(url: pdfURL), preview: SharePreview("Serum tedavi özeti")) {
                         Text("PDF olarak paylaş")
                             .font(.system(size: 16, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 56)

@@ -9,6 +9,8 @@ struct CoreView: View {
     let ringProgress: Double
     let canLog: Bool
     var colors: PhaseColors = Phase.rise.colors
+    /// Dis halkanin capi. Kisa ekranlarda kucultulur.
+    var size: CGFloat = 300
     let label: String
     let hint: String
     let onLog: () -> Void
@@ -32,29 +34,29 @@ struct CoreView: View {
 
             Circle()
                 .fill(Theme.coreBase)
-                .padding(38)
+                .padding(size * 0.127)
             Circle()
                 .fill(
                     RadialGradient(
                         colors: [colors.highlight, colors.main, colors.shade],
                         center: UnitPoint(x: 0.36, y: 0.30),
                         startRadius: 0,
-                        endRadius: 150
+                        endRadius: size / 2
                     )
                 )
-                .padding(38)
+                .padding(size * 0.127)
                 .opacity(0.3 + 0.7 * fill)
                 .shadow(color: colors.main.opacity(0.4 * fill), radius: 18 + 40 * fill)
 
             VStack(spacing: 4) {
                 Text(label)
-                    .font(Theme.display(40))
+                    .font(Theme.display(size * 0.133))
                 Text(hint)
-                    .font(Theme.label(13))
+                    .font(Theme.label(max(11, size * 0.043)))
             }
             .foregroundStyle(fill < 0.3 ? Color.white : Theme.ground)
         }
-        .frame(width: 300, height: 300)
+        .frame(width: size, height: size)
         .scaleEffect(pulse ? 1.03 : 1)
         .contentShape(Circle())
         .onLongPressGesture(minimumDuration: 1.0, maximumDistance: 60) {

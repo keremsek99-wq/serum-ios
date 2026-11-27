@@ -16,6 +16,8 @@ struct HomeView: View {
     @State private var showDossier = false
     @State private var showPhase = false
     @State private var showRecords = false
+    @State private var showLevelInfo = false
+    @State private var confirmYesterday = false
     @State private var saveFailed = false
     /// Bu oturumda son kaydedilen doz; "Geri al" icin tutulur.
     @State private var lastLogged: DoseLog?
@@ -92,6 +94,67 @@ struct HomeView: View {
     }
 
     var body: some View {
+        // Ekran kisaysa cekirdek kuculur; icerik hicbir telefonda tasmaz.
+        ViewThatFits(in: .vertical) {
+            layout(coreSize: 300)
+            layout(coreSize: 250)
+            layout(coreSize: 205)
+            layout(coreSize: 165)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 20)
+        .background(Theme.ground.ignoresSafeArea())
+        .foregroundStyle(.white)
+        .sheet(isPresented: $showQuestion) {
+            QuestionView(question: QuestionPicker.question(daysSinceDose: daysSinceDose))
+        }
+        .sheet(isPresented: $showChapter) {
+            ChapterCardView(medication: medication)
+        }
+        .modifier(HomeSheets(
+            medication: medication,
+            phase: phase,
+            showCost: $showCost,
+            showDossier: $showDossier,
+            showRecords: $showRecords,
+            showPhase: $showPhase
+        ))
+        .alert("Kaydedilemedi", isPresented: $saveFailed) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("Kayıt diske yazılamadı. Tekrar dene.")
+        }
+        .alert("Tahmini seviye", isPresented: $showLevelInfo) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("Bu yüzde, ilacın yarılanma ömrüne göre yapılan kaba bir tahmindir. Emilim süresini hesaba katmaz. Tıbbi ölçüm değildir; doz kararı için kullanma.")
+        }
+        .confirmationDialog("Dünkü doz \(medication.doseText) olarak kaydedilsin mi?", isPresented: $confirmYesterday, titleVisibility: .visible) {
+            Button("Dünkü dozu kaydet") { logDose(daysAgo: 1) }
+            Button("Vazgeç", role: .cancel) {}
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { now = .now }
+            if scenePhase == .background { lastLogged = nil }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            now = .now
+        }
+        .onAppear {
+            // "-openSheet <ad>" baslatma argumani: ekran goruntusu icin.
+            switch UserDefaults.standard.string(forKey: "openSheet") {
+            case "question": showQuestion = true
+            case "chapter": showChapter = true
+            case "cost": showCost = true
+            case "dossier": showDossier = true
+            case "phase": showPhase = true
+            case "records": showRecords = true
+            default: break
+            }
+        }
+    }
+
+    private func layout(coreSize: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text("SERUM")
@@ -136,6 +199,7 @@ struct HomeView: View {
                 ringProgress: ringProgress,
                 canLog: isDoseDay,
                 colors: phase.colors,
+                size: coreSize,
                 label: isDoseDay ? "DOZ GÜNÜ" : "\(daysLeft) GÜN",
                 hint: isDoseDay ? "Basılı tut" : "Sonraki doza",
                 onLog: logDose
@@ -154,7 +218,14 @@ struct HomeView: View {
             }
 
             HStack(spacing: 10) {
-                StatTile(title: "TAH. SEVİYE", value: level.map { "%\(Int(($0 * 100).rounded()))" } ?? "Yok")
+                Button {
+                    showLevelInfo = true
+                } label: {
+                    StatTile(title: "TAHMİNİ", value: level.map { "~%\(Int(($0 * 100).rounded()))" } ?? "Yok")
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Tahmini seviye")
+                .accessibilityHint("Tıbbi ölçüm değildir")
                 StatTile(title: "SONRAKİ DOZ", value: isDoseDay ? "Bugün" : "\(daysLeft) gün")
                 Button {
                     showCost = true
@@ -168,7 +239,7 @@ struct HomeView: View {
 
             HStack(spacing: 10) {
                 if isDoseDay {
-                    Button("Dün yaptım") { logDose(daysAgo: 1) }
+                    Button("Dün yaptım") { confirmYesterday = true }
                         .buttonStyle(SecondaryButtonStyle())
                 } else if !answeredToday {
                     Button("Bugünün sorusu") { showQuestion = true }
@@ -180,58 +251,11 @@ struct HomeView: View {
             }
             .padding(.top, 14)
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 20)
-        .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
-        .sheet(isPresented: $showQuestion) {
-            QuestionView(question: QuestionPicker.question(daysSinceDose: daysSinceDose))
-        }
-        .sheet(isPresented: $showChapter) {
-            ChapterCardView(medication: medication)
-        }
-        .sheet(isPresented: $showCost) {
-            CostView(medication: medication)
-        }
-        .sheet(isPresented: $showDossier) {
-            DossierView(medication: medication)
-        }
-        .sheet(isPresented: $showRecords) {
-            RecordsView()
-        }
-        .sheet(isPresented: $showPhase) {
-            PhaseView(medication: medication, phase: phase)
-        }
-        .alert("Kaydedilemedi", isPresented: $saveFailed) {
-            Button("Tamam", role: .cancel) {}
-        } message: {
-            Text("Kayıt diske yazılamadı. Tekrar dene.")
-        }
-        .onChange(of: scenePhase) {
-            if scenePhase == .active { now = .now }
-            if scenePhase == .background { lastLogged = nil }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
-            now = .now
-        }
-        .onAppear {
-            // "-openSheet question|chapter" baslatma argumani: ekran goruntusu icin.
-            switch UserDefaults.standard.string(forKey: "openSheet") {
-            case "question": showQuestion = true
-            case "chapter": showChapter = true
-            case "cost": showCost = true
-            case "dossier": showDossier = true
-            case "phase": showPhase = true
-            case "records": showRecords = true
-            default: break
-            }
-        }
     }
 
     /// Yanlislikla yapilan kaydi siler. Yalnizca bu oturumda kaydedilen son doz icin.
     private func undoLastDose() {
         guard let log = lastLogged else { return }
-        let remainingDoses = doses.filter { $0.persistentModelID != log.persistentModelID }
         context.delete(log)
         guard context.saveReporting() else {
             saveFailed = true
@@ -239,11 +263,7 @@ struct HomeView: View {
         }
         lastLogged = nil
         now = .now
-        let previousNext = remainingDoses.first.flatMap {
-            calendar.date(byAdding: .day, value: medication.intervalDays, to: calendar.startOfDay(for: $0.date))
-        }
-        let remaining = Stock.remaining(boxes: boxes, doses: remainingDoses)
-        Task { await Reminders.refresh(nextDose: previousNext, remainingVials: remaining) }
+        Reminders.sync(context: context)
     }
 
     private func logDose() {
@@ -262,10 +282,7 @@ struct HomeView: View {
         }
         lastLogged = log
         now = .now
-        let upcoming = calendar.date(byAdding: .day, value: medication.intervalDays, to: calendar.startOfDay(for: date))
-        // Sorgu bu kaydi henuz icermiyor; az once dusen flakonu elle cikar.
-        let remaining = Stock.remaining(boxes: boxes, doses: doses).map { max(0, $0 - 1) }
-        Task { await Reminders.refresh(nextDose: upcoming, remainingVials: remaining) }
+        Reminders.sync(context: context)
     }
 }
 
@@ -296,6 +313,8 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 16, weight: .semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
             .foregroundStyle(Theme.ground)
@@ -309,9 +328,37 @@ struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 16, weight: .semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
             .foregroundStyle(isEnabled ? Color.white : Theme.muted)
             .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+/// Ana ekranin ikincil sayfalari. Govdeyi kisa tutmak icin ayri.
+private struct HomeSheets: ViewModifier {
+    let medication: Medication
+    let phase: Phase
+    @Binding var showCost: Bool
+    @Binding var showDossier: Bool
+    @Binding var showRecords: Bool
+    @Binding var showPhase: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $showCost) {
+                CostView(medication: medication)
+            }
+            .sheet(isPresented: $showDossier) {
+                DossierView(medication: medication)
+            }
+            .sheet(isPresented: $showRecords) {
+                RecordsView()
+            }
+            .sheet(isPresented: $showPhase) {
+                PhaseView(medication: medication, phase: phase)
+            }
     }
 }

@@ -10,6 +10,7 @@ struct QuestionView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var picked: String?
     @State private var weightText = ""
+    @Query private var weights: [WeightEntry]
     @State private var saveFailed = false
 
     private var isWeightQuestion: Bool { question.id == "tarti" }
@@ -43,7 +44,13 @@ struct QuestionView: View {
                     if picked == nil {
                         Button("Kaydet") {
                             guard let kg = Weight.parse(weightText) else { return }
-                            context.insert(WeightEntry(kg: kg))
+                            // Gunde tek tarti: bugun kayit varsa uzerine yazilir.
+                            if let today = weights.first(where: { Calendar.current.isDateInToday($0.date) }) {
+                                today.kg = kg
+                                today.date = .now
+                            } else {
+                                context.insert(WeightEntry(kg: kg))
+                            }
                             if recordsDailyAnswer {
                                 context.insert(DailyAnswer(questionID: question.id, answer: "Tartıldım"))
                             }
@@ -100,7 +107,7 @@ struct QuestionView: View {
                     .buttonStyle(PrimaryButtonStyle())
                     .padding(.top, 14)
             } else {
-                Text(recordsDailyAnswer ? "Günde tek soru. Soru, son dozdan geçen güne göre değişir." : "İstediğin gün tartı ekleyebilirsin.")
+                Text(recordsDailyAnswer ? "Günde tek soru. Soru, son dozdan geçen güne göre değişir." : "Günde tek tartı tutulur; bugün tekrar girersen öncekinin yerini alır.")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
             }

@@ -150,7 +150,11 @@ struct RecordsView: View {
     }
 
     private func save() {
-        if !context.saveReporting() { saveFailed = true }
+        if context.saveReporting() {
+            Reminders.sync(context: context)
+        } else {
+            saveFailed = true
+        }
     }
 
     private func eraseAll() {
