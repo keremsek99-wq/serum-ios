@@ -58,6 +58,10 @@ struct QuestionView: View {
                 Button("Kapat") { dismiss() }
                     .buttonStyle(PrimaryButtonStyle())
                     .padding(.top, 14)
+            } else {
+                Text("Günde tek soru. Soru, son dozdan geçen güne göre değişir.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.muted)
             }
         }
         .padding(.horizontal, 24)
@@ -65,5 +69,6 @@ struct QuestionView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(.white)
+        .presentationDragIndicator(.visible)
     }
 }

@@ -60,8 +60,8 @@ struct HomeView: View {
 
     private var headline: String {
         if isDoseDay { return "Doz günü. Hazırsın." }
-        if daysLeft <= 2 { return "Seviye düşüyor. \(daysLeft) gün kaldı." }
-        return "Yoldasın. \(daysLeft) gün kaldı."
+        if daysLeft <= 2 { return "Seviye düşüyor. \(daysLeft)\u{00A0}gün\u{00A0}kaldı." }
+        return "Yoldasın. \(daysLeft)\u{00A0}gün\u{00A0}kaldı."
     }
 
     var body: some View {
@@ -97,7 +97,7 @@ struct HomeView: View {
             Spacer(minLength: 12)
 
             HStack(spacing: 10) {
-                StatTile(title: "TAHMİNİ SEVİYE", value: level.map { "%\(Int(($0 * 100).rounded()))" } ?? "Yok")
+                StatTile(title: "TAH. SEVİYE", value: level.map { "%\(Int(($0 * 100).rounded()))" } ?? "Yok")
                 StatTile(title: "SONRAKİ DOZ", value: isDoseDay ? "Bugün" : "\(daysLeft) gün")
                 StatTile(title: "DOZ", value: medication.doseText)
             }
@@ -148,6 +148,8 @@ struct StatTile: View {
             Text(title)
                 .font(Theme.label(11))
                 .foregroundStyle(Theme.muted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(value)
                 .font(Theme.display(28))
                 .lineLimit(1)
