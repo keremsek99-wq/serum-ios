@@ -1,0 +1,31 @@
+import SwiftUI
+
+enum Theme {
+    static let ground = Color(hex: 0x0A0A0A)
+    static let surface = Color(hex: 0x161616)
+    static let line = Color(hex: 0x2E2E2E)
+    static let muted = Color(hex: 0xA3A3A3)
+    static let accent = Color(hex: 0xD7FF3A)
+    static let coreBase = Color(hex: 0x151A04)
+    static let coreHighlight = Color(hex: 0xF6FFC2)
+    static let coreShade = Color(hex: 0x7E9A0C)
+
+    /// Baslik fontu: sistem fontunun dar ve kalin kesimi.
+    static func display(_ size: CGFloat) -> Font {
+        .system(size: size, weight: .bold).width(.condensed)
+    }
+
+    static func label(_ size: CGFloat = 12) -> Font {
+        .system(size: size, weight: .semibold)
+    }
+}
+
+extension Color {
+    init(hex: UInt32) {
+        self.init(
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
+    }
+}
