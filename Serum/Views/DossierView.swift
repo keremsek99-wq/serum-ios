@@ -26,6 +26,8 @@ struct DossierView: View {
 
     @State private var includeCost = false
     @State private var pdfURL: URL?
+    @State private var showPaywall = false
+    @ObservedObject private var plus = PlusEntitlement.shared
 
     private var steps: [DoseStep] { Dossier.steps(doses: doses, weights: weights, answers: answers) }
     private var totalSpent: Double { boxes.reduce(0) { $0 + $1.pricePaid } }
@@ -69,7 +71,12 @@ struct DossierView: View {
                     }
                 } else {
                     Button("PDF hazırla") {
+                        guard PlusGate.canPreparePDF(isPremium: plus.isPremium, usedThisMonth: PDFQuota.used()) else {
+                            showPaywall = true
+                            return
+                        }
                         pdfURL = Dossier.writePDF(paper, width: 420)
+                        if pdfURL != nil { PDFQuota.recordUse() }
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(doses.isEmpty)
@@ -86,6 +93,9 @@ struct DossierView: View {
         .presentationDragIndicator(.visible)
         .onChange(of: includeCost) {
             pdfURL = nil
+        }
+        .sheet(isPresented: $showPaywall) {
+            PlusPaywallView(plus: plus)
         }
     }
 }

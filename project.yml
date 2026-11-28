@@ -7,8 +7,14 @@ targets:
   Serum:
     type: application
     platform: iOS
-    sources: [Serum]
+    sources:
+      - Serum
+      - Shared
+    dependencies:
+      - target: SerumWidget
+        embed: true
     scheme:
+      storeKitConfiguration: Serum/Products.storekit
       testTargets:
         - SerumTests
         - SerumUITests
@@ -20,7 +26,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "0.1.0"
-        CURRENT_PROJECT_VERSION: "6"
+        CURRENT_PROJECT_VERSION: "7"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSHealthShareUsageDescription: "Serum, kilo kayıtlarını Apple Sağlık'tan okuyup kilo grafiğini günceller. Veri yalnızca bu telefonda kalır; reklam veya analiz için kullanılmaz."
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: "İstersen Serum'a girdiğin kiloyu Apple Sağlık'a yazar. Başka hiçbir veri yazılmaz."
@@ -48,6 +54,27 @@ targets:
         BUNDLE_LOADER: "$(TEST_HOST)"
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
+  SerumWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - SerumWidget
+      - Shared
+    info:
+      path: SerumWidget/Info.plist
+    entitlements:
+      path: SerumWidget/SerumWidget.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum.widget
+        DEVELOPMENT_TEAM: Y2QMC43SDB
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "7"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
   SerumUITests:
     type: bundle.ui-testing
     platform: iOS

@@ -18,6 +18,13 @@ struct SettingsView: View {
     @State private var exportURL: URL?
     @State private var notice: String?
     @State private var phase = Phase.start
+    @State private var showPaywall = false
+    @State private var showAddDrug = false
+    @State private var plusNote: String?
+    @Query private var medications: [Medication]
+    @Query private var doses: [DoseLog]
+    @AppStorage(ActiveMedication.stampKey) private var activeStamp: Double = 0
+    @ObservedObject private var plus = PlusEntitlement.shared
 
     var body: some View {
         ScrollView {
@@ -35,13 +42,38 @@ struct SettingsView: View {
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityHint("İlaç listesini açar")
 
-                Button("Evre") { showPhase = true }
+                ForEach(medications, id: \.persistentModelID) { item in
+                    Button(item.name) {
+                        activeStamp = item.createdAt.timeIntervalSince1970
+                    }
                     .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityLabel("Evre")
+                    .accessibilityLabel("İlaç \(item.name)")
+                }
+                Button("Başka ilaç ekle") { addDrug() }
+                    .buttonStyle(SecondaryButtonStyle())
+                if let plusNote {
+                    Text(plusNote).serumText(13).foregroundStyle(Theme.muted)
+                }
+                Button(plus.isPremium ? "Serum+ açık" : "Serum+") { openPlus() }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityLabel("Serum artı")
+                #if DEBUG
+                Toggle("Serum+ deneme", isOn: Binding(
+                    get: { UserDefaults.standard.bool(forKey: PlusEntitlement.debugKey) },
+                    set: { UserDefaults.standard.set($0, forKey: PlusEntitlement.debugKey) }
+                ))
+                .font(.system(size: 14, weight: .semibold))
+                .tint(Theme.accent)
+                #endif
+
+                Button("Evre ayrıntısı") { showPhase = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityLabel("Evre ayrıntısı")
                     .accessibilityValue(phase.kicker)
 
-                Button("Stok") { showStock = true }
+                Button("Stok ve maliyet") { showStock = true }
                     .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityLabel("Stok ve maliyet")
 
                 Toggle("Apple Sağlık", isOn: $healthOn)
                     .font(.system(size: 16, weight: .semibold))
@@ -102,6 +134,12 @@ struct SettingsView: View {
             }
         }
         .sheet(isPresented: $showDrug) { MedicationChangeView(medication: medication) }
+        .sheet(isPresented: $showPaywall) { PlusPaywallView(plus: plus) }
+        .sheet(isPresented: $showAddDrug) {
+            AddDrugView { created in
+                activeStamp = created.timeIntervalSince1970
+            }
+        }
         .sheet(isPresented: $showStock) { CostView(medication: medication) }
         .sheet(isPresented: $showPhase) { PhaseView(medication: medication, phase: phase) }
         .sheet(isPresented: $showHealthPrompt) {
@@ -121,6 +159,32 @@ struct SettingsView: View {
                 }
             case .failure:
                 notice = "Dosya seçilemedi."
+            }
+        }
+    }
+
+    private func openPlus() {
+        switch PlusGate.offer(hasLoggedDose: !doses.isEmpty, isPremium: plus.isPremium) {
+        case .unlocked:
+            plusNote = "Serum+ açık."
+        case .waitForFirstDose:
+            plusNote = "Serum+ ilk doz kaydından sonra açılır."
+        case .paywall:
+            showPaywall = true
+        }
+    }
+
+    private func addDrug() {
+        switch PlusGate.offer(hasLoggedDose: !doses.isEmpty, isPremium: plus.isPremium) {
+        case .waitForFirstDose:
+            plusNote = "İkinci ilaç için önce bir doz kaydet."
+        case .paywall where !PlusGate.canAddDrug(existingCount: medications.count, isPremium: false):
+            showPaywall = true
+        default:
+            if PlusGate.canAddDrug(existingCount: medications.count, isPremium: plus.isPremium) {
+                showAddDrug = true
+            } else {
+                showPaywall = true
             }
         }
     }
@@ -202,6 +266,71 @@ struct HealthPermissionView: View {
         .padding(.horizontal, 24)
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(.white)
+    }
+}
+
+struct AddDrugView: View {
+    var onCreate: (Date) -> Void
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    @State private var preset: MedicationPreset?
+    @State private var customName = ""
+    @State private var doseText = ""
+    @State private var interval = 7
+    @State private var failed = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("BAŞKA İLAÇ")
+                    .font(Theme.label())
+                    .kerning(2)
+                    .foregroundStyle(Theme.accent)
+                    .padding(.top, 28)
+                MedicationPresetList(query: $query, preset: $preset)
+                if preset?.isCustom == true {
+                    TextField("Adı", text: $customName)
+                        .textFieldStyle(SerumFieldStyle())
+                    Stepper("Aralık \(interval) gün", value: $interval, in: 1...90)
+                }
+                TextField("Doz (örnek: 5 mg)", text: $doseText)
+                    .textFieldStyle(SerumFieldStyle())
+                Button("Kaydet") { save() }
+                    .buttonStyle(PrimaryButtonStyle())
+                Button("Vazgeç") { dismiss() }
+                    .buttonStyle(SecondaryButtonStyle())
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+        }
+        .background(Theme.ground.ignoresSafeArea())
+        .foregroundStyle(.white)
+        .alert("Kaydedilemedi", isPresented: $failed) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("İlaç diske yazılamadı.")
+        }
+    }
+
+    private func save() {
+        guard let preset else { return }
+        guard let profile = MedicationEdit.profile(
+            preset: preset,
+            customName: customName,
+            daily: false,
+            intervalDays: preset.isCustom ? interval : nil
+        ) else { return }
+        let dose = doseText.trimmingCharacters(in: .whitespaces)
+        guard !dose.isEmpty else { return }
+        let medication = Medication(name: profile.name, doseText: dose, intervalDays: profile.intervalDays, halfLifeDays: profile.halfLifeDays)
+        context.insert(medication)
+        guard context.saveReporting() else {
+            failed = true
+            return
+        }
+        onCreate(medication.createdAt)
+        dismiss()
     }
 }
 

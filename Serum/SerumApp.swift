@@ -29,6 +29,7 @@ struct SerumApp: App {
                 case .ready(let container):
             RootView()
                 .modelContainer(container)
+                .environmentObject(PlusEntitlement.shared)
                 .dynamicTypeSize(.xSmall ... .accessibility2)
                 case .failed(let message):
                     RecoveryView(message: message) {
@@ -116,9 +117,10 @@ enum Store {
 
 struct RootView: View {
     @Query private var medications: [Medication]
+    @AppStorage(ActiveMedication.stampKey) private var activeStamp: Double = 0
 
     var body: some View {
-        if let medication = medications.first {
+        if let medication = ActiveMedication.pick(medications, stamp: activeStamp) {
             RootTabs(medication: medication)
         } else {
             OnboardingView()

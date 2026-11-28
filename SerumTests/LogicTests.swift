@@ -410,6 +410,62 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(SymptomTrend.recent(notes: notes, withinDays: 0, now: now, calendar: calendar).isEmpty)
     }
 
+    func testPlusGatesStayClosedUntilADoseExists() {
+        XCTAssertEqual(PlusGate.offer(hasLoggedDose: false, isPremium: false), .waitForFirstDose)
+        XCTAssertEqual(PlusGate.offer(hasLoggedDose: true, isPremium: false), .paywall)
+        XCTAssertEqual(PlusGate.offer(hasLoggedDose: false, isPremium: true), .unlocked)
+        XCTAssertFalse(PlusGate.canPreparePDF(isPremium: false, usedThisMonth: 1))
+        XCTAssertTrue(PlusGate.canPreparePDF(isPremium: false, usedThisMonth: 0))
+        XCTAssertTrue(PlusGate.canPreparePDF(isPremium: true, usedThisMonth: 4))
+        XCTAssertFalse(PlusGate.canAddDrug(existingCount: 1, isPremium: false))
+        XCTAssertTrue(PlusGate.canAddDrug(existingCount: 3, isPremium: true))
+        XCTAssertFalse(PlusGate.canLogFromWidget(isPremium: false))
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let defaults = UserDefaults(suiteName: "serum-pdf-\(UUID().uuidString)")!
+        XCTAssertEqual(PDFQuota.used(defaults: defaults, now: now), 0)
+        PDFQuota.recordUse(defaults: defaults, now: now)
+        XCTAssertEqual(PDFQuota.used(defaults: defaults, now: now), 1)
+    }
+
+    func testInsightsAndWidgetSnapshot() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let steps = Insights.stepChanges(
+            doses: [(date: day(-14, from: now), doseText: "2,5 mg"), (date: day(-7, from: now), doseText: "5 mg")],
+            weights: [(date: day(-15, from: now), kg: 90), (date: day(-8, from: now), kg: 88), (date: day(-1, from: now), kg: 87)]
+        )
+        XCTAssertEqual(steps.map(\.doseText), ["2,5 mg", "5 mg"])
+        XCTAssertNotNil(steps[0].weightChange)
+        let weekly = Insights.averageWeeklyLoss(weights: [(date: day(-14, from: now), kg: 90), (date: day(0, from: now), kg: 88)])
+        XCTAssertEqual(weekly ?? 0, -1, accuracy: 0.05)
+        let split = Insights.symptomSplit(
+            symptoms: [day(-13, from: now), day(-1, from: now)],
+            doses: [day(-14, from: now)]
+        )
+        XCTAssertEqual(split.near, 1)
+        XCTAssertEqual(split.far, 1)
+        let adherence = Insights.adherence(doseDates: [day(-14, from: now), day(-7, from: now), day(0, from: now)], intervalDays: 7, now: now, calendar: calendar)
+        XCTAssertEqual(adherence ?? 0, 1, accuracy: 0.01)
+
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("serum-snap-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        SnapshotStore.directoryOverride = directory
+        defer { SnapshotStore.directoryOverride = nil }
+        var snapshot = SerumSnapshot.empty
+        snapshot.medicationName = "Ozempic"
+        snapshot.doseText = "0,5 mg"
+        snapshot.doseMilligrams = 0.5
+        snapshot.halfLifeDays = 7
+        snapshot.intervalDays = 7
+        snapshot.canLogFromWidget = false
+        XCTAssertNil(snapshot.loggingDose(at: now))
+        snapshot.canLogFromWidget = true
+        let logged = snapshot.loggingDose(at: now)
+        XCTAssertEqual(logged?.pendingDoseDates.count, 1)
+        XCTAssertNotNil(logged?.nextDose())
+        XCTAssertTrue(SnapshotStore.write(logged!))
+        XCTAssertEqual(SnapshotStore.read()?.medicationName, "Ozempic")
+    }
+
     func testHabitDayKeepsOneIndexPerDay() {
         let now = Date(timeIntervalSince1970: 1_764_201_600)
         let dates = [day(-1, from: now), day(0, hour: 8, from: now), day(0, hour: 21, from: now)]

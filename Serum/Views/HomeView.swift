@@ -29,8 +29,10 @@ struct HomeView: View {
     @State private var now = Date.now
     @Environment(\.scenePhase) private var scenePhase
 
+    private var ownDoses: [DoseLog] { doses.filter { $0.medicationName == medication.name } }
+
     private var phase: Phase {
-        Phase.current(doseCount: doses.count, weights: weights, isMaintenance: medication.isMaintenance, now: now)
+        Phase.current(doseCount: ownDoses.count, weights: weights, isMaintenance: medication.isMaintenance, now: now)
     }
     @State private var showChapter = false
     @State private var showMedication = false
@@ -39,7 +41,7 @@ struct HomeView: View {
     @State private var showHabits = false
 
     private var calendar: Calendar { .current }
-    private var lastDose: Date? { doses.first?.date }
+    private var lastDose: Date? { ownDoses.first?.date }
 
     private var nextDose: Date? {
         DoseSchedule.nextDate(afterLastDose: lastDose, intervalDays: medication.intervalDays, calendar: calendar)
@@ -64,7 +66,7 @@ struct HomeView: View {
     private var level: Double? {
         guard let halfLife = medication.halfLifeDays else { return nil }
         let reference = medication.doseMg ?? DoseAmount.milligrams(from: medication.doseText) ?? 1
-        let entries = doses.map { dose in
+        let entries = ownDoses.map { dose in
             (date: dose.date, milligrams: dose.doseMg ?? DoseAmount.milligrams(from: dose.doseText) ?? reference)
         }
         return LevelEstimator.level(
@@ -82,7 +84,7 @@ struct HomeView: View {
     }
 
     private var chapter: Int {
-        max(1, doses.count + (isDoseDay ? 1 : 0))
+        max(1, ownDoses.count + (isDoseDay ? 1 : 0))
     }
 
     private var answeredToday: Bool {
@@ -168,13 +170,17 @@ struct HomeView: View {
             Button("Vazgeç", role: .cancel) {}
         }
         .onChange(of: scenePhase) {
-            if scenePhase == .active { now = .now }
+            if scenePhase == .active {
+                now = .now
+                SnapshotSync.sync(context: context, medication: medication, doses: doses, canLogFromWidget: PlusEntitlement.shared.isPremium)
+            }
             if scenePhase == .background { lastLogged = nil }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             now = .now
         }
         .onAppear {
+            SnapshotSync.sync(context: context, medication: medication, doses: doses, canLogFromWidget: PlusEntitlement.shared.isPremium)
             // "-openSheet <ad>" baslatma argumani: ekran goruntusu icin.
             switch UserDefaults.standard.string(forKey: "openSheet") {
             case "question": showQuestion = true
@@ -374,6 +380,7 @@ struct HomeView: View {
         lastLogged = log
         now = .now
         Reminders.sync(context: context)
+        SnapshotSync.sync(context: context, medication: medication, doses: doses + [log], canLogFromWidget: PlusEntitlement.shared.isPremium)
     }
 }
 

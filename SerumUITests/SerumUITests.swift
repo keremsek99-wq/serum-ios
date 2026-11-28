@@ -83,11 +83,13 @@ final class SerumUITests: XCTestCase {
         let preset = app.buttons["TİRZEPATİD"]
         XCTAssertTrue(preset.waitForExistence(timeout: 30), "Bos depoda kurulum ekrani acilmali")
         preset.tap()
+        app.buttons["Devam"].tap()
 
         let doseField = app.textFields["doseField"]
         XCTAssertTrue(doseField.waitForExistence(timeout: 10))
         doseField.tap()
         doseField.typeText("5 mg\n")
+        app.buttons["Devam"].tap()
         app.buttons["Çekirdeği başlat"].tap()
 
         let core = app.buttons["Dozu kaydet"]
