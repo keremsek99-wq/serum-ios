@@ -1,0 +1,216 @@
+import SwiftUI
+import SwiftData
+import UniformTypeIdentifiers
+import CoreTransferable
+
+/// Ilac, bildirim, stok, yedek, Saglik, uyari ve gizlilik.
+struct SettingsView: View {
+    @Bindable var medication: Medication
+
+    @Environment(\.modelContext) private var context
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    @State private var showDrug = false
+    @State private var showStock = false
+    @State private var showPhase = false
+    @State private var showHealthPrompt = false
+    @State private var healthOn = HealthBridge.isEnabled
+    @State private var importFile = false
+    @State private var exportURL: URL?
+    @State private var notice: String?
+    @State private var phase = Phase.start
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("AYARLAR")
+                    .font(Theme.label())
+                    .kerning(2)
+                    .foregroundStyle(Theme.accent)
+                    .padding(.top, 24)
+                Text(medication.name)
+                    .font(Theme.display(36))
+                    .accessibilityLabel("Seçili ilaç \(medication.name)")
+
+                Button("İlacı değiştir") { showDrug = true }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityHint("İlaç listesini açar")
+
+                Button("Evre") { showPhase = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityLabel("Evre")
+                    .accessibilityValue(phase.kicker)
+
+                Button("Stok") { showStock = true }
+                    .buttonStyle(SecondaryButtonStyle())
+
+                Toggle("Apple Sağlık", isOn: $healthOn)
+                    .font(.system(size: 16, weight: .semibold))
+                    .tint(Theme.accent)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 56)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                    .accessibilityHint("Kilo okuma ve yazma. Kapalıyken Serum tek başına çalışır.")
+                Text("Yalnızca kilo. Tahmini seviye Sağlık’a yazılmaz. Veri iCloud’a gitmez. İzin verilmezse uygulama normal çalışır.")
+                    .serumText(12)
+                    .foregroundStyle(Theme.muted)
+
+                Button("Yedeği dışa aktar") { exportURL = writeExport() }
+                    .buttonStyle(SecondaryButtonStyle())
+                if let exportURL {
+                    ShareLink(item: JSONFile(url: exportURL)) {
+                        Text("JSON paylaş")
+                            .font(.system(size: 16, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
+                            .foregroundStyle(Theme.ground)
+                    }
+                }
+                Button("Yedeği geri yükle") { importFile = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityLabel("Yedeği geri yükle")
+
+                Text(MedicalDisclaimer.banner)
+                    .serumText(15)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(16)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                    .accessibilityLabel("Tıbbi uyarı")
+
+                Text("Gizlilik: hesap yok, izleme yok. Kayıtlar bu telefonda durur. Tam metin PRIVACY.md dosyasındadır.")
+                    .serumText(13)
+                    .foregroundStyle(Theme.muted)
+                Text("Serum \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
+                    .serumText(12)
+                    .foregroundStyle(Theme.muted)
+                if let notice {
+                    Text(notice)
+                        .serumText(13)
+                        .foregroundStyle(Theme.accent)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+        }
+        .background(Theme.ground.ignoresSafeArea())
+        .foregroundStyle(.white)
+        .onAppear { phase = currentPhase() }
+        .onChange(of: healthOn) {
+            if healthOn {
+                showHealthPrompt = true
+            } else {
+                HealthBridge.setEnabled(false)
+            }
+        }
+        .sheet(isPresented: $showDrug) { MedicationChangeView(medication: medication) }
+        .sheet(isPresented: $showStock) { CostView(medication: medication) }
+        .sheet(isPresented: $showPhase) { PhaseView(medication: medication, phase: phase) }
+        .sheet(isPresented: $showHealthPrompt) {
+            HealthPermissionView(enabled: $healthOn) {
+                Task { await pullHealth() }
+            }
+        }
+        .fileImporter(isPresented: $importFile, allowedContentTypes: [.json, .commaSeparatedText, .plainText]) { result in
+            switch result {
+            case .success(let url):
+                let allowed = url.startAccessingSecurityScopedResource()
+                defer { if allowed { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url), BackupStore.restore(data, context: context) {
+                    notice = "Yedek geri yüklendi."
+                } else {
+                    notice = "Yedek okunamadı."
+                }
+            case .failure:
+                notice = "Dosya seçilemedi."
+            }
+        }
+    }
+
+    private func currentPhase() -> Phase {
+        let doses = (try? context.fetch(FetchDescriptor<DoseLog>()))?.count ?? 0
+        return Phase.current(doseCount: doses, weights: weights, isMaintenance: medication.isMaintenance)
+    }
+
+    private func writeExport() -> URL? {
+        guard let data = BackupCodec.json(from: BackupStore.make(context: context)) else { return nil }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("serum-yedek.json")
+        do {
+            try data.write(to: url, options: .atomic)
+            return url
+        } catch {
+            notice = "Yedek yazılamadı."
+            return nil
+        }
+    }
+
+    private func pullHealth() async {
+        let imported = await HealthBridge.importWeights(since: .distantPast)
+        let fresh = HealthSync.newWeights(imported: imported, localDates: weights.map(\.date))
+        for sample in fresh {
+            context.insert(WeightEntry(date: sample.date, kg: sample.kg))
+        }
+        if !fresh.isEmpty {
+            _ = context.saveReporting()
+        }
+    }
+}
+
+struct HealthPermissionView: View {
+    @Binding var enabled: Bool
+    var onGranted: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var failed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("APPLE SAĞLIK")
+                .font(Theme.label())
+                .kerning(2)
+                .foregroundStyle(Theme.accent)
+                .padding(.top, 28)
+            Text("Yalnızca kilo")
+                .font(Theme.display(40))
+            Text("Serum, kilo kayıtlarını Apple Sağlık’tan okuyup grafiğe ekleyebilir ve senin Serum’a girdiğin kiloyu Sağlık’a yazabilir. Tahmini seviye yazılmaz. Veri reklam veya analiz için kullanılmaz ve iCloud’a gönderilmez. İzin vermezsen uygulama eksiksiz çalışır.")
+                .serumText(15)
+                .fixedSize(horizontal: false, vertical: true)
+            if failed {
+                Text("İzin verilmedi. Serum kayıtlara kendi içinde devam eder.")
+                    .serumText(14)
+                    .foregroundStyle(Theme.muted)
+            }
+            Button("İzin iste") {
+                Task {
+                    let ok = await HealthBridge.requestAccess()
+                    HealthBridge.setEnabled(ok)
+                    enabled = ok
+                    failed = !ok
+                    if ok {
+                        onGranted()
+                        dismiss()
+                    }
+                }
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .accessibilityLabel("Sağlık izni iste")
+            Button("Vazgeç") {
+                enabled = false
+                HealthBridge.setEnabled(false)
+                dismiss()
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            Spacer()
+        }
+        .padding(.horizontal, 24)
+        .background(Theme.ground.ignoresSafeArea())
+        .foregroundStyle(.white)
+    }
+}
+
+struct JSONFile: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .json) { file in
+            SentTransferredFile(file.url)
+        }
+    }
+}

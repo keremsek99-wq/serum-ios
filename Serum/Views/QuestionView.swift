@@ -65,6 +65,8 @@ struct QuestionView: View {
                             }
                             if context.saveReporting() {
                                 picked = "Tartıldım"
+                                let logged = kg
+                                Task { await HealthBridge.writeWeight(kg: logged, date: .now) }
                             } else {
                                 saveFailed = true
                             }

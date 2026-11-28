@@ -6,6 +6,7 @@ import CoreTransferable
 
 /// Tum kayitlar: tarih duzeltme, tek kayit silme ve tum veriyi silme.
 struct RecordsView: View {
+    var showsDismiss = true
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \DoseLog.date, order: .reverse) private var doses: [DoseLog]
@@ -99,7 +100,7 @@ struct RecordsView: View {
                 header("KUTULAR", count: boxes.count)
                 ForEach(Array(boxes.enumerated()), id: \.element.persistentModelID) { index, box in
                     row(id: "box-\(index)", value: Money.tl(box.pricePaid)) {
-                        Text("\(box.date.formatted(Self.dayFormat)) · \(box.vialCount) flakon")
+                        Text("\(box.date.formatted(Self.dayFormat)) · \(box.vialCount) kalem · \(box.dosesPerPen) doz")
                             .font(.system(size: 14))
                             .foregroundStyle(Theme.muted)
                     } onDelete: {
@@ -166,9 +167,11 @@ struct RecordsView: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 8)
 
-                Button("Kapat") { dismiss() }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .padding(.top, 18)
+                if showsDismiss {
+                    Button("Kapat") { dismiss() }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .padding(.top, 18)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)

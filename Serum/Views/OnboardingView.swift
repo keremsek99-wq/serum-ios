@@ -7,12 +7,21 @@ struct OnboardingView: View {
     @State private var preset: MedicationPreset?
     @State private var customName = ""
     @State private var customDaily = false
+    @State private var customInterval = 7
+    @State private var halfLifeText = ""
     @State private var doseText = ""
     @State private var saveFailed = false
 
     private var profile: StoredMedicationProfile? {
         guard let preset else { return nil }
-        return MedicationEdit.profile(preset: preset, customName: customName, daily: customDaily)
+        let halfLife = Money.parse(halfLifeText)
+        return MedicationEdit.profile(
+            preset: preset,
+            customName: customName,
+            daily: customDaily,
+            intervalDays: preset.isCustom ? customInterval : nil,
+            halfLifeDays: preset.isCustom ? halfLife : nil
+        )
     }
 
     private var trimmedDose: String { doseText.trimmingCharacters(in: .whitespaces) }
@@ -39,12 +48,15 @@ struct OnboardingView: View {
                     if preset.isCustom {
                         TextField("Adı", text: $customName)
                             .textFieldStyle(SerumFieldStyle())
-                        Toggle("Her gün", isOn: $customDaily)
+                        Stepper("Aralık \(customInterval) gün", value: $customInterval, in: 1...90)
                             .font(.system(size: 14, weight: .semibold))
-                            .tint(Theme.accent)
                             .padding(.horizontal, 16)
                             .frame(minHeight: 44)
                             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                        TextField("Yarılanma ömrü, gün (isteğe bağlı)", text: $halfLifeText)
+                            .keyboardType(.decimalPad)
+                            .textFieldStyle(SerumFieldStyle())
+                            .accessibilityLabel("Yarılanma ömrü")
                     }
                     StrengthChips(strengths: preset.strengths, selected: trimmedDose) { doseText = $0 }
                     TextField("Doz (örnek: 5 mg)", text: $doseText)
@@ -54,7 +66,7 @@ struct OnboardingView: View {
                 .padding(.top, 10)
             }
 
-            Text("Hesap yok. Veri bu telefonda kalır. Serum doz önermez, yalnızca girdiğini kaydeder.")
+            Text(MedicalDisclaimer.banner)
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.muted)
                 .padding(.top, 10)

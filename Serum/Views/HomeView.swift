@@ -33,6 +33,10 @@ struct HomeView: View {
         Phase.current(doseCount: doses.count, weights: weights, isMaintenance: medication.isMaintenance, now: now)
     }
     @State private var showChapter = false
+    @State private var showMedication = false
+    @State private var showWeight = false
+    @State private var showSymptom = false
+    @State private var showHabits = false
 
     private var calendar: Calendar { .current }
     private var lastDose: Date? { doses.first?.date }
@@ -59,10 +63,15 @@ struct HomeView: View {
 
     private var level: Double? {
         guard let halfLife = medication.halfLifeDays else { return nil }
+        let reference = medication.doseMg ?? DoseAmount.milligrams(from: medication.doseText) ?? 1
+        let entries = doses.map { dose in
+            (date: dose.date, milligrams: dose.doseMg ?? DoseAmount.milligrams(from: dose.doseText) ?? reference)
+        }
         return LevelEstimator.level(
-            doses: doses.map(\.date),
+            entries: entries,
             halfLifeDays: halfLife,
             intervalDays: Double(medication.intervalDays),
+            referenceMilligrams: reference,
             at: now
         )
     }
@@ -85,30 +94,16 @@ struct HomeView: View {
         "\(phase.kicker) · \(medication.name) · \(medication.doseText)"
     }
 
-    private var stockUnit: String {
-        MedicationPreset.matching(name: medication.name)?.stockUnit ?? "flakon"
-    }
-
     private var showsSiteControl: Bool {
         isDoseDay && MedicationPreset.matching(name: medication.name)?.route != .oral
     }
 
     private var stockLabel: String {
-        guard let left = Stock.remaining(boxes: boxes, doses: doses) else { return "Ekle" }
-        return "\(left) \(stockUnit)"
+        Stock.label(remaining: Stock.remaining(boxes: boxes, doses: doses), boxes: boxes)
     }
 
     private var daysLate: Int {
         MissedDose.daysLate(lastDose: lastDose, intervalDays: medication.intervalDays, now: now, calendar: calendar)
-    }
-
-    /// Tipik bekleme dolmussa gosterilir. Yeni kurulan ornek veride henuz dolmamistir.
-    private var elapsedTitration: TitrationPlan.Upcoming? {
-        guard let id = MedicationPreset.matching(name: medication.name)?.id else { return nil }
-        let started = medication.doseTextChangedAt ?? medication.createdAt
-        guard let plan = TitrationPlan.upcoming(presetID: id, currentDose: medication.doseText, startedAt: started, now: now, calendar: calendar),
-              !plan.waiting else { return nil }
-        return plan
     }
 
     private var headline: String {
@@ -137,6 +132,18 @@ struct HomeView: View {
         }
         .sheet(isPresented: $showChapter) {
             ChapterCardView(medication: medication)
+        }
+        .sheet(isPresented: $showMedication) {
+            MedicationChangeView(medication: medication)
+        }
+        .sheet(isPresented: $showWeight) {
+            QuestionView(question: QuestionPicker.weight, recordsDailyAnswer: false)
+        }
+        .sheet(isPresented: $showSymptom) {
+            SymptomView()
+        }
+        .sheet(isPresented: $showHabits) {
+            HabitView()
         }
         .modifier(HomeSheets(
             medication: medication,
@@ -188,6 +195,10 @@ struct HomeView: View {
                     .font(Theme.display(26))
                     .kerning(3)
                 Spacer()
+                Button("İlaç") { showMedication = true }
+                    .font(.system(size: 16, weight: .semibold))
+                    .frame(minHeight: 44)
+                    .accessibilityLabel("İlacı değiştir")
                 Text("BÖLÜM \(chapter)")
                     .font(Theme.display(18))
                     .kerning(2)
@@ -230,12 +241,6 @@ struct HomeView: View {
                     } message: {
                         Text(MissedDose.note(presetID: MedicationPreset.matching(name: medication.name)?.id, daysLate: daysLate))
                     }
-            }
-            if let plan = elapsedTitration {
-                Text("Tipik bekleme dolmuş olabilir: \(plan.nextStrength). Öneri değildir.")
-                    .serumText(12)
-                    .foregroundStyle(Theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer(minLength: 12)
@@ -315,11 +320,19 @@ struct HomeView: View {
                     Button("Bugünün sorusu") { showQuestion = true }
                         .buttonStyle(PrimaryButtonStyle())
                 }
-                Button("Bölüm kartı") { showChapter = true }
+                Button("Kilo ekle") { showWeight = true }
                     .buttonStyle(SecondaryButtonStyle())
-                    .disabled(doses.isEmpty)
+                    .accessibilityLabel("Kilo ekle")
             }
             .padding(.top, 14)
+            HStack(spacing: 10) {
+                Button("Yan etki") { showSymptom = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                Button("Su") { showHabits = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityLabel("Su ve protein")
+            }
+            .padding(.top, 8)
         }
     }
 

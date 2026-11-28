@@ -56,7 +56,7 @@ final class SerumUITests: XCTestCase {
         stock.tap()
 
         XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Toplam harcama gorunmeli")
-        XCTAssertTrue(app.staticTexts["Son flakon. Yeni kutuyu bu hafta al."].exists, "4 flakondan 3'u kullanildi, 1 kalmali")
+        XCTAssertTrue(app.staticTexts["Son kalem. Yeni kutuyu bu hafta al."].exists, "4 kalemden 3 doz dusuldu, 1 kalem kalmali")
     }
 
     /// Doktor dosyasi iki doz basamagini ve toplam kilo degisimini dogru hesaplar.
@@ -109,7 +109,7 @@ final class SerumUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 30), "Doz kaydi yeniden acilista korunmali")
         XCTAssertFalse(app.buttons["TİRZEPATİD"].exists, "Kurulum ekrani tekrar gelmemeli")
-        XCTAssertEqual(app.buttons["Stok"].value as? String, "3 flakon", "Kutudan once ayni gun kaydedilen doz stoktan dusmeli")
+        XCTAssertEqual(app.buttons["Stok"].value as? String, "3 doz", "Bir kalemde 4 doz, ayni gun kaydedilen doz dusmeli")
         app.buttons["Stok"].tap()
         XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Kutu kaydi yeniden acilista korunmali")
     }
@@ -158,7 +158,7 @@ final class SerumUITests: XCTestCase {
         core.press(forDuration: 1.8)
         XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 10))
 
-        app.buttons["Bölüm kartı"].tap()
+        app.tabBars.buttons["Takip"].tap()
         let dossier = app.buttons["Doktor dosyası"]
         XCTAssertTrue(dossier.waitForExistence(timeout: 10))
         dossier.tap()
@@ -207,7 +207,7 @@ final class SerumUITests: XCTestCase {
         app.buttons["Dünkü dozu kaydet"].tap()
         XCTAssertTrue(app.staticTexts["6 gün"].waitForExistence(timeout: 10))
 
-        app.buttons["Bölüm kartı"].tap()
+        app.tabBars.buttons["Takip"].tap()
         XCTAssertTrue(app.buttons["Doktor dosyası"].waitForExistence(timeout: 10))
         app.buttons["Doktor dosyası"].tap()
         XCTAssertTrue(app.staticTexts["TEDAVİ ÖZETİ"].waitForExistence(timeout: 10))
@@ -243,12 +243,7 @@ final class SerumUITests: XCTestCase {
         app.launchArguments = ["-seedState", "midweek"]
         app.launch()
 
-        let chapter = app.buttons["Bölüm kartı"]
-        XCTAssertTrue(chapter.waitForExistence(timeout: 30))
-        chapter.tap()
-        let records = app.buttons["Kayıtlar"]
-        XCTAssertTrue(records.waitForExistence(timeout: 10))
-        records.tap()
+        app.tabBars.buttons["Geçmiş"].tap()
 
         XCTAssertTrue(app.staticTexts["DOZLAR · 3"].waitForExistence(timeout: 10))
         app.buttons["delete-dose-0"].tap()
@@ -286,10 +281,6 @@ final class SerumUITests: XCTestCase {
         app.launchArguments = ["-seedState", "midweek"]
         app.launch()
 
-        let chapter = app.buttons["Bölüm kartı"]
-        XCTAssertTrue(chapter.waitForExistence(timeout: 30))
-        chapter.tap()
-
         for value in ["90,0", "89,5"] {
             let add = app.buttons["Kilo ekle"]
             XCTAssertTrue(add.waitForExistence(timeout: 10))
@@ -304,9 +295,7 @@ final class SerumUITests: XCTestCase {
             close.tap()
         }
 
-        let records = app.buttons["Kayıtlar"]
-        XCTAssertTrue(records.waitForExistence(timeout: 10))
-        records.tap()
+        app.tabBars.buttons["Geçmiş"].tap()
         XCTAssertTrue(app.staticTexts["TARTILAR · 4"].waitForExistence(timeout: 10), "3 ornek tarti + bugun icin tek tarti olmali")
         XCTAssertTrue(app.staticTexts["89,5 kg"].exists, "Bugunun tartisi son girilen deger olmali")
         XCTAssertFalse(app.staticTexts["90,0 kg"].exists, "Ilk girilen deger yerini birakmali")

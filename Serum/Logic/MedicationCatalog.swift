@@ -23,7 +23,7 @@ struct MedicationPreset: Identifiable, Hashable {
     let detail: String
 
     var isCustom: Bool { id == "diger" }
-    var stockUnit: String { route == .oral ? "tablet" : "flakon" }
+    var stockUnit: String { route == .oral ? "tablet" : "kalem" }
 
     /// Yarilanma omru kaynaklari (tibbi tavsiye degil):
     /// - Semaglutid yaklasik 1 hafta. Ozempic, Wegovy ve Rybelsus ABD urun bilgisi bolum 12.3:
@@ -44,11 +44,10 @@ struct MedicationPreset: Identifiable, Hashable {
     /// (13 saat = 13/24). Hatirlatma ve halka takvim gunune bagli oldugu icin aralik kesirli degil.
     static let semaglutideHalfLifeDays = 7.0
     static let tirzepatideHalfLifeDays = 5.0
-    static let retatrutideHalfLifeDays = 6.0
     static let liraglutideHalfLifeDays = 13.0 / 24.0
     static let dulaglutideHalfLifeDays = 5.0
 
-    static let moleculeOrder = ["Tirzepatid", "Semaglutid", "Retatrutid", "Liraglutid", "Dulaglutid", "Diğer"]
+    static let moleculeOrder = ["Tirzepatid", "Semaglutid", "Liraglutid", "Dulaglutid", "Diğer"]
 
     static let tirzepatideStrengths = ["2,5 mg", "5 mg", "7,5 mg", "10 mg", "12,5 mg", "15 mg"]
 
@@ -129,17 +128,6 @@ struct MedicationPreset: Identifiable, Hashable {
             scheduleHint: "Rybelsus ağızdan, her gün. Ürün bilgisinde 3 mg (30 gün), sonra 7 mg, gerekirse 14 mg. Enjeksiyon kalemi değildir. Serum doz önermez.",
             route: .oral,
             detail: "ağızdan, her gün · 3–14 mg"
-        ),
-        MedicationPreset(
-            id: "retatrutid",
-            title: "Retatrutid",
-            molecule: "Retatrutid",
-            halfLifeDays: retatrutideHalfLifeDays,
-            intervalDays: 7,
-            strengths: ["1 mg", "2 mg", "4 mg", "8 mg", "12 mg"],
-            scheduleHint: "Onaylı ürün yok, araştırma aşamasında. Faz 2 idame kolları haftalık 1, 4, 8 ve 12 mg. Serum doz önermez.",
-            route: .injection,
-            detail: "haftada bir · araştırma"
         ),
         MedicationPreset(
             id: "saxenda",
@@ -245,12 +233,21 @@ enum MedicationEdit {
         return MedicationDraft(preset: .diger, customName: storedName, daily: intervalDays == 1)
     }
 
-    /// Diger'de bos ad kaydedilmez. Gunluk secenegi yalnizca Diger icin araligi 1 yapar.
-    static func profile(preset: MedicationPreset, customName: String, daily: Bool) -> StoredMedicationProfile? {
+    /// Diger'de bos ad kaydedilmez. Yarilanma omru bos ise seviye gosterilmez.
+    /// Aralik verilmezse gunluk anahtari 1, aksi halde hazir aralik kullanilir.
+    static func profile(
+        preset: MedicationPreset,
+        customName: String,
+        daily: Bool,
+        intervalDays: Int? = nil,
+        halfLifeDays: Double? = nil
+    ) -> StoredMedicationProfile? {
         if preset.isCustom {
             let name = customName.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !name.isEmpty else { return nil }
-            return StoredMedicationProfile(name: name, halfLifeDays: nil, intervalDays: daily ? 1 : preset.intervalDays)
+            let interval = max(1, intervalDays ?? (daily ? 1 : preset.intervalDays))
+            let halfLife = (halfLifeDays ?? 0) > 0 ? halfLifeDays : nil
+            return StoredMedicationProfile(name: name, halfLifeDays: halfLife, intervalDays: interval)
         }
         return StoredMedicationProfile(name: preset.title, halfLifeDays: preset.halfLifeDays, intervalDays: preset.intervalDays)
     }

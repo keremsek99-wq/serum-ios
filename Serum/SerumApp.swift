@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 import CoreTransferable
+import UserNotifications
 
 @main
 struct SerumApp: App {
@@ -9,7 +10,16 @@ struct SerumApp: App {
 
     @MainActor
     init() {
-        _boot = State(initialValue: Store.open())
+        let opened = Store.open()
+        _boot = State(initialValue: opened)
+        if case .ready(let container) = opened {
+            Store.shared = container
+            let clear = !UserDefaults.standard.bool(forKey: DataMigration.retatrutideKey)
+            DataMigration.repair(container.mainContext, clearRetatrutide: clear)
+            if clear { UserDefaults.standard.set(true, forKey: DataMigration.retatrutideKey) }
+        }
+        UNUserNotificationCenter.current().delegate = NotificationBridge.shared
+        Reminders.registerCategories()
     }
 
     var body: some Scene {
@@ -52,13 +62,14 @@ struct StoreFile: Transferable {
 enum Store {
     private static var directory: URL { URL.applicationSupportDirectory }
     static var url: URL { directory.appending(path: "Serum.store") }
+    static var shared: ModelContainer?
 
     static func open(allowSimulatedFailure: Bool = true) -> Boot {
         let defaults = UserDefaults.standard
         if allowSimulatedFailure, defaults.bool(forKey: "simulateStoreFailure") {
             return .failed("Test: depo hatası benzetimi.")
         }
-        let schema = Schema(versionedSchema: SerumSchemaV4.self)
+        let schema = Schema(versionedSchema: SerumSchemaV5.self)
         do {
             if let seed = defaults.string(forKey: "seedState") {
                 // Ekran goruntusu ve test icin: veri bellekte tutulur, kalici depoya dokunulmaz.
@@ -108,7 +119,7 @@ struct RootView: View {
 
     var body: some View {
         if let medication = medications.first {
-            HomeView(medication: medication)
+            RootTabs(medication: medication)
         } else {
             OnboardingView()
         }

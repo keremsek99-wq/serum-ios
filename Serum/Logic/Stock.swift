@@ -7,12 +7,21 @@ enum Stock {
     static func remaining(boxes: [SupplyBox], doses: [DoseLog]) -> Int? {
         guard let firstBox = boxes.map(\.date).min() else { return nil }
         let first = Calendar.current.startOfDay(for: firstBox)
-        let total = boxes.reduce(0) { $0 + $1.vialCount }
+        let total = boxes.reduce(0) { $0 + $1.vialCount * max(1, $1.dosesPerPen) }
         let used = doses.filter { $0.date >= first }.count
         return max(0, total - used)
     }
 
-    static func reminder(remaining: Int, intervalDays: Int, unit: String = "flakon") -> String {
+    /// Eski kayitlarda her kalem 1 dozdur; o zaman birim "kalem". Yeni kayit doz sayisini soyler.
+    static func label(remaining slots: Int?, boxes: [SupplyBox]) -> String {
+        guard let slots else { return "Ekle" }
+        if boxes.allSatisfy({ max(1, $0.dosesPerPen) == 1 }) {
+            return "\(slots) kalem"
+        }
+        return "\(slots) doz"
+    }
+
+    static func reminder(remaining: Int, intervalDays: Int, unit: String = "kalem") -> String {
         switch remaining {
         case 0:
             return "Kutu bitti. Yeni kutu şimdi gerekli."

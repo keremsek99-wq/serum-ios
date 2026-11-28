@@ -115,12 +115,13 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(ids.isSuperset(of: [
             "semaglutid", "ozempic", "wegovy", "rybelsus",
             "tirzepatid", "mounjaro", "zepbound",
-            "retatrutid", "saxenda", "victoza", "trulicity", "diger"
+            "saxenda", "victoza", "trulicity", "diger"
         ]))
+        XCTAssertFalse(ids.contains("retatrutid"))
         let groups = MedicationPreset.grouped(matching: "")
         XCTAssertEqual(groups.map(\.molecule), MedicationPreset.moleculeOrder)
         XCTAssertEqual(groups.first?.presets.map(\.id), ["tirzepatid", "mounjaro", "zepbound"])
-        XCTAssertEqual(MedicationPreset.grouped(matching: "reta").map(\.molecule), ["Retatrutid"])
+        XCTAssertEqual(MedicationPreset.grouped(matching: "sax").map(\.molecule), ["Liraglutid"])
         XCTAssertEqual(MedicationPreset.filtered(query: "ozem").map(\.id), ["ozempic"])
         XCTAssertEqual(MedicationPreset.filtered(query: "   ").count, MedicationPreset.all.count)
         XCTAssertTrue(MedicationPreset.filtered(query: "yokboyle").isEmpty)
@@ -141,9 +142,6 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(preset("mounjaro").halfLifeDays, 5)
         XCTAssertEqual(preset("mounjaro").strengths, MedicationPreset.tirzepatideStrengths)
         XCTAssertEqual(preset("zepbound").strengths, MedicationPreset.tirzepatideStrengths)
-        XCTAssertEqual(preset("retatrutid").halfLifeDays, 6)
-        XCTAssertEqual(preset("retatrutid").intervalDays, 7)
-        XCTAssertEqual(preset("retatrutid").strengths, ["1 mg", "2 mg", "4 mg", "8 mg", "12 mg"])
         XCTAssertEqual(preset("saxenda").intervalDays, 1)
         XCTAssertEqual(preset("victoza").intervalDays, 1)
         XCTAssertEqual(preset("saxenda").halfLifeDays!, 13.0 / 24.0, accuracy: 0.000_001)
@@ -152,7 +150,7 @@ final class LogicTests: XCTestCase {
         XCTAssertNil(preset("diger").halfLifeDays)
         XCTAssertTrue(preset("ozempic").scheduleHint.contains("önermez"))
         XCTAssertTrue(preset("diger").scheduleHint.isEmpty)
-        XCTAssertEqual(preset("ozempic").stockUnit, "flakon")
+        XCTAssertEqual(preset("ozempic").stockUnit, "kalem")
         XCTAssertEqual(MedicationPreset.matching(name: "  Mounjaro ")?.id, "mounjaro")
         XCTAssertNil(MedicationPreset.matching(name: "Bilinmeyen"))
     }
@@ -254,7 +252,7 @@ final class LogicTests: XCTestCase {
     }
 
     func testStockReminderUsesTheMedicationUnit() {
-        XCTAssertEqual(Stock.reminder(remaining: 1, intervalDays: 7), "Son flakon. Yeni kutuyu bu hafta al.")
+        XCTAssertEqual(Stock.reminder(remaining: 1, intervalDays: 7), "Son kalem. Yeni kutuyu bu hafta al.")
         XCTAssertEqual(Stock.reminder(remaining: 1, intervalDays: 1, unit: "tablet"), "Son tablet. Yeni kutuyu bu hafta al.")
         XCTAssertEqual(Stock.reminder(remaining: 4, intervalDays: 1, unit: "tablet"), "4 doz yeter, yaklaşık 4 gün.")
     }
@@ -267,28 +265,34 @@ final class LogicTests: XCTestCase {
         let url = directory.appendingPathComponent("Serum.store")
         let when = Date(timeIntervalSince1970: 1_700_000_000)
 
-        let legacySchema = Schema(versionedSchema: SerumSchemaV2.self)
+        let legacySchema = Schema(versionedSchema: SerumSchemaV4.self)
         let legacyConfig = ModelConfiguration(schema: legacySchema, url: url)
         do {
             let container = try ModelContainer(for: legacySchema, configurations: legacyConfig)
             let context = container.mainContext
-            context.insert(Medication(name: "Tirzepatid", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5, createdAt: when))
-            context.insert(DoseLog(date: when, medicationName: "Tirzepatid", doseText: "5 mg"))
+            context.insert(SerumSchemaV4.Medication(name: "Retatrutid", doseText: "4 mg", intervalDays: 7, halfLifeDays: 6, createdAt: when))
+            context.insert(SerumSchemaV4.DoseLog(date: when, medicationName: "Retatrutid", doseText: "4 mg"))
             context.insert(WeightEntry(date: when, kg: 90))
+            context.insert(SerumSchemaV4.SupplyBox(date: when, doseText: "4 mg", vialCount: 2, pricePaid: 10))
             XCTAssertTrue(context.saveReporting())
         }
 
-        let currentSchema = Schema(versionedSchema: SerumSchemaV4.self)
+        let currentSchema = Schema(versionedSchema: SerumSchemaV5.self)
         let currentConfig = ModelConfiguration(schema: currentSchema, url: url)
         let container = try ModelContainer(for: currentSchema, migrationPlan: SerumMigrationPlan.self, configurations: currentConfig)
         let context = container.mainContext
+        DataMigration.repair(context, clearRetatrutide: true)
         let medications = try context.fetch(FetchDescriptor<Medication>())
-        XCTAssertEqual(medications.map(\.name), ["Tirzepatid"])
-        XCTAssertEqual(medications.first?.doseText, "5 mg")
+        XCTAssertEqual(medications.map(\.name), ["Retatrutid"])
+        XCTAssertEqual(medications.first?.doseText, "4 mg")
+        XCTAssertEqual(medications.first?.doseMg, 4)
+        XCTAssertNil(medications.first?.halfLifeDays)
         XCTAssertEqual(medications.first?.intervalDays, 7)
         let doses = try context.fetch(FetchDescriptor<DoseLog>())
         XCTAssertEqual(doses.count, 1)
-        XCTAssertEqual(doses.first?.doseText, "5 mg")
+        XCTAssertEqual(doses.first?.doseText, "4 mg")
+        XCTAssertEqual(doses.first?.doseMg, 4)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SupplyBox>()).first?.dosesPerPen, 1)
         XCTAssertEqual(try context.fetch(FetchDescriptor<WeightEntry>()).count, 1)
         context.insert(DoseSite(date: when, site: "Karın"))
         context.insert(SymptomNote(date: when, kind: "Bulantı", severity: "Hafif"))
@@ -312,7 +316,7 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(MissedDose.note(presetID: "wegovy", daysLate: 1).contains("2 gün"))
         XCTAssertTrue(MissedDose.note(presetID: "mounjaro", daysLate: 1).contains("4 gün"))
         XCTAssertTrue(MissedDose.note(presetID: "rybelsus", daysLate: 1).contains("atla"))
-        XCTAssertTrue(MissedDose.note(presetID: "retatrutid", daysLate: 2).contains("onaylı"))
+        XCTAssertTrue(MissedDose.note(presetID: "retatrutid", daysLate: 2).contains("tavsiye değildir"))
         XCTAssertTrue(MissedDose.note(presetID: nil, daysLate: 1).contains("tavsiye değildir"))
     }
 
@@ -339,16 +343,56 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(saxenda?.minimumDays, 7)
     }
 
-    func testPenMathConvertsMillilitresAndClicks() {
-        XCTAssertEqual(PenMath.unitsToDraw(doseMg: 2, concentrationMgPerMl: 10), 20)
-        XCTAssertEqual(PenMath.volumeMl(doseMg: 2, concentrationMgPerMl: 10), 0.2)
-        XCTAssertEqual(PenMath.dosesRemaining(volumeMl: 2, concentrationMgPerMl: 10, doseMg: 2), 10)
-        XCTAssertNil(PenMath.unitsToDraw(doseMg: 0, concentrationMgPerMl: 10))
-        XCTAssertNil(PenMath.dosesRemaining(volumeMl: -1, concentrationMgPerMl: 10, doseMg: 2))
-        XCTAssertEqual(PenMath.doseFromClicks(clicks: 4, mgPerClick: 0.25), 1)
-        XCTAssertEqual(PenMath.wholeClicks(doseMg: 1, mgPerClick: 0.25), 4)
-        XCTAssertNil(PenMath.wholeClicks(doseMg: 1, mgPerClick: 0.3))
-        XCTAssertNil(PenMath.doseFromClicks(clicks: 0, mgPerClick: 0.25))
+    func testDoseAmountParsesTurkishMilligrams() {
+        XCTAssertEqual(DoseAmount.milligrams(from: "5 mg"), 5)
+        XCTAssertEqual(DoseAmount.milligrams(from: "2,5 mg"), 2.5)
+        XCTAssertEqual(DoseAmount.milligrams(from: "0.25"), 0.25)
+        XCTAssertNil(DoseAmount.milligrams(from: "yok"))
+        XCTAssertNil(DoseAmount.milligrams(from: ""))
+    }
+
+    func testLevelScalesByMilligrams() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let small = LevelEstimator.level(
+            entries: [(date: now, milligrams: 2.5)],
+            halfLifeDays: 5,
+            intervalDays: 7,
+            referenceMilligrams: 5,
+            at: now
+        )
+        let full = LevelEstimator.level(
+            entries: [(date: now, milligrams: 5)],
+            halfLifeDays: 5,
+            intervalDays: 7,
+            referenceMilligrams: 5,
+            at: now
+        )
+        XCTAssertEqual(small * 2, full, accuracy: 0.0001)
+        XCTAssertGreaterThan(full, small)
+    }
+
+    func testCustomDrugKeepsOptionalHalfLifeAndInterval() {
+        let hidden = MedicationEdit.profile(preset: .diger, customName: "Kendi", daily: false, intervalDays: 10, halfLifeDays: nil)
+        XCTAssertEqual(hidden?.name, "Kendi")
+        XCTAssertEqual(hidden?.intervalDays, 10)
+        XCTAssertNil(hidden?.halfLifeDays)
+        let shown = MedicationEdit.profile(preset: .diger, customName: "Kendi", daily: false, intervalDays: 10, halfLifeDays: 5)
+        XCTAssertEqual(shown?.halfLifeDays, 5)
+        XCTAssertTrue(DataMigration.isRetatrutide(" Retatrutid "))
+        XCTAssertFalse(DataMigration.isRetatrutide("Tirzepatid"))
+    }
+
+    func testBackupCSVRoundTripAndHealthDedup() {
+        let csv = "tür;tarih;ayrıntı;değer\ndo z;2026-01-02;Ozempic;0,5 mg\n".replacingOccurrences(of: "do z", with: "doz")
+        let backup = BackupCodec.csv(csv)
+        XCTAssertEqual(backup?.doses.first?.doseText, "0,5 mg")
+        XCTAssertEqual(backup?.doses.first?.doseMg, 0.5)
+        let day = Date(timeIntervalSince1970: 1_700_000_000)
+        let fresh = HealthSync.newWeights(
+            imported: [(date: day, kg: 80), (date: day.addingTimeInterval(86_400), kg: 79)],
+            localDates: [day]
+        )
+        XCTAssertEqual(fresh.map(\.kg), [79])
     }
 
     func testSymptomTrendCountsTheRecentWindow() {
