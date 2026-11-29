@@ -1,17 +1,17 @@
 # Serum — App Store metadata
 
-URLs below work after GitHub Pages is enabled from the `/docs` folder on the default branch. They are not live until that switch is on and the site is public.
+The marketing, privacy, support, and terms pages are live on the public Vercel production site below (project `serum-app`, static HTML from `/docs`). GitHub Pages is not available for this private repository.
 
 | Use | URL |
 | --- | --- |
-| Marketing | https://keremsek99-wq.github.io/serum-ios/ |
-| Marketing, English | https://keremsek99-wq.github.io/serum-ios/en/ |
-| Privacy Policy (Turkish) | https://keremsek99-wq.github.io/serum-ios/privacy.html |
-| Privacy Policy (English, use this in App Store Connect) | https://keremsek99-wq.github.io/serum-ios/en/privacy.html |
-| Support (Turkish) | https://keremsek99-wq.github.io/serum-ios/support.html |
-| Support (English, use this in App Store Connect) | https://keremsek99-wq.github.io/serum-ios/en/support.html |
-| Terms | https://keremsek99-wq.github.io/serum-ios/terms.html |
-| Terms, English | https://keremsek99-wq.github.io/serum-ios/en/terms.html |
+| Marketing | https://serum-app-murex.vercel.app/ |
+| Marketing, English | https://serum-app-murex.vercel.app/en/ |
+| Privacy Policy (Turkish) | https://serum-app-murex.vercel.app/privacy.html |
+| Privacy Policy (English, use this in App Store Connect) | https://serum-app-murex.vercel.app/en/privacy.html |
+| Support (Turkish) | https://serum-app-murex.vercel.app/support.html |
+| Support (English, use this in App Store Connect) | https://serum-app-murex.vercel.app/en/support.html |
+| Terms | https://serum-app-murex.vercel.app/terms.html |
+| Terms, English | https://serum-app-murex.vercel.app/en/terms.html |
 | Apple standard EULA | https://www.apple.com/legal/internet-services/itunes/dev/stdeula/ |
 
 Support URL and Privacy Policy URL are required. Marketing URL is optional. Contact on the site is the GitHub issues link only. No email address is published.
@@ -62,7 +62,7 @@ Aylık ve yıllık Serum+ abonelikleri otomatik yenilenir. Ömür boyu ürün bi
 
 Tahmini seviye tıbbi ölçüm değildir.
 
-Gizlilik: https://keremsek99-wq.github.io/serum-ios/privacy.html
+Gizlilik: https://serum-app-murex.vercel.app/privacy.html
 Kullanım koşulları, Apple standart EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 @@
 @@description-en
@@ -75,7 +75,7 @@ Monthly and yearly Serum+ subscriptions renew automatically. Lifetime is bought 
 
 The estimated level is not a medical measurement.
 
-Privacy: https://keremsek99-wq.github.io/serum-ios/en/privacy.html
+Privacy: https://serum-app-murex.vercel.app/en/privacy.html
 Terms of Use, Apple standard EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 @@
 
@@ -173,10 +173,10 @@ Expected result is 12+ because the app is about medication. If the live form fol
 ## Review notes
 
 @@review-tr
-Serum bir ilaç kayıt defteridir. Doz hesaplayıcısı yoktur. Çekilecek birim veya tık hesabı yoktur. Onaysız bir ilaç için hazır doz basamağı yoktur. Seviye yüzdesi kaba bir tahmindir ve ekranda tıbbi ölçüm olmadığı yazar. Apple Sağlık isteğe bağlıdır. İzin verilmezse uygulama çalışır. Satın alma ilk doz kaydedilmeden gösterilmez. Gizlilik: https://keremsek99-wq.github.io/serum-ios/en/privacy.html Destek: https://keremsek99-wq.github.io/serum-ios/en/support.html StoreKit dosyası: Serum/Products.storekit. Ürünler: serum.plus.monthly, serum.plus.yearly, serum.plus.lifetime.
+Serum bir ilaç kayıt defteridir. Doz hesaplayıcısı yoktur. Çekilecek birim veya tık hesabı yoktur. Onaysız bir ilaç için hazır doz basamağı yoktur. Seviye yüzdesi kaba bir tahmindir ve ekranda tıbbi ölçüm olmadığı yazar. Apple Sağlık isteğe bağlıdır. İzin verilmezse uygulama çalışır. Satın alma ilk doz kaydedilmeden gösterilmez. Gizlilik: https://serum-app-murex.vercel.app/en/privacy.html Destek: https://serum-app-murex.vercel.app/en/support.html StoreKit dosyası: Serum/Products.storekit. Ürünler: serum.plus.monthly, serum.plus.yearly, serum.plus.lifetime.
 @@
 @@review-en
-Serum is a medication log. There is no dose calculator and no units-to-draw or click math. There is no preset schedule for an unapproved drug. The level percentage is a rough estimate and the screen says it is not a medical measurement. Apple Health is optional. The app works if permission is denied. The paywall is not shown before the first dose is logged. Privacy: https://keremsek99-wq.github.io/serum-ios/en/privacy.html Support: https://keremsek99-wq.github.io/serum-ios/en/support.html StoreKit file: Serum/Products.storekit. Products: serum.plus.monthly, serum.plus.yearly, serum.plus.lifetime.
+Serum is a medication log. There is no dose calculator and no units-to-draw or click math. There is no preset schedule for an unapproved drug. The level percentage is a rough estimate and the screen says it is not a medical measurement. Apple Health is optional. The app works if permission is denied. The paywall is not shown before the first dose is logged. Privacy: https://serum-app-murex.vercel.app/en/privacy.html Support: https://serum-app-murex.vercel.app/en/support.html StoreKit file: Serum/Products.storekit. Products: serum.plus.monthly, serum.plus.yearly, serum.plus.lifetime.
 @@
 
 ## Screenshots
