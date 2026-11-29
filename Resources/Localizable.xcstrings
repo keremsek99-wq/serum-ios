@@ -282,6 +282,28 @@
         }
       }
     },
+    "%lld kalem": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld pen"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld pens"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld kutu · doz başına %@": {
       "localizations": {
         "en": {
@@ -592,6 +614,16 @@
         }
       }
     },
+    "Bu ilaç için hazır bir ürün metni yok. Kaçırılan dozda kutu prospektüsüne bak veya doktoruna sor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum has no product text for this medicine. For a missed dose, check the package leaflet or ask your doctor."
+          }
+        }
+      }
+    },
     "Bu kayıt silinsin mi?": {
       "localizations": {
         "en": {
@@ -618,6 +650,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "This page is not a medical assessment."
+          }
+        }
+      }
+    },
+    "Bu tıbbi tavsiye değildir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is not medical advice."
           }
         }
       }
@@ -1128,6 +1170,16 @@
         }
       }
     },
+    "Ekle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
     "Enjeksiyon bölgesi": {
       "localizations": {
         "en": {
@@ -1452,6 +1504,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Share JSON"
+          }
+        }
+      }
+    },
+    "Jenerik semaglutid, haftada bir. Kalem basamakları markaya göre değişir: Ozempic 0,25–2 mg, Wegovy 0,25–2,4 mg. Serum doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generic semaglutide, once weekly. Pen strengths vary by brand: Ozempic 0.25–2 mg, Wegovy 0.25–2.4 mg. Serum does not recommend doses."
+          }
+        }
+      }
+    },
+    "Jenerik tirzepatid. Tipik basamaklar 2,5 → 15 mg, 2,5 mg adımlarla, haftada bir, genellikle en az 4 hafta. Serum doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generic tirzepatide. Typical steps 2.5 → 15 mg in 2.5 mg increments, once weekly, usually at least 4 weeks per step. Serum does not recommend doses."
           }
         }
       }
@@ -1884,6 +1956,16 @@
         }
       }
     },
+    "Mounjaro ürün bilgisi: 2,5 → 5 → 7,5 → 10 → 12,5 → 15 mg, haftada bir. Artışlar genellikle en az 4 hafta. Serum doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mounjaro prescribing information: 2.5 → 5 → 7.5 → 10 → 12.5 → 15 mg, once weekly. Increases are usually at least 4 weeks apart. Serum does not recommend doses."
+          }
+        }
+      }
+    },
     "Ne hissediyorsun?": {
       "localizations": {
         "en": {
@@ -1900,6 +1982,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "What are you taking?"
+          }
+        }
+      }
+    },
+    "Ozempic ürün bilgisi, kaçırılan dozdan sonraki 5 gün içinde alınabileceğini, 5 günden fazla geçtiyse o dozun atlanıp olağan güne dönüleceğini yazar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Ozempic prescribing information says a missed dose can be taken within 5 days after the missed dose. If more than 5 days have passed, that dose is skipped and the usual day resumes."
+          }
+        }
+      }
+    },
+    "Ozempic ürün bilgisi: 0,25 → 0,5 → 1 → 2 mg, haftada bir. Artışlar genellikle en az 4 hafta. Serum doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ozempic prescribing information: 0.25 → 0.5 → 1 → 2 mg, once weekly. Increases are usually at least 4 weeks apart. Serum does not recommend doses."
           }
         }
       }
@@ -1944,6 +2046,28 @@
         }
       }
     },
+    "Planlanan günden %lld gün geçti.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day has passed since the planned day."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days have passed since the planned day."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Plato": {
       "localizations": {
         "en": {
@@ -1960,6 +2084,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Protein done"
+          }
+        }
+      }
+    },
+    "Retatrutid için onaylı ürün bilgisi yok. Kaçırılan dozda doktoruna sor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no approved prescribing information for retatrutide. Ask your doctor about a missed dose."
+          }
+        }
+      }
+    },
+    "Rybelsus ağızdan, her gün. Ürün bilgisinde 3 mg (30 gün), sonra 7 mg, gerekirse 14 mg. Enjeksiyon kalemi değildir. Serum doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rybelsus is taken by mouth, daily. The prescribing information lists 3 mg (30 days), then 7 mg, and 14 mg if needed. It is not an injection pen. Serum does not recommend doses."
+          }
+        }
+      }
+    },
+    "Rybelsus ürün bilgisi, kaçırılan dozun atlanıp ertesi gün devam edilmesini yazar. Aynı gün iki doz alınmaz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Rybelsus prescribing information says to skip a missed dose and continue the next day. Two doses are not taken on the same day."
           }
         }
       }
@@ -2090,12 +2244,42 @@
         }
       }
     },
+    "Saxenda ürün bilgisi, kaçırılan dozun telafi edilmeden sonraki planlı dozla devam edilmesini yazar. Ara 3 günü geçtiyse doktoruna sor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Saxenda prescribing information says to continue with the next scheduled dose without making up the missed one. If the gap is longer than 3 days, ask your doctor."
+          }
+        }
+      }
+    },
+    "Saxenda ürün bilgisi: her gün, 0,6 mg ile başlayıp haftada 0,6 mg artış, 3 mg'a kadar. Serum doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saxenda prescribing information: daily, starting at 0.6 mg and increasing by 0.6 mg each week, up to 3 mg. Serum does not recommend doses."
+          }
+        }
+      }
+    },
     "Sağlık izni iste": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Ask for Health access"
+          }
+        }
+      }
+    },
+    "Semaglutidde pencere ürüne göre değişir: Ozempic için 5 gün, Wegovy için sonraki doza 2 günden fazla olması geçer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For semaglutide the window depends on the product: 5 days for Ozempic; for Wegovy, the next dose must be more than 2 days away."
           }
         }
       }
@@ -2706,12 +2890,42 @@
         }
       }
     },
+    "Tirzepatid ürün bilgisi (Mounjaro, Zepbound), kaçırılan dozdan sonraki 4 gün içinde alınabileceğini, 4 günden fazla geçtiyse atlanacağını yazar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tirzepatide prescribing information (Mounjaro, Zepbound) says a missed dose can be taken within 4 days after the missed dose. If more than 4 days have passed, it is skipped."
+          }
+        }
+      }
+    },
     "Toplam": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Total"
+          }
+        }
+      }
+    },
+    "Trulicity ürün bilgisi, sonraki doza en az 3 gün varsa kaçırılan dozun alınabileceğini, 3 günden azsa atlanacağını yazar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Trulicity prescribing information says a missed dose can be taken if the next dose is at least 3 days away. If it is less than 3 days away, the missed dose is skipped."
+          }
+        }
+      }
+    },
+    "Trulicity ürün bilgisi: 0,75 → 1,5 → 3 → 4,5 mg, haftada bir. Artışlar genellikle en az 4 hafta. Serum doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trulicity prescribing information: 0.75 → 1.5 → 3 → 4.5 mg, once weekly. Increases are usually at least 4 weeks apart. Serum does not recommend doses."
           }
         }
       }
@@ -2792,6 +3006,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ per kg lost"
+          }
+        }
+      }
+    },
+    "Victoza ürün bilgisi, kaçırılan dozun telafi edilmeden sonraki planlı dozla devam edilmesini yazar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Victoza prescribing information says to continue with the next scheduled dose without making up the missed one."
+          }
+        }
+      }
+    },
+    "Victoza ürün bilgisi: her gün, 0,6 mg bir hafta, sonra 1,2 mg, gerekirse 1,8 mg. Saxenda ile aynı molekül, farklı kalem. Serum doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Victoza prescribing information: daily, 0.6 mg for one week, then 1.2 mg, and 1.8 mg if needed. Same molecule as Saxenda, different pen. Serum does not recommend doses."
+          }
+        }
+      }
+    },
+    "Wegovy ürün bilgisi, sonraki planlı doza 2 günden fazla varsa kaçırılan dozun alınabileceğini, 2 günden azsa atlanacağını yazar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Wegovy prescribing information says a missed dose can be taken if the next scheduled dose is more than 2 days away. If it is less than 2 days away, the missed dose is skipped."
+          }
+        }
+      }
+    },
+    "Wegovy ürün bilgisi: 0,25 → 0,5 → 1 → 1,7 → 2,4 mg, haftada bir, basamaklar genellikle 4 hafta. Serum doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wegovy prescribing information: 0.25 → 0.5 → 1 → 1.7 → 2.4 mg, once weekly, each step usually 4 weeks. Serum does not recommend doses."
           }
         }
       }
@@ -3018,6 +3272,26 @@
         }
       }
     },
+    "Zepbound, Mounjaro ile aynı molekül. Tipik basamaklar 2,5 → 15 mg, haftada bir, genellikle en az 4 hafta. Serum doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zepbound is the same molecule as Mounjaro. Typical steps 2.5 → 15 mg, once weekly, usually at least 4 weeks per step. Serum does not recommend doses."
+          }
+        }
+      }
+    },
+    "ağızdan, her gün · 3–14 mg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "by mouth, daily · 3–14 mg"
+          }
+        }
+      }
+    },
     "gün": {
       "localizations": {
         "en": {
@@ -3030,6 +3304,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "gün"
+          }
+        }
+      }
+    },
+    "haftada bir · 0,25–2 mg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "once weekly · 0.25–2 mg"
+          }
+        }
+      }
+    },
+    "haftada bir · 0,25–2,4 mg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "once weekly · 0.25–2.4 mg"
+          }
+        }
+      }
+    },
+    "haftada bir · 0,75–4,5 mg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "once weekly · 0.75–4.5 mg"
+          }
+        }
+      }
+    },
+    "haftada bir · 2,5–15 mg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "once weekly · 2.5–15 mg"
+          }
+        }
+      }
+    },
+    "haftada bir · jenerik": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "once weekly · generic"
+          }
+        }
+      }
+    },
+    "her gün · 0,6–1,8 mg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "daily · 0.6–1.8 mg"
+          }
+        }
+      }
+    },
+    "her gün · 0,6–3 mg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "daily · 0.6–3 mg"
+          }
+        }
+      }
+    },
+    "listede yoksa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "if not listed"
           }
         }
       }

@@ -30,7 +30,7 @@ struct RecordsView: View {
     @State private var editingWeight: PersistentIdentifier?
     @State private var editText = ""
 
-    private static let dayFormat = Date.FormatStyle.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "tr_TR"))
+    private static let dayFormat = Date.FormatStyle.dateTime.day(.twoDigits).month(.twoDigits).year()
 
     var body: some View {
         ScrollView {
@@ -315,7 +315,6 @@ struct RecordsView: View {
     private func datePicker(_ binding: Binding<Date>) -> some View {
         DatePicker("Tarih", selection: binding, in: ...Date.now, displayedComponents: .date)
             .labelsHidden()
-            .environment(\.locale, Locale(identifier: "tr_TR"))
     }
 
     private func siteName(for date: Date) -> String? {
