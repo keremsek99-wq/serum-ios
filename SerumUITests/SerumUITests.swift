@@ -261,6 +261,21 @@ final class SerumUITests: XCTestCase {
         XCTAssertTrue(app.buttons["TİRZEPATİD"].waitForExistence(timeout: 15), "Tum veri silinince kurulum ekrani gelmeli")
     }
 
+    /// App Store 3.1.2: paywall'da yenileme bilgisi, kullanim kosullari ve gizlilik politikasi baglantisi var.
+    func testPaywallShowsSubscriptionDisclosureAndLegalLinks() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "midweek", "-openSheet", "paywall"]
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["Kayıt ücretsiz kalır."].waitForExistence(timeout: 30))
+        let disclosure = app.staticTexts["plusDisclosure"]
+        XCTAssertTrue(disclosure.waitForExistence(timeout: 10), "Otomatik yenileme bilgisi gorunmeli")
+        XCTAssertTrue(disclosure.label.contains("24 saat"))
+        XCTAssertTrue(app.links["Kullanım koşulları"].exists || app.buttons["Kullanım koşulları"].exists)
+        XCTAssertTrue(app.links["Gizlilik politikası"].exists || app.buttons["Gizlilik politikası"].exists)
+        XCTAssertTrue(app.buttons["Satın almaları geri yükle"].exists)
+    }
+
     /// Depo acilamazsa uygulama cokmez, kurtarma ekrani gosterir.
     func testRecoveryScreenInsteadOfCrash() {
         let app = XCUIApplication()
