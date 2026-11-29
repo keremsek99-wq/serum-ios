@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct HomeView: View {
     let medication: Medication
@@ -19,7 +20,6 @@ struct HomeView: View {
     @State private var showRecords = false
     @State private var showLevelInfo = false
     @State private var showSites = false
-    @State private var showMissedDose = false
     @State private var siteChoice = ""
     @State private var confirmYesterday = false
     @State private var saveFailed = false
@@ -29,16 +29,22 @@ struct HomeView: View {
     @State private var now = Date.now
     @Environment(\.scenePhase) private var scenePhase
 
+    private var ownDoses: [DoseLog] { doses.filter { $0.medicationName == medication.name } }
+
     private var phase: Phase {
-        Phase.current(doseCount: doses.count, weights: weights, isMaintenance: medication.isMaintenance, now: now)
+        Phase.current(doseCount: ownDoses.count, weights: weights, isMaintenance: medication.isMaintenance, now: now)
     }
     @State private var showChapter = false
+    @State private var showMedication = false
+    @State private var showWeight = false
+    @State private var showSymptom = false
+    @State private var showHabits = false
 
     private var calendar: Calendar { .current }
-    private var lastDose: Date? { doses.first?.date }
+    private var lastDose: Date? { ownDoses.first?.date }
 
     private var nextDose: Date? {
-        DoseSchedule.nextDate(afterLastDose: lastDose, intervalDays: medication.intervalDays, calendar: calendar)
+        LateDose.effectiveNext(lastDose: lastDose, intervalDays: medication.intervalDays, name: medication.name, calendar: calendar)
     }
 
     private var isDoseDay: Bool {
@@ -59,10 +65,15 @@ struct HomeView: View {
 
     private var level: Double? {
         guard let halfLife = medication.halfLifeDays else { return nil }
+        let reference = medication.doseMg ?? DoseAmount.milligrams(from: medication.doseText) ?? 1
+        let entries = ownDoses.map { dose in
+            (date: dose.date, milligrams: dose.doseMg ?? DoseAmount.milligrams(from: dose.doseText) ?? reference)
+        }
         return LevelEstimator.level(
-            doses: doses.map(\.date),
+            entries: entries,
             halfLifeDays: halfLife,
             intervalDays: Double(medication.intervalDays),
+            referenceMilligrams: reference,
             at: now
         )
     }
@@ -73,7 +84,7 @@ struct HomeView: View {
     }
 
     private var chapter: Int {
-        max(1, doses.count + (isDoseDay ? 1 : 0))
+        max(1, ownDoses.count + (isDoseDay ? 1 : 0))
     }
 
     private var answeredToday: Bool {
@@ -85,30 +96,28 @@ struct HomeView: View {
         "\(phase.kicker) · \(medication.name) · \(medication.doseText)"
     }
 
-    private var stockUnit: String {
-        MedicationPreset.matching(name: medication.name)?.stockUnit ?? "flakon"
-    }
-
     private var showsSiteControl: Bool {
         isDoseDay && MedicationPreset.matching(name: medication.name)?.route != .oral
     }
 
-    private var stockLabel: String {
-        guard let left = Stock.remaining(boxes: boxes, doses: doses) else { return "Ekle" }
-        return "\(left) \(stockUnit)"
+    private var ownBoxes: [SupplyBox] {
+        boxes.filter { $0.medicationName.isEmpty || $0.medicationName == medication.name }
     }
+
+    private var stockSlots: Int? {
+        Stock.remaining(boxes: ownBoxes, doses: ownDoses, medicationName: medication.name)
+    }
+
+    private var stockLabel: String {
+        Stock.label(remaining: stockSlots, boxes: ownBoxes)
+    }
+
+    private var showLateBanner: Bool { daysLate >= 1 }
 
     private var daysLate: Int {
-        MissedDose.daysLate(lastDose: lastDose, intervalDays: medication.intervalDays, now: now, calendar: calendar)
-    }
-
-    /// Tipik bekleme dolmussa gosterilir. Yeni kurulan ornek veride henuz dolmamistir.
-    private var elapsedTitration: TitrationPlan.Upcoming? {
-        guard let id = MedicationPreset.matching(name: medication.name)?.id else { return nil }
-        let started = medication.doseTextChangedAt ?? medication.createdAt
-        guard let plan = TitrationPlan.upcoming(presetID: id, currentDose: medication.doseText, startedAt: started, now: now, calendar: calendar),
-              !plan.waiting else { return nil }
-        return plan
+        guard let due = nextDose else { return 0 }
+        let days = calendar.dateComponents([.day], from: due, to: calendar.startOfDay(for: now)).day ?? 0
+        return max(0, days)
     }
 
     private var headline: String {
@@ -131,12 +140,24 @@ struct HomeView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .sheet(isPresented: $showQuestion) {
             QuestionView(question: QuestionPicker.question(daysSinceDose: daysSinceDose))
         }
         .sheet(isPresented: $showChapter) {
             ChapterCardView(medication: medication)
+        }
+        .sheet(isPresented: $showMedication) {
+            MedicationChangeView(medication: medication)
+        }
+        .sheet(isPresented: $showWeight) {
+            QuestionView(question: QuestionPicker.weight, recordsDailyAnswer: false)
+        }
+        .sheet(isPresented: $showSymptom) {
+            SymptomView()
+        }
+        .sheet(isPresented: $showHabits) {
+            HabitView()
         }
         .modifier(HomeSheets(
             medication: medication,
@@ -161,13 +182,17 @@ struct HomeView: View {
             Button("Vazgeç", role: .cancel) {}
         }
         .onChange(of: scenePhase) {
-            if scenePhase == .active { now = .now }
+            if scenePhase == .active {
+                now = .now
+                publishSnapshot()
+            }
             if scenePhase == .background { lastLogged = nil }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             now = .now
         }
         .onAppear {
+            publishSnapshot()
             // "-openSheet <ad>" baslatma argumani: ekran goruntusu icin.
             switch UserDefaults.standard.string(forKey: "openSheet") {
             case "question": showQuestion = true
@@ -188,10 +213,14 @@ struct HomeView: View {
                     .font(Theme.display(26))
                     .kerning(3)
                 Spacer()
+                Button("İlaç") { showMedication = true }
+                    .font(.system(size: 16, weight: .semibold))
+                    .frame(minHeight: 44)
+                    .accessibilityLabel("İlacı değiştir")
                 Text("BÖLÜM \(chapter)")
                     .font(Theme.display(18))
                     .kerning(2)
-                    .foregroundStyle(phase.colors.main)
+                    .foregroundStyle(phase.label)
             }
 
             Button {
@@ -201,7 +230,7 @@ struct HomeView: View {
                     Text(phase.kicker)
                         .font(Theme.label())
                         .kerning(2)
-                        .foregroundStyle(phase.colors.main)
+                        .foregroundStyle(phase.label)
                     Text("\(medication.name) · \(medication.doseText)")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
@@ -219,23 +248,31 @@ struct HomeView: View {
                 .padding(.top, 6)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if daysLate >= 1 {
-                Button("Kaçırılan doz bilgisi") { showMissedDose = true }
-                    .serumText(14, weight: .semibold)
-                    .foregroundStyle(Theme.accent)
-                    .frame(minHeight: 44, alignment: .leading)
-                    .accessibilityLabel("Kaçırılan doz bilgisi")
-                    .alert("Kaçırılan doz", isPresented: $showMissedDose) {
-                        Button("Tamam", role: .cancel) {}
-                    } message: {
-                        Text(MissedDose.note(presetID: MedicationPreset.matching(name: medication.name)?.id, daysLate: daysLate))
+            if showLateBanner {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Planlanan gün geçti.")
+                        .font(.system(size: 15, weight: .semibold))
+                    Text(MissedDose.note(presetID: MedicationPreset.matching(name: medication.name)?.id, daysLate: daysLate))
+                        .serumText(12)
+                        .foregroundStyle(Theme.muted)
+                    HStack(spacing: 8) {
+                        Button("Kaydet (geç)") { logDose(daysAgo: 0) }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .accessibilityLabel("Geç dozu kaydet")
+                        Button("Atla") { skipLateDose() }
+                            .buttonStyle(SecondaryButtonStyle())
                     }
+                }
+                .padding(14)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                .padding(.top, 10)
             }
-            if let plan = elapsedTitration {
-                Text("Tipik bekleme dolmuş olabilir: \(plan.nextStrength). Öneri değildir.")
-                    .serumText(12)
-                    .foregroundStyle(Theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+            if Stock.isLow(stockSlots) {
+                Label("Kalem bitiyor", systemImage: "syringe")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .padding(.top, 8)
+                    .accessibilityLabel("Kalem bitiyor")
             }
 
             Spacer(minLength: 12)
@@ -255,7 +292,7 @@ struct HomeView: View {
             if lastLogged != nil {
                 Button("Kaydedildi · Geri al") { undoLastDose() }
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.ink)
                     .underline()
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .accessibilityLabel("Geri al")
@@ -315,11 +352,19 @@ struct HomeView: View {
                     Button("Bugünün sorusu") { showQuestion = true }
                         .buttonStyle(PrimaryButtonStyle())
                 }
-                Button("Bölüm kartı") { showChapter = true }
+                Button("Kilo ekle") { showWeight = true }
                     .buttonStyle(SecondaryButtonStyle())
-                    .disabled(doses.isEmpty)
+                    .accessibilityLabel("Kilo ekle")
             }
             .padding(.top, 14)
+            HStack(spacing: 10) {
+                Button("Yan etki") { showSymptom = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                Button("Su") { showHabits = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityLabel("Su ve protein")
+            }
+            .padding(.top, 8)
         }
     }
 
@@ -338,6 +383,25 @@ struct HomeView: View {
         lastLogged = nil
         now = .now
         Reminders.sync(context: context)
+    }
+
+    private func publishSnapshot(extra: [DoseLog] = []) {
+        let all = (try? context.fetch(FetchDescriptor<Medication>())) ?? [medication]
+        let ordered = [medication] + all.filter { $0.persistentModelID != medication.persistentModelID }
+        SnapshotSync.sync(
+            context: context,
+            medications: ordered,
+            doses: doses + extra,
+            canLogFromWidget: PlusEntitlement.shared.isPremium
+        )
+    }
+
+    private func skipLateDose() {
+        guard let nextDose else { return }
+        LateDose.skip(name: medication.name, due: nextDose, calendar: calendar)
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        Reminders.sync(context: context)
+        now = .now
     }
 
     private func logDose() {
@@ -361,6 +425,8 @@ struct HomeView: View {
         lastLogged = log
         now = .now
         Reminders.sync(context: context)
+        publishSnapshot(extra: [log])
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 }
 
@@ -394,8 +460,8 @@ struct PrimaryButtonStyle: ButtonStyle {
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
-            .foregroundStyle(Theme.ground)
+            .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 16))
+            .foregroundStyle(Theme.onAccent)
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -410,7 +476,7 @@ struct SecondaryButtonStyle: ButtonStyle {
             .minimumScaleFactor(0.75)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-            .foregroundStyle(isEnabled ? Color.white : Theme.muted)
+            .foregroundStyle(isEnabled ? Theme.ink : Theme.muted)
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

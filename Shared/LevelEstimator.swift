@@ -17,4 +17,25 @@ enum LevelEstimator {
         let steadyPeak = 1 / (1 - exp(-k * intervalDays))
         return min(1, max(0, sum / steadyPeak))
     }
+
+    /// Her dozu miligramiyla olcer. Referans, guncel dozun duzenli kullanimindeki tepedir.
+    /// Ayni miligramla tekrarlanan dozlar, miligramsiz tahminle ayni orani verir.
+    static func level(
+        entries: [(date: Date, milligrams: Double)],
+        halfLifeDays: Double,
+        intervalDays: Double,
+        referenceMilligrams: Double,
+        at now: Date = .now
+    ) -> Double {
+        guard halfLifeDays > 0, intervalDays > 0, referenceMilligrams > 0 else { return 0 }
+        let k = log(2) / halfLifeDays
+        let sum = entries
+            .filter { $0.date <= now && $0.milligrams > 0 }
+            .reduce(0.0) { partial, entry in
+                partial + entry.milligrams * exp(-k * now.timeIntervalSince(entry.date) / 86_400)
+            }
+        let steadyPeak = referenceMilligrams / (1 - exp(-k * intervalDays))
+        guard steadyPeak > 0 else { return 0 }
+        return min(1, max(0, sum / steadyPeak))
+    }
 }

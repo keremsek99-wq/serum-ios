@@ -16,6 +16,8 @@ final class Medication {
     var priorDoseText: String = ""
     /// Guncel doz metninin gecerli olmaya basladigi an. Bos ise hic degismemis demektir.
     var doseTextChangedAt: Date? = nil
+    /// Doz metninden cozulen miligram. Cozulemezse nil; seviye tahmini o dozu esit agirlikta sayar.
+    var doseMg: Double? = nil
 
     init(name: String, doseText: String, intervalDays: Int, halfLifeDays: Double?, createdAt: Date = .now) {
         self.name = name
@@ -23,6 +25,7 @@ final class Medication {
         self.intervalDays = intervalDays
         self.halfLifeDays = halfLifeDays
         self.createdAt = createdAt
+        self.doseMg = DoseAmount.milligrams(from: doseText)
     }
 
     /// Verilen gunde gecerli olan doz metni. Bugunku degisiklik dunu etkilemez.
@@ -50,6 +53,7 @@ final class Medication {
         doseText = next.dose
         priorDoseText = next.prior
         doseTextChangedAt = next.changedAt
+        doseMg = DoseAmount.milligrams(from: next.dose)
     }
 }
 
@@ -58,11 +62,13 @@ final class DoseLog {
     var date: Date
     var medicationName: String
     var doseText: String
+    var doseMg: Double? = nil
 
-    init(date: Date = .now, medicationName: String, doseText: String) {
+    init(date: Date = .now, medicationName: String, doseText: String, doseMg: Double? = nil) {
         self.date = date
         self.medicationName = medicationName
         self.doseText = doseText
+        self.doseMg = doseMg ?? DoseAmount.milligrams(from: doseText)
     }
 }
 
@@ -84,15 +90,21 @@ final class DailyAnswer {
 final class SupplyBox {
     var date: Date
     var doseText: String
+    /// Bos ise eski kayit: tek ilac varsa ona baglanir. Dolu ise yalnizca o ilacin stoku.
+    var medicationName: String = ""
     var vialCount: Int
+    /// Bir kalemdeki doz sayisi. Eski flakon kayitlari 1 doz kabul edilir.
+    var dosesPerPen: Int = 1
     /// Odenen tutar, TL.
     var pricePaid: Double
 
-    init(date: Date = .now, doseText: String, vialCount: Int, pricePaid: Double) {
+    init(date: Date = .now, doseText: String, vialCount: Int, pricePaid: Double, dosesPerPen: Int = 1, medicationName: String = "") {
         self.date = date
         self.doseText = doseText
+        self.medicationName = medicationName
         self.vialCount = vialCount
         self.pricePaid = pricePaid
+        self.dosesPerPen = max(1, dosesPerPen)
     }
 }
 
@@ -153,7 +165,7 @@ enum SerumSchemaV1: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
 
     static var models: [any PersistentModel.Type] {
-        [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self]
+        [SerumSchemaV1.Medication.self, SerumSchemaV4.DoseLog.self, DailyAnswer.self, SerumSchemaV4.SupplyBox.self, WeightEntry.self]
     }
 
     /// Surum 1'deki ilac kaydi. Doz gecmisi alanlari yoktur. Varlik adi guncel Medication ile ayni kalir.
@@ -180,7 +192,7 @@ enum SerumSchemaV2: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
 
     static var models: [any PersistentModel.Type] {
-        [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self]
+        [SerumSchemaV4.Medication.self, SerumSchemaV4.DoseLog.self, DailyAnswer.self, SerumSchemaV4.SupplyBox.self, WeightEntry.self]
     }
 }
 
@@ -189,13 +201,79 @@ enum SerumSchemaV3: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(3, 0, 0) }
 
     static var models: [any PersistentModel.Type] {
-        [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self, DoseSite.self, SymptomNote.self]
+        [SerumSchemaV4.Medication.self, SerumSchemaV4.DoseLog.self, DailyAnswer.self, SerumSchemaV4.SupplyBox.self, WeightEntry.self, DoseSite.self, SymptomNote.self]
     }
 }
 
-/// Gunluk su ve protein isareti. Onceki tablolara dokunmaz.
+/// Gunluk su ve protein isareti. Miligram ve kalem alani yoktur; canli modellerle karismasin.
 enum SerumSchemaV4: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(4, 0, 0) }
+
+    static var models: [any PersistentModel.Type] {
+        [
+            SerumSchemaV4.Medication.self,
+            SerumSchemaV4.DoseLog.self,
+            DailyAnswer.self,
+            SerumSchemaV4.SupplyBox.self,
+            WeightEntry.self,
+            DoseSite.self,
+            SymptomNote.self,
+            DailyHabit.self
+        ]
+    }
+
+    @Model
+    final class Medication {
+        var name: String
+        var doseText: String
+        var intervalDays: Int
+        var halfLifeDays: Double?
+        var createdAt: Date
+        var isMaintenance: Bool = false
+        var priorDoseText: String = ""
+        var doseTextChangedAt: Date? = nil
+
+        init(name: String, doseText: String, intervalDays: Int, halfLifeDays: Double?, createdAt: Date = .now) {
+            self.name = name
+            self.doseText = doseText
+            self.intervalDays = intervalDays
+            self.halfLifeDays = halfLifeDays
+            self.createdAt = createdAt
+        }
+    }
+
+    @Model
+    final class DoseLog {
+        var date: Date
+        var medicationName: String
+        var doseText: String
+
+        init(date: Date = .now, medicationName: String, doseText: String) {
+            self.date = date
+            self.medicationName = medicationName
+            self.doseText = doseText
+        }
+    }
+
+    @Model
+    final class SupplyBox {
+        var date: Date
+        var doseText: String
+        var vialCount: Int
+        var pricePaid: Double
+
+        init(date: Date = .now, doseText: String, vialCount: Int, pricePaid: Double) {
+            self.date = date
+            self.doseText = doseText
+            self.vialCount = vialCount
+            self.pricePaid = pricePaid
+        }
+    }
+}
+
+/// Miligram dozu ve kalem basina doz. Retatrutid yarilanma omru ayrica temizlenir.
+enum SerumSchemaV5: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(5, 0, 0) }
 
     static var models: [any PersistentModel.Type] {
         [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self, DoseSite.self, SymptomNote.self, DailyHabit.self]
@@ -204,11 +282,11 @@ enum SerumSchemaV4: VersionedSchema {
 
 enum SerumMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [SerumSchemaV1.self, SerumSchemaV2.self, SerumSchemaV3.self, SerumSchemaV4.self]
+        [SerumSchemaV1.self, SerumSchemaV2.self, SerumSchemaV3.self, SerumSchemaV4.self, SerumSchemaV5.self]
     }
 
     static var stages: [MigrationStage] {
-        [migrateV1toV2, migrateV2toV3, migrateV3toV4]
+        [migrateV1toV2, migrateV2toV3, migrateV3toV4, migrateV4toV5]
     }
 
     /// Yeni alanlar varsayilan degerle eklenir: priorDoseText bos, doseTextChangedAt yok.
@@ -227,5 +305,11 @@ enum SerumMigrationPlan: SchemaMigrationPlan {
     static let migrateV3toV4 = MigrationStage.lightweight(
         fromVersion: SerumSchemaV3.self,
         toVersion: SerumSchemaV4.self
+    )
+
+    /// doseMg ve dosesPerPen eklenir. Eski flakon sayisi kalem sayisi olur; doz/kalem varsayilan 1.
+    static let migrateV4toV5 = MigrationStage.lightweight(
+        fromVersion: SerumSchemaV4.self,
+        toVersion: SerumSchemaV5.self
     )
 }

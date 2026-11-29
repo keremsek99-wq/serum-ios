@@ -48,7 +48,7 @@ struct HabitView: View {
         }
         .padding(.horizontal, 24)
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
         .onAppear {
             if let index = HabitDay.sameDayIndex(in: habits.map(\.date), on: .now), habits.indices.contains(index) {

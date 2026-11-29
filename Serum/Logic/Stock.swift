@@ -4,15 +4,37 @@ enum Stock {
     /// Kalan flakon sayisi. Ilk kutunun girildigi gunun basindan itibaren her doz kaydi bir flakon dusurur.
     /// Gun basi kullanilir, cunku kullanici cogu zaman once dozu kaydedip kutuyu sonra girer.
     /// Hic kutu girilmemisse nil doner.
-    static func remaining(boxes: [SupplyBox], doses: [DoseLog]) -> Int? {
-        guard let firstBox = boxes.map(\.date).min() else { return nil }
+    static func remaining(boxes: [SupplyBox], doses: [DoseLog], medicationName: String? = nil) -> Int? {
+        let chosenBoxes = boxes.filter { box in
+            guard let medicationName else { return true }
+            return box.medicationName.isEmpty || box.medicationName == medicationName
+        }
+        let chosenDoses = doses.filter { dose in
+            guard let medicationName else { return true }
+            return dose.medicationName == medicationName
+        }
+        guard let firstBox = chosenBoxes.map(\.date).min() else { return nil }
         let first = Calendar.current.startOfDay(for: firstBox)
-        let total = boxes.reduce(0) { $0 + $1.vialCount }
-        let used = doses.filter { $0.date >= first }.count
+        let total = chosenBoxes.reduce(0) { $0 + $1.vialCount * max(1, $1.dosesPerPen) }
+        let used = chosenDoses.filter { $0.date >= first }.count
         return max(0, total - used)
     }
 
-    static func reminder(remaining: Int, intervalDays: Int, unit: String = "flakon") -> String {
+    static func isLow(_ remaining: Int?) -> Bool {
+        guard let remaining else { return false }
+        return remaining <= 1
+    }
+
+    /// Eski kayitlarda her kalem 1 dozdur; o zaman birim "kalem". Yeni kayit doz sayisini soyler.
+    static func label(remaining slots: Int?, boxes: [SupplyBox]) -> String {
+        guard let slots else { return "Ekle" }
+        if boxes.allSatisfy({ max(1, $0.dosesPerPen) == 1 }) {
+            return "\(slots) kalem"
+        }
+        return "\(slots) doz"
+    }
+
+    static func reminder(remaining: Int, intervalDays: Int, unit: String = "kalem") -> String {
         switch remaining {
         case 0:
             return "Kutu bitti. Yeni kutu şimdi gerekli."

@@ -54,7 +54,7 @@ struct CoreView: View {
                 Text(hint)
                     .font(Theme.label(max(11, size * 0.043)))
             }
-            .foregroundStyle(fill < 0.3 ? Color.white : Theme.ground)
+            .foregroundStyle(fill < 0.3 ? Color.white : Theme.onAccent)
         }
         .frame(width: size, height: size)
         .scaleEffect(pulse ? 1.03 : 1)

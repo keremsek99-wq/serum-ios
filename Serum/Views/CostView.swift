@@ -16,13 +16,13 @@ struct CostView: View {
     @State private var reminderStatus: Reminders.Status?
     @State private var nextReminder: Date?
     @State private var priceText = ""
-    @State private var vialCount = 4
-    @State private var showCalculator = false
+    @State private var vialCount = 1
+    @State private var dosesPerPen = 4
 
     private var total: Double { boxes.reduce(0) { $0 + $1.pricePaid } }
     private var totalVials: Int { boxes.reduce(0) { $0 + $1.vialCount } }
     private var remaining: Int? { Stock.remaining(boxes: boxes, doses: doses) }
-    private var stockUnit: String { MedicationPreset.matching(name: medication.name)?.stockUnit ?? "flakon" }
+    private var stockUnit: String { MedicationPreset.matching(name: medication.name)?.stockUnit ?? "kalem" }
     private var parsedPrice: Double? { Money.parse(priceText) }
 
     private func reminderLine(_ status: Reminders.Status) -> String {
@@ -76,10 +76,10 @@ struct CostView: View {
                         HStack(spacing: 8) {
                             ForEach(0..<min(max(remaining, 4), 8), id: \.self) { index in
                                 RoundedRectangle(cornerRadius: 10)
-                                    .fill(index < remaining ? Theme.accent : Theme.ground)
+                                    .fill(index < remaining ? Theme.accentFill : Theme.line)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 10)
-                                            .stroke(index < remaining ? Theme.accent : Theme.line, lineWidth: 2)
+                                            .stroke(index < remaining ? Theme.accentFill : Theme.line, lineWidth: 2)
                                     )
                                     .frame(height: 52)
                             }
@@ -87,7 +87,7 @@ struct CostView: View {
                         .accessibilityHidden(true)
                         Text(Stock.reminder(remaining: remaining, intervalDays: medication.intervalDays, unit: stockUnit))
                             .font(.system(size: 13))
-                            .foregroundStyle(.white.opacity(0.85))
+                            .foregroundStyle(Theme.ink.opacity(0.85))
                     }
                     .padding(16)
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
@@ -125,14 +125,19 @@ struct CostView: View {
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                         .accessibilityLabel("Ödenen tutar")
                         .accessibilityIdentifier("priceField")
-                    Stepper("Kutuda \(vialCount) \(stockUnit)", value: $vialCount, in: 1...12)
+                    Stepper("Kalem sayısı \(vialCount)", value: $vialCount, in: 1...12)
+                        .font(.system(size: 14, weight: .semibold))
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 56)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                    Stepper("Kalemde \(dosesPerPen) doz", value: $dosesPerPen, in: 1...12)
                         .font(.system(size: 14, weight: .semibold))
                         .padding(.horizontal, 16)
                         .frame(minHeight: 56)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                     Button("Kutuyu kaydet") {
                         guard let price = parsedPrice else { return }
-                        context.insert(SupplyBox(doseText: medication.doseText, vialCount: vialCount, pricePaid: price))
+                        context.insert(SupplyBox(doseText: medication.doseText, vialCount: vialCount, pricePaid: price, dosesPerPen: dosesPerPen, medicationName: medication.name))
                         if context.saveReporting() {
                             priceText = ""
                             Reminders.sync(context: context)
@@ -158,11 +163,6 @@ struct CostView: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 12)
 
-                Button("Kalem ve flakon hesabı") { showCalculator = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .padding(.top, 16)
-                    .accessibilityLabel("Kalem ve flakon hesabı")
-
                 Button("Kapat") { dismiss() }
                     .buttonStyle(SecondaryButtonStyle())
                     .padding(.top, 16)
@@ -171,11 +171,8 @@ struct CostView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
-        .sheet(isPresented: $showCalculator) {
-            PenCalculatorView()
-        }
         .task {
             reminderStatus = await Reminders.status()
             nextReminder = await Reminders.nextScheduled()

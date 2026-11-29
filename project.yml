@@ -1,14 +1,22 @@
 name: Serum
 options:
   bundleIdPrefix: com.keremsekerci
+  developmentLanguage: tr
   deploymentTarget:
     iOS: "17.0"
 targets:
   Serum:
     type: application
     platform: iOS
-    sources: [Serum]
+    sources:
+      - Serum
+      - Shared
+      - path: Resources/Localizable.xcstrings
+    dependencies:
+      - target: SerumWidget
+        embed: true
     scheme:
+      storeKitConfiguration: Serum/Products.storekit
       testTargets:
         - SerumTests
         - SerumUITests
@@ -20,8 +28,11 @@ targets:
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "0.1.0"
-        CURRENT_PROJECT_VERSION: "5"
+        CURRENT_PROJECT_VERSION: "8"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "Serum, kilo kayıtlarını Apple Sağlık'tan okuyup kilo grafiğini günceller. Veri yalnızca bu telefonda kalır; reklam veya analiz için kullanılmaz."
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "İstersen Serum'a girdiğin kiloyu Apple Sağlık'a yazar. Başka hiçbir veri yazılmaz."
+        CODE_SIGN_ENTITLEMENTS: Serum/Serum.entitlements
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_CFBundleDisplayName: Serum
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
@@ -29,6 +40,20 @@ targets:
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_TESTABILITY: YES
+        ENABLE_DEBUG_DYLIB: NO
+    postBuildScripts:
+      - name: Restore embedded widget NSExtension
+        basedOnDependencyAnalysis: false
+        script: |
+          APPEX="${TARGET_BUILD_DIR}/${WRAPPER_NAME}/PlugIns/SerumWidget.appex"
+          PLIST="${APPEX}/Info.plist"
+          if [ -f "$PLIST" ]; then
+            /usr/libexec/PlistBuddy -c "Delete :NSExtension" "$PLIST" >/dev/null 2>&1 || true
+            /usr/libexec/PlistBuddy -c "Add :NSExtension dict" "$PLIST"
+            /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPointIdentifier string com.apple.widgetkit-extension" "$PLIST"
+            /usr/bin/codesign --force --sign - --preserve-metadata=entitlements --timestamp=none "$APPEX"
+            /usr/bin/codesign --force --sign - --preserve-metadata=entitlements --timestamp=none "${TARGET_BUILD_DIR}/${WRAPPER_NAME}"
+          fi
   SerumTests:
     type: bundle.unit-test
     platform: iOS
@@ -45,6 +70,42 @@ targets:
         BUNDLE_LOADER: "$(TEST_HOST)"
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
+  SerumWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SerumWidget
+        excludes:
+          - Info.plist
+          - SerumWidget.entitlements
+      - Shared
+      - path: Resources/Localizable.xcstrings
+    info:
+      path: SerumWidget/Info.plist
+    entitlements:
+      path: SerumWidget/SerumWidget.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum.widget
+        PRODUCT_BUNDLE_PACKAGE_TYPE: "XPC!"
+        DEVELOPMENT_TEAM: Y2QMC43SDB
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: SerumWidget/Info.plist
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "8"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        ENABLE_DEBUG_DYLIB: NO
+    postBuildScripts:
+      - name: Restore NSExtension
+        basedOnDependencyAnalysis: false
+        script: |
+          PLIST="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          /usr/libexec/PlistBuddy -c "Delete :NSExtension" "$PLIST" >/dev/null 2>&1 || true
+          /usr/libexec/PlistBuddy -c "Add :NSExtension dict" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPointIdentifier string com.apple.widgetkit-extension" "$PLIST"
   SerumUITests:
     type: bundle.ui-testing
     platform: iOS

@@ -58,14 +58,14 @@ struct MedicationPresetList: View {
                     .font(Theme.display(22))
                 Text(item.detail)
                     .font(.system(size: 12))
-                    .foregroundStyle(isOn ? Theme.ground.opacity(0.75) : Theme.muted)
+                    .foregroundStyle(isOn ? Theme.onAccent.opacity(0.75) : Theme.muted)
                     .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .background(isOn ? Theme.accent : Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-            .foregroundStyle(isOn ? Theme.ground : Color.white)
+            .background(isOn ? Theme.accentFill : Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+            .foregroundStyle(isOn ? Theme.onAccent : Theme.ink)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -88,9 +88,9 @@ struct StrengthChips: View {
                             .font(.system(size: 14, weight: .semibold))
                             .padding(.horizontal, 12)
                             .frame(minHeight: 36)
-                            .background(isOn ? Theme.accent : Theme.surface, in: Capsule())
-                            .overlay(Capsule().stroke(isOn ? Theme.accent : Theme.line, lineWidth: 1))
-                            .foregroundStyle(isOn ? Theme.ground : Color.white)
+                            .background(isOn ? Theme.accentFill : Theme.surface, in: Capsule())
+                            .overlay(Capsule().stroke(isOn ? Theme.accentFill : Theme.line, lineWidth: 1))
+                            .foregroundStyle(isOn ? Theme.onAccent : Theme.ink)
                             .accessibilityAddTraits(isOn ? .isSelected : [])
                     }
                 }
@@ -109,11 +109,19 @@ struct MedicationChangeView: View {
     @State private var preset: MedicationPreset?
     @State private var customName = ""
     @State private var customDaily = false
+    @State private var customInterval = 7
+    @State private var halfLifeText = ""
     @State private var saveFailed = false
 
     private var draftProfile: StoredMedicationProfile? {
         guard let preset else { return nil }
-        return MedicationEdit.profile(preset: preset, customName: customName, daily: customDaily)
+        return MedicationEdit.profile(
+            preset: preset,
+            customName: customName,
+            daily: customDaily,
+            intervalDays: preset.isCustom ? customInterval : nil,
+            halfLifeDays: preset.isCustom ? Money.parse(halfLifeText) : nil
+        )
     }
 
     var body: some View {
@@ -133,31 +141,18 @@ struct MedicationChangeView: View {
                 if let preset, preset.isCustom {
                     TextField("Adı", text: $customName)
                         .textFieldStyle(SerumFieldStyle())
-                    Toggle("Her gün", isOn: $customDaily)
+                    Stepper("Aralık \(customInterval) gün", value: $customInterval, in: 1...90)
                         .font(.system(size: 14, weight: .semibold))
-                        .tint(Theme.accent)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 56)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-                }
-
-                if let preset, !preset.scheduleHint.isEmpty {
-                    Text(preset.scheduleHint)
+                    TextField("Yarılanma ömrü, gün (isteğe bağlı)", text: $halfLifeText)
+                        .keyboardType(.decimalPad)
+                        .textFieldStyle(SerumFieldStyle())
+                        .accessibilityLabel("Yarılanma ömrü")
+                    Text("Yarılanma ömrü boşsa seviye tahmini gizlenir.")
                         .serumText(12)
                         .foregroundStyle(Theme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let preset, let plan = TitrationPlan.upcoming(
-                    presetID: preset.id,
-                    currentDose: medication.doseText,
-                    startedAt: medication.doseTextChangedAt ?? medication.createdAt
-                ) {
-                    Text(plan.waiting
-                         ? "Tipik sonraki basamak \(plan.nextStrength), en erken \(plan.minimumDays) gün. Öneri değildir."
-                         : "Tipik bekleme dolmuş olabilir: \(plan.nextStrength). Öneri değildir.")
-                        .serumText(12)
-                        .foregroundStyle(Theme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if let preset, !preset.strengths.isEmpty {
@@ -186,13 +181,17 @@ struct MedicationChangeView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
         .onAppear {
             let draft = MedicationEdit.resolved(storedName: medication.name, intervalDays: medication.intervalDays)
             preset = draft.preset
             customName = draft.customName
             customDaily = draft.daily
+            customInterval = medication.intervalDays
+            if let half = medication.halfLifeDays, draft.preset.isCustom {
+                halfLifeText = half.formatted(.number.locale(Locale(identifier: "tr_TR")).precision(.fractionLength(0...2)))
+            }
         }
         .alert("Kaydedilemedi", isPresented: $saveFailed) {
             Button("Tamam", role: .cancel) {}

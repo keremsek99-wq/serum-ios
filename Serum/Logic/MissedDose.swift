@@ -1,6 +1,39 @@
 import Foundation
 
 /// Kacirilan doz icin urun bilgisindeki pencere. Kisisel tavsiye degildir.
+enum LateDose {
+    private static let key = "serum.skippedDoses"
+
+    static func isSkipped(name: String, due: Date, defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Bool {
+        let stamp = defaults.dictionary(forKey: key) as? [String: Double]
+        guard let stored = stamp?[name] else { return false }
+        let skipped = Date(timeIntervalSince1970: stored)
+        return calendar.isDate(skipped, inSameDayAs: due)
+    }
+
+    static func skip(name: String, due: Date, defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+        var stamp = defaults.dictionary(forKey: key) as? [String: Double] ?? [:]
+        stamp[name] = calendar.startOfDay(for: due).timeIntervalSince1970
+        defaults.set(stamp, forKey: key)
+    }
+
+    /// Atlanan gun bir sonraki araligi baslatir. Birden fazla atlama, kayitli son gune kadar ilerler.
+    static func effectiveNext(lastDose: Date?, intervalDays: Int, name: String, defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Date? {
+        guard var next = DoseSchedule.nextDate(afterLastDose: lastDose, intervalDays: intervalDays, calendar: calendar) else { return nil }
+        let stamp = defaults.dictionary(forKey: key) as? [String: Double]
+        guard let stored = stamp?[name] else { return next }
+        let skippedDay = calendar.startOfDay(for: Date(timeIntervalSince1970: stored))
+        let step = max(1, intervalDays)
+        var hops = 0
+        while calendar.startOfDay(for: next) <= skippedDay, hops < 52 {
+            guard let advanced = calendar.date(byAdding: .day, value: step, to: calendar.startOfDay(for: next)) else { break }
+            next = advanced
+            hops += 1
+        }
+        return next
+    }
+}
+
 enum MissedDose {
     /// Planlanan doz gununden bugune kac tam gun gectigi. Bugun doz gunuyse 0.
     static func daysLate(lastDose: Date?, intervalDays: Int, now: Date, calendar: Calendar = .current) -> Int {

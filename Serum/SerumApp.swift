@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 import CoreTransferable
+import UserNotifications
 
 @main
 struct SerumApp: App {
@@ -9,7 +10,16 @@ struct SerumApp: App {
 
     @MainActor
     init() {
-        _boot = State(initialValue: Store.open())
+        let opened = Store.open()
+        _boot = State(initialValue: opened)
+        if case .ready(let container) = opened {
+            Store.shared = container
+            let clear = !UserDefaults.standard.bool(forKey: DataMigration.retatrutideKey)
+            DataMigration.repair(container.mainContext, clearRetatrutide: clear)
+            if clear { UserDefaults.standard.set(true, forKey: DataMigration.retatrutideKey) }
+        }
+        UNUserNotificationCenter.current().delegate = NotificationBridge.shared
+        Reminders.registerCategories()
     }
 
     var body: some Scene {
@@ -19,6 +29,7 @@ struct SerumApp: App {
                 case .ready(let container):
             RootView()
                 .modelContainer(container)
+                .environmentObject(PlusEntitlement.shared)
                 .dynamicTypeSize(.xSmall ... .accessibility2)
                 case .failed(let message):
                     RecoveryView(message: message) {
@@ -26,7 +37,6 @@ struct SerumApp: App {
                     }
                 }
             }
-            .preferredColorScheme(.dark)
         }
     }
 }
@@ -52,13 +62,14 @@ struct StoreFile: Transferable {
 enum Store {
     private static var directory: URL { URL.applicationSupportDirectory }
     static var url: URL { directory.appending(path: "Serum.store") }
+    static var shared: ModelContainer?
 
     static func open(allowSimulatedFailure: Bool = true) -> Boot {
         let defaults = UserDefaults.standard
         if allowSimulatedFailure, defaults.bool(forKey: "simulateStoreFailure") {
             return .failed("Test: depo hatası benzetimi.")
         }
-        let schema = Schema(versionedSchema: SerumSchemaV4.self)
+        let schema = Schema(versionedSchema: SerumSchemaV5.self)
         do {
             if let seed = defaults.string(forKey: "seedState") {
                 // Ekran goruntusu ve test icin: veri bellekte tutulur, kalici depoya dokunulmaz.
@@ -105,10 +116,11 @@ enum Store {
 
 struct RootView: View {
     @Query private var medications: [Medication]
+    @AppStorage(ActiveMedication.stampKey) private var activeStamp: Double = 0
 
     var body: some View {
-        if let medication = medications.first {
-            HomeView(medication: medication)
+        if let medication = ActiveMedication.pick(medications, stamp: activeStamp) {
+            RootTabs(medication: medication)
         } else {
             OnboardingView()
         }
@@ -137,7 +149,7 @@ struct RecoveryView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text("Kayıtların telefonda duruyor olabilir, ama uygulama şu an okuyamıyor. Önce dosyayı dışa aktar, sonra sıfırla.")
                 .font(.system(size: 15))
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(Theme.ink.opacity(0.85))
                 .padding(.top, 12)
             Text(message)
                 .font(.system(size: 12, design: .monospaced))
@@ -152,7 +164,7 @@ struct RecoveryView: View {
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.ink)
                 }
                 .padding(.bottom, 10)
             }
@@ -163,7 +175,7 @@ struct RecoveryView: View {
         .padding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .confirmationDialog("Tüm kayıtlar silinir ve geri alınamaz.", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Sıfırla ve baştan başla", role: .destructive) { onReset() }
             Button("Vazgeç", role: .cancel) {}

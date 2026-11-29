@@ -6,6 +6,7 @@ import CoreTransferable
 
 /// Tum kayitlar: tarih duzeltme, tek kayit silme ve tum veriyi silme.
 struct RecordsView: View {
+    var showsDismiss = true
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \DoseLog.date, order: .reverse) private var doses: [DoseLog]
@@ -18,6 +19,8 @@ struct RecordsView: View {
     @Query private var medications: [Medication]
 
     @State private var csvURL: URL?
+    @State private var toast: String?
+    @State private var undoDelete: (() -> Void)?
 
     @State private var pendingDelete: (() -> Void)?
     @State private var confirmDelete = false
@@ -41,6 +44,37 @@ struct RecordsView: View {
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 6)
+                if doses.isEmpty && weights.isEmpty && symptoms.isEmpty && boxes.isEmpty {
+                    VStack(spacing: 8) {
+                        Image(systemName: "list.bullet.clipboard")
+                            .font(.system(size: 36))
+                            .foregroundStyle(Theme.accent)
+                            .accessibilityHidden(true)
+                        Text("Henüz kayıt yok. Bugün sekmesinden doz veya kilo ekle.")
+                            .serumText(14)
+                            .foregroundStyle(Theme.muted)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 24)
+                    .accessibilityElement(children: .combine)
+                }
+                if let toast {
+                    HStack {
+                        Text(toast)
+                        Spacer()
+                        Button("Geri al") {
+                            undoDelete?()
+                            undoDelete = nil
+                            self.toast = nil
+                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        }
+                        .font(.system(size: 14, weight: .semibold))
+                    }
+                    .padding(12)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+                    .accessibilityElement(children: .combine)
+                }
 
                 header("DOZLAR", count: doses.count)
                 ForEach(Array(doses.enumerated()), id: \.element.persistentModelID) { index, dose in
@@ -59,6 +93,13 @@ struct RecordsView: View {
                         editingDose = dose.persistentModelID
                     } onDelete: {
                         let loggedAt = dose.date
+                        let name = dose.medicationName
+                        let text = dose.doseText
+                        let mg = dose.doseMg
+                        undoDelete = {
+                            context.insert(DoseLog(date: loggedAt, medicationName: name, doseText: text, doseMg: mg))
+                            save()
+                        }
                         context.delete(dose)
                         for site in sites where abs(site.date.timeIntervalSince(loggedAt)) < 1 {
                             context.delete(site)
@@ -84,6 +125,12 @@ struct RecordsView: View {
                         editingDose = nil
                         editingWeight = entry.persistentModelID
                     } onDelete: {
+                        let date = entry.date
+                        let kg = entry.kg
+                        undoDelete = {
+                            context.insert(WeightEntry(date: date, kg: kg))
+                            save()
+                        }
                         context.delete(entry)
                     }
                     if editingWeight == entry.persistentModelID {
@@ -99,7 +146,7 @@ struct RecordsView: View {
                 header("KUTULAR", count: boxes.count)
                 ForEach(Array(boxes.enumerated()), id: \.element.persistentModelID) { index, box in
                     row(id: "box-\(index)", value: Money.tl(box.pricePaid)) {
-                        Text("\(box.date.formatted(Self.dayFormat)) · \(box.vialCount) flakon")
+                        Text("\(box.date.formatted(Self.dayFormat)) · \(box.vialCount) kalem · \(box.dosesPerPen) doz")
                             .font(.system(size: 14))
                             .foregroundStyle(Theme.muted)
                     } onDelete: {
@@ -139,8 +186,8 @@ struct RecordsView: View {
                         Text("CSV paylaş")
                             .font(.system(size: 16, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 56)
-                            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
-                            .foregroundStyle(Theme.ground)
+                            .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 16))
+                            .foregroundStyle(Theme.onAccent)
                     }
                     .padding(.top, 28)
                 } else {
@@ -166,21 +213,25 @@ struct RecordsView: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 8)
 
-                Button("Kapat") { dismiss() }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .padding(.top, 18)
+                if showsDismiss {
+                    Button("Kapat") { dismiss() }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .padding(.top, 18)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
         .confirmationDialog("Bu kayıt silinsin mi?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Kaydı sil", role: .destructive) {
                 pendingDelete?()
                 pendingDelete = nil
                 save()
+                toast = "Silindi"
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
             }
             Button("Vazgeç", role: .cancel) { pendingDelete = nil }
         }
@@ -252,10 +303,10 @@ struct RecordsView: View {
                 .accessibilityIdentifier(fieldID)
             Button("Kaydet", action: saveEdit)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Theme.ground)
+                .foregroundStyle(Theme.onAccent)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
-                .background(Theme.accent, in: RoundedRectangle(cornerRadius: 12))
+                .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 12))
                 .accessibilityIdentifier(buttonID)
         }
         .padding(.bottom, 8)

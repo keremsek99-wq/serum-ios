@@ -2,6 +2,7 @@ import XCTest
 import SwiftData
 @testable import Serum
 
+@MainActor
 final class LogicTests: XCTestCase {
     /// Production code uses Calendar.current, so tests build dates with the same calendar.
     private var calendar: Calendar { .current }
@@ -115,12 +116,13 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(ids.isSuperset(of: [
             "semaglutid", "ozempic", "wegovy", "rybelsus",
             "tirzepatid", "mounjaro", "zepbound",
-            "retatrutid", "saxenda", "victoza", "trulicity", "diger"
+            "saxenda", "victoza", "trulicity", "diger"
         ]))
+        XCTAssertFalse(ids.contains("retatrutid"))
         let groups = MedicationPreset.grouped(matching: "")
         XCTAssertEqual(groups.map(\.molecule), MedicationPreset.moleculeOrder)
         XCTAssertEqual(groups.first?.presets.map(\.id), ["tirzepatid", "mounjaro", "zepbound"])
-        XCTAssertEqual(MedicationPreset.grouped(matching: "reta").map(\.molecule), ["Retatrutid"])
+        XCTAssertEqual(MedicationPreset.grouped(matching: "sax").map(\.molecule), ["Liraglutid"])
         XCTAssertEqual(MedicationPreset.filtered(query: "ozem").map(\.id), ["ozempic"])
         XCTAssertEqual(MedicationPreset.filtered(query: "   ").count, MedicationPreset.all.count)
         XCTAssertTrue(MedicationPreset.filtered(query: "yokboyle").isEmpty)
@@ -141,9 +143,6 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(preset("mounjaro").halfLifeDays, 5)
         XCTAssertEqual(preset("mounjaro").strengths, MedicationPreset.tirzepatideStrengths)
         XCTAssertEqual(preset("zepbound").strengths, MedicationPreset.tirzepatideStrengths)
-        XCTAssertEqual(preset("retatrutid").halfLifeDays, 6)
-        XCTAssertEqual(preset("retatrutid").intervalDays, 7)
-        XCTAssertEqual(preset("retatrutid").strengths, ["1 mg", "2 mg", "4 mg", "8 mg", "12 mg"])
         XCTAssertEqual(preset("saxenda").intervalDays, 1)
         XCTAssertEqual(preset("victoza").intervalDays, 1)
         XCTAssertEqual(preset("saxenda").halfLifeDays!, 13.0 / 24.0, accuracy: 0.000_001)
@@ -152,7 +151,7 @@ final class LogicTests: XCTestCase {
         XCTAssertNil(preset("diger").halfLifeDays)
         XCTAssertTrue(preset("ozempic").scheduleHint.contains("önermez"))
         XCTAssertTrue(preset("diger").scheduleHint.isEmpty)
-        XCTAssertEqual(preset("ozempic").stockUnit, "flakon")
+        XCTAssertEqual(preset("ozempic").stockUnit, "kalem")
         XCTAssertEqual(MedicationPreset.matching(name: "  Mounjaro ")?.id, "mounjaro")
         XCTAssertNil(MedicationPreset.matching(name: "Bilinmeyen"))
     }
@@ -254,7 +253,7 @@ final class LogicTests: XCTestCase {
     }
 
     func testStockReminderUsesTheMedicationUnit() {
-        XCTAssertEqual(Stock.reminder(remaining: 1, intervalDays: 7), "Son flakon. Yeni kutuyu bu hafta al.")
+        XCTAssertEqual(Stock.reminder(remaining: 1, intervalDays: 7), "Son kalem. Yeni kutuyu bu hafta al.")
         XCTAssertEqual(Stock.reminder(remaining: 1, intervalDays: 1, unit: "tablet"), "Son tablet. Yeni kutuyu bu hafta al.")
         XCTAssertEqual(Stock.reminder(remaining: 4, intervalDays: 1, unit: "tablet"), "4 doz yeter, yaklaşık 4 gün.")
     }
@@ -267,28 +266,35 @@ final class LogicTests: XCTestCase {
         let url = directory.appendingPathComponent("Serum.store")
         let when = Date(timeIntervalSince1970: 1_700_000_000)
 
-        let legacySchema = Schema(versionedSchema: SerumSchemaV2.self)
+        let legacySchema = Schema(versionedSchema: SerumSchemaV4.self)
         let legacyConfig = ModelConfiguration(schema: legacySchema, url: url)
         do {
             let container = try ModelContainer(for: legacySchema, configurations: legacyConfig)
             let context = container.mainContext
-            context.insert(Medication(name: "Tirzepatid", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5, createdAt: when))
-            context.insert(DoseLog(date: when, medicationName: "Tirzepatid", doseText: "5 mg"))
+            context.insert(SerumSchemaV4.Medication(name: "Retatrutid", doseText: "4 mg", intervalDays: 7, halfLifeDays: 6, createdAt: when))
+            context.insert(SerumSchemaV4.DoseLog(date: when, medicationName: "Retatrutid", doseText: "4 mg"))
+            context.insert(SerumSchemaV4.DoseLog(date: when.addingTimeInterval(86_400), medicationName: "Retatrutid", doseText: "2,5 mg"))
             context.insert(WeightEntry(date: when, kg: 90))
+            context.insert(SerumSchemaV4.SupplyBox(date: when, doseText: "4 mg", vialCount: 2, pricePaid: 10))
             XCTAssertTrue(context.saveReporting())
         }
 
-        let currentSchema = Schema(versionedSchema: SerumSchemaV4.self)
+        let currentSchema = Schema(versionedSchema: SerumSchemaV5.self)
         let currentConfig = ModelConfiguration(schema: currentSchema, url: url)
         let container = try ModelContainer(for: currentSchema, migrationPlan: SerumMigrationPlan.self, configurations: currentConfig)
         let context = container.mainContext
+        DataMigration.repair(context, clearRetatrutide: true)
         let medications = try context.fetch(FetchDescriptor<Medication>())
-        XCTAssertEqual(medications.map(\.name), ["Tirzepatid"])
-        XCTAssertEqual(medications.first?.doseText, "5 mg")
+        XCTAssertEqual(medications.map(\.name), ["Retatrutid"])
+        XCTAssertEqual(medications.first?.doseText, "4 mg")
+        XCTAssertEqual(medications.first?.doseMg, 4)
+        XCTAssertNil(medications.first?.halfLifeDays)
         XCTAssertEqual(medications.first?.intervalDays, 7)
         let doses = try context.fetch(FetchDescriptor<DoseLog>())
-        XCTAssertEqual(doses.count, 1)
-        XCTAssertEqual(doses.first?.doseText, "5 mg")
+        XCTAssertEqual(doses.count, 2)
+        XCTAssertEqual(doses.compactMap(\.doseMg).sorted(), [2.5, 4])
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SupplyBox>()).first?.dosesPerPen, 1)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SupplyBox>()).first?.medicationName, "Retatrutid")
         XCTAssertEqual(try context.fetch(FetchDescriptor<WeightEntry>()).count, 1)
         context.insert(DoseSite(date: when, site: "Karın"))
         context.insert(SymptomNote(date: when, kind: "Bulantı", severity: "Hafif"))
@@ -312,7 +318,7 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(MissedDose.note(presetID: "wegovy", daysLate: 1).contains("2 gün"))
         XCTAssertTrue(MissedDose.note(presetID: "mounjaro", daysLate: 1).contains("4 gün"))
         XCTAssertTrue(MissedDose.note(presetID: "rybelsus", daysLate: 1).contains("atla"))
-        XCTAssertTrue(MissedDose.note(presetID: "retatrutid", daysLate: 2).contains("onaylı"))
+        XCTAssertTrue(MissedDose.note(presetID: "retatrutid", daysLate: 2).contains("tavsiye değildir"))
         XCTAssertTrue(MissedDose.note(presetID: nil, daysLate: 1).contains("tavsiye değildir"))
     }
 
@@ -339,16 +345,56 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(saxenda?.minimumDays, 7)
     }
 
-    func testPenMathConvertsMillilitresAndClicks() {
-        XCTAssertEqual(PenMath.unitsToDraw(doseMg: 2, concentrationMgPerMl: 10), 20)
-        XCTAssertEqual(PenMath.volumeMl(doseMg: 2, concentrationMgPerMl: 10), 0.2)
-        XCTAssertEqual(PenMath.dosesRemaining(volumeMl: 2, concentrationMgPerMl: 10, doseMg: 2), 10)
-        XCTAssertNil(PenMath.unitsToDraw(doseMg: 0, concentrationMgPerMl: 10))
-        XCTAssertNil(PenMath.dosesRemaining(volumeMl: -1, concentrationMgPerMl: 10, doseMg: 2))
-        XCTAssertEqual(PenMath.doseFromClicks(clicks: 4, mgPerClick: 0.25), 1)
-        XCTAssertEqual(PenMath.wholeClicks(doseMg: 1, mgPerClick: 0.25), 4)
-        XCTAssertNil(PenMath.wholeClicks(doseMg: 1, mgPerClick: 0.3))
-        XCTAssertNil(PenMath.doseFromClicks(clicks: 0, mgPerClick: 0.25))
+    func testDoseAmountParsesTurkishMilligrams() {
+        XCTAssertEqual(DoseAmount.milligrams(from: "5 mg"), 5)
+        XCTAssertEqual(DoseAmount.milligrams(from: "2,5 mg"), 2.5)
+        XCTAssertEqual(DoseAmount.milligrams(from: "0.25"), 0.25)
+        XCTAssertNil(DoseAmount.milligrams(from: "yok"))
+        XCTAssertNil(DoseAmount.milligrams(from: ""))
+    }
+
+    func testLevelScalesByMilligrams() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let small = LevelEstimator.level(
+            entries: [(date: now, milligrams: 2.5)],
+            halfLifeDays: 5,
+            intervalDays: 7,
+            referenceMilligrams: 5,
+            at: now
+        )
+        let full = LevelEstimator.level(
+            entries: [(date: now, milligrams: 5)],
+            halfLifeDays: 5,
+            intervalDays: 7,
+            referenceMilligrams: 5,
+            at: now
+        )
+        XCTAssertEqual(small * 2, full, accuracy: 0.0001)
+        XCTAssertGreaterThan(full, small)
+    }
+
+    func testCustomDrugKeepsOptionalHalfLifeAndInterval() {
+        let hidden = MedicationEdit.profile(preset: .diger, customName: "Kendi", daily: false, intervalDays: 10, halfLifeDays: nil)
+        XCTAssertEqual(hidden?.name, "Kendi")
+        XCTAssertEqual(hidden?.intervalDays, 10)
+        XCTAssertNil(hidden?.halfLifeDays)
+        let shown = MedicationEdit.profile(preset: .diger, customName: "Kendi", daily: false, intervalDays: 10, halfLifeDays: 5)
+        XCTAssertEqual(shown?.halfLifeDays, 5)
+        XCTAssertTrue(DataMigration.isRetatrutide(" Retatrutid "))
+        XCTAssertFalse(DataMigration.isRetatrutide("Tirzepatid"))
+    }
+
+    func testBackupCSVRoundTripAndHealthDedup() {
+        let csv = "tür;tarih;ayrıntı;değer\ndo z;2026-01-02;Ozempic;0,5 mg\n".replacingOccurrences(of: "do z", with: "doz")
+        let backup = BackupCodec.csv(csv)
+        XCTAssertEqual(backup?.doses.first?.doseText, "0,5 mg")
+        XCTAssertEqual(backup?.doses.first?.doseMg, 0.5)
+        let day = Date(timeIntervalSince1970: 1_700_000_000)
+        let fresh = HealthSync.newWeights(
+            imported: [(date: day, kg: 80), (date: day.addingTimeInterval(86_400), kg: 79)],
+            localDates: [day]
+        )
+        XCTAssertEqual(fresh.map(\.kg), [79])
     }
 
     func testSymptomTrendCountsTheRecentWindow() {
@@ -364,6 +410,235 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(rows[0].count, 2)
         XCTAssertEqual(rows[0].latestSeverity, "Orta")
         XCTAssertTrue(SymptomTrend.recent(notes: notes, withinDays: 0, now: now, calendar: calendar).isEmpty)
+    }
+
+    func testPlusGatesStayClosedUntilADoseExists() {
+        XCTAssertEqual(PlusGate.offer(hasLoggedDose: false, isPremium: false), .waitForFirstDose)
+        XCTAssertEqual(PlusGate.offer(hasLoggedDose: true, isPremium: false), .paywall)
+        XCTAssertEqual(PlusGate.offer(hasLoggedDose: false, isPremium: true), .unlocked)
+        XCTAssertFalse(PlusGate.canPreparePDF(isPremium: false, usedThisMonth: 1))
+        XCTAssertTrue(PlusGate.canPreparePDF(isPremium: false, usedThisMonth: 0))
+        XCTAssertTrue(PlusGate.canPreparePDF(isPremium: true, usedThisMonth: 4))
+        XCTAssertFalse(PlusGate.canAddDrug(existingCount: 1, isPremium: false))
+        XCTAssertTrue(PlusGate.canAddDrug(existingCount: 3, isPremium: true))
+        XCTAssertFalse(PlusGate.canLogFromWidget(isPremium: false))
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let defaults = UserDefaults(suiteName: "serum-pdf-\(UUID().uuidString)")!
+        XCTAssertEqual(PDFQuota.used(defaults: defaults, now: now), 0)
+        PDFQuota.recordUse(defaults: defaults, now: now)
+        XCTAssertEqual(PDFQuota.used(defaults: defaults, now: now), 1)
+    }
+
+    func testInsightsAndWidgetSnapshot() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let steps = Insights.stepChanges(
+            doses: [(date: day(-14, from: now), doseText: "2,5 mg"), (date: day(-7, from: now), doseText: "5 mg")],
+            weights: [(date: day(-15, from: now), kg: 90), (date: day(-8, from: now), kg: 88), (date: day(-1, from: now), kg: 87)]
+        )
+        XCTAssertEqual(steps.map(\.doseText), ["2,5 mg", "5 mg"])
+        XCTAssertNotNil(steps[0].weightChange)
+        let weekly = Insights.averageWeeklyLoss(weights: [(date: day(-14, from: now), kg: 90), (date: day(0, from: now), kg: 88)])
+        XCTAssertEqual(weekly ?? 0, -1, accuracy: 0.05)
+        let split = Insights.symptomSplit(
+            symptoms: [day(-13, from: now), day(-1, from: now)],
+            doses: [day(-14, from: now)]
+        )
+        XCTAssertEqual(split.near, 1)
+        XCTAssertEqual(split.far, 1)
+        let adherence = Insights.adherence(doseDates: [day(-14, from: now), day(-7, from: now), day(0, from: now)], intervalDays: 7, now: now, calendar: calendar)
+        XCTAssertEqual(adherence ?? 0, 1, accuracy: 0.01)
+
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("serum-snap-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        SnapshotStore.directoryOverride = directory
+        defer { SnapshotStore.directoryOverride = nil }
+        var snapshot = SerumSnapshot(
+            drugs: [
+                DrugSnapshot(name: "Ozempic", doseText: "0,5 mg", doseMilligrams: 0.5, halfLifeDays: 7, intervalDays: 7, recentDoseDates: [day(-7, from: now)], pendingDoseDates: []),
+                DrugSnapshot(name: "Metformin", doseText: "500 mg", doseMilligrams: 500, halfLifeDays: nil, intervalDays: 1, recentDoseDates: [], pendingDoseDates: [])
+            ],
+            canLogFromWidget: false,
+            updatedAt: now
+        )
+        XCTAssertNil(snapshot.loggingDose(at: now))
+        snapshot.canLogFromWidget = true
+        let logged = snapshot.loggingDose(at: now)
+        XCTAssertEqual(logged?.drugs.first?.pendingDoseDates.count, 1)
+        XCTAssertEqual(logged?.drugs.count, 2)
+        XCTAssertNotNil(logged?.primary?.nextDose())
+        XCTAssertTrue(SnapshotStore.write(logged!))
+        XCTAssertEqual(SnapshotStore.read()?.primary?.name, "Ozempic")
+    }
+
+    func testStockAndLateDoseStayPerMedication() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let glp = SupplyBox(date: day(-10, from: now), doseText: "0,5 mg", vialCount: 1, pricePaid: 1, dosesPerPen: 4, medicationName: "Ozempic")
+        let oral = SupplyBox(date: day(-2, from: now), doseText: "500 mg", vialCount: 2, pricePaid: 1, dosesPerPen: 1, medicationName: "Metformin")
+        let doses = [
+            DoseLog(date: day(-7, from: now), medicationName: "Ozempic", doseText: "0,5 mg"),
+            DoseLog(date: day(-1, from: now), medicationName: "Ozempic", doseText: "0,5 mg"),
+            DoseLog(date: day(-1, from: now), medicationName: "Metformin", doseText: "500 mg")
+        ]
+        XCTAssertEqual(Stock.remaining(boxes: [glp, oral], doses: doses, medicationName: "Ozempic"), 2)
+        XCTAssertEqual(Stock.remaining(boxes: [glp, oral], doses: doses, medicationName: "Metformin"), 1)
+        XCTAssertTrue(Stock.isLow(1))
+        XCTAssertFalse(Stock.isLow(2))
+        let defaults = UserDefaults(suiteName: "serum-late-\(UUID().uuidString)")!
+        let due = day(-2, from: now)
+        XCTAssertFalse(LateDose.isSkipped(name: "Ozempic", due: due, defaults: defaults, calendar: calendar))
+        XCTAssertEqual(
+            calendar.startOfDay(for: LateDose.effectiveNext(lastDose: day(-9, from: now), intervalDays: 7, name: "Ozempic", defaults: defaults, calendar: calendar)!),
+            calendar.startOfDay(for: due)
+        )
+        LateDose.skip(name: "Ozempic", due: due, defaults: defaults, calendar: calendar)
+        XCTAssertTrue(LateDose.isSkipped(name: "Ozempic", due: due, defaults: defaults, calendar: calendar))
+        XCTAssertEqual(
+            calendar.startOfDay(for: LateDose.effectiveNext(lastDose: day(-9, from: now), intervalDays: 7, name: "Ozempic", defaults: defaults, calendar: calendar)!),
+            calendar.startOfDay(for: day(5, from: now))
+        )
+        LateDose.skip(name: "Ozempic", due: day(5, from: now), defaults: defaults, calendar: calendar)
+        XCTAssertEqual(
+            calendar.startOfDay(for: LateDose.effectiveNext(lastDose: day(-9, from: now), intervalDays: 7, name: "Ozempic", defaults: defaults, calendar: calendar)!),
+            calendar.startOfDay(for: day(12, from: now))
+        )
+        XCTAssertFalse(LateDose.isSkipped(name: "Metformin", due: due, defaults: defaults, calendar: calendar))
+        let note = MissedDose.note(presetID: "ozempic", daysLate: 2)
+        XCTAssertTrue(note.contains("tavsiye değildir"))
+        XCTAssertFalse(note.contains("mg al"))
+        XCTAssertEqual(MissedDose.daysLate(lastDose: day(-7, from: now), intervalDays: 7, now: now, calendar: calendar), 0)
+        XCTAssertEqual(MissedDose.daysLate(lastDose: day(-9, from: now), intervalDays: 7, now: now, calendar: calendar), 2)
+        XCTAssertTrue(MissedDose.note(presetID: nil, daysLate: 1).contains("hazır bir ürün metni yok"))
+    }
+
+    func testReminderPlansKeepEachDrugOnItsOwnSchedule() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let defaults = UserDefaults(suiteName: "serum-plans-\(UUID().uuidString)")!
+        let ozempic = Medication(name: "Ozempic", doseText: "0,5 mg", intervalDays: 7, halfLifeDays: 7, createdAt: day(-40, from: now))
+        let rybelsus = Medication(name: "Rybelsus", doseText: "7 mg", intervalDays: 1, halfLifeDays: 7, createdAt: day(-20, from: now))
+        let boxes = [
+            SupplyBox(date: day(-30, from: now), doseText: "0,5 mg", vialCount: 1, pricePaid: 1, dosesPerPen: 4, medicationName: "Ozempic"),
+            SupplyBox(date: day(-5, from: now), doseText: "7 mg", vialCount: 10, pricePaid: 1, dosesPerPen: 1, medicationName: "Rybelsus")
+        ]
+        let doses = [
+            DoseLog(date: day(-18, from: now), medicationName: "Ozempic", doseText: "0,5 mg"),
+            DoseLog(date: day(-14, from: now), medicationName: "Ozempic", doseText: "0,5 mg"),
+            DoseLog(date: day(-10, from: now), medicationName: "Ozempic", doseText: "0,5 mg"),
+            DoseLog(date: day(0, from: now), medicationName: "Rybelsus", doseText: "7 mg")
+        ]
+        let rows = Reminders.plans(medications: [ozempic, rybelsus], doses: doses, boxes: boxes, now: now, defaults: defaults, calendar: calendar)
+        let glp = rows.first { $0.token == Reminders.token(for: "Ozempic") }
+        let oral = rows.first { $0.token == Reminders.token(for: "Rybelsus") }
+        XCTAssertNotEqual(glp?.token, oral?.token)
+        XCTAssertEqual(glp?.remaining, 1)
+        XCTAssertTrue(Stock.isLow(glp?.remaining))
+        XCTAssertGreaterThanOrEqual(glp?.daysLate ?? 0, 1)
+        XCTAssertEqual(oral?.remaining, 9)
+        XCTAssertFalse(Stock.isLow(oral?.remaining))
+        XCTAssertEqual(oral?.daysLate, 0)
+        XCTAssertEqual(oral?.unit, "tablet")
+        XCTAssertEqual(Stock.label(remaining: 1, boxes: [boxes[0]]), "1 doz")
+        XCTAssertEqual(Stock.label(remaining: 9, boxes: [boxes[1]]), "9 kalem")
+        XCTAssertTrue(Stock.isLow(0))
+        XCTAssertFalse(Stock.isLow(nil))
+        XCTAssertEqual(Stock.reminder(remaining: 0, intervalDays: 7), "Kutu bitti. Yeni kutu şimdi gerekli.")
+        if let due = glp?.nextDose {
+            LateDose.skip(name: "Ozempic", due: due, defaults: defaults, calendar: calendar)
+        }
+        let after = Reminders.plans(medications: [ozempic], doses: doses, boxes: boxes, now: now, defaults: defaults, calendar: calendar)
+        XCTAssertEqual(after.first?.daysLate, 0)
+    }
+
+    func testInsightsRejectsThinDataAndClampsAdherence() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        XCTAssertTrue(Insights.stepChanges(doses: [], weights: []).isEmpty)
+        XCTAssertNil(Insights.averageWeeklyLoss(weights: []))
+        XCTAssertNil(Insights.averageWeeklyLoss(weights: [(date: now, kg: 90)]))
+        XCTAssertEqual(Insights.symptomSplit(symptoms: [now], doses: [], windowDays: 0).far, 1)
+        let crowded = Insights.adherence(
+            doseDates: [day(-1, from: now), day(0, from: now)],
+            intervalDays: 7,
+            now: now,
+            calendar: calendar
+        )
+        XCTAssertEqual(crowded ?? 0, 1, accuracy: 0.01)
+        XCTAssertNil(Insights.adherence(doseDates: [], intervalDays: 7, now: now, calendar: calendar))
+    }
+
+    func testBackupRoundTripKeepsOldFilesReadable() throws {
+        let when = Date(timeIntervalSince1970: 1_767_225_600)
+        var backup = SerumBackup(version: 1)
+        backup.medication = .init(
+            name: "Ozempic",
+            doseText: "0,5 mg",
+            doseMg: 0.5,
+            intervalDays: 7,
+            halfLifeDays: 7,
+            isMaintenance: false,
+            priorDoseText: "",
+            createdAt: when
+        )
+        backup.doses = [.init(date: when, medicationName: "Ozempic", doseText: "0,5 mg", doseMg: 0.5)]
+        backup.boxes = [.init(date: when, doseText: "0,5 mg", vialCount: 1, dosesPerPen: 4, pricePaid: 10, medicationName: "Ozempic")]
+        let data = try XCTUnwrap(BackupCodec.json(from: backup))
+        let decoded = try XCTUnwrap(BackupCodec.decode(data: data))
+        XCTAssertEqual(decoded.medication?.name, "Ozempic")
+        XCTAssertEqual(decoded.boxes.first?.medicationName, "Ozempic")
+        XCTAssertEqual(decoded.boxes.first?.dosesPerPen, 4)
+
+        let legacy = #"{"version":1,"boxes":[{"date":"2026-01-01T00:00:00Z","doseText":"5 mg","pricePaid":10,"vialCount":2}]}"#
+        let old = try XCTUnwrap(BackupCodec.decode(data: Data(legacy.utf8)))
+        XCTAssertEqual(old.boxes.first?.dosesPerPen, 1)
+        XCTAssertEqual(old.boxes.first?.medicationName, "")
+        XCTAssertEqual(old.boxes.first?.vialCount, 2)
+
+        let csv = """
+        tür;tarih;ayrıntı;değer
+        ilaç;2026-01-02;Ozempic;aralık 7 gün · 0,5 mg
+        doz;2026-01-02;Ozempic;0,5 mg
+        kilo;2026-01-03;sabah;90,4 kg
+        kutu;2026-01-01;0,5 mg;1.200,50
+        """
+        let fromCSV = try XCTUnwrap(BackupCodec.decode(data: Data(csv.utf8)))
+        XCTAssertEqual(fromCSV.medication?.name, "Ozempic")
+        XCTAssertEqual(fromCSV.medication?.intervalDays, 7)
+        XCTAssertEqual(fromCSV.doses.first?.doseMg, 0.5)
+        XCTAssertEqual(fromCSV.weights.first?.kg ?? 0, 90.4, accuracy: 0.01)
+        XCTAssertEqual(fromCSV.boxes.first?.dosesPerPen, 1)
+        XCTAssertEqual(fromCSV.boxes.first?.medicationName, "")
+        XCTAssertEqual(fromCSV.boxes.first?.pricePaid ?? 0, 1200.5, accuracy: 0.01)
+    }
+
+    func testPlusAndPDFQuotaStayMonthly() {
+        XCTAssertTrue(PlusGate.canAddDrug(existingCount: 0, isPremium: false))
+        XCTAssertFalse(PlusGate.canAddDrug(existingCount: 2, isPremium: false))
+        XCTAssertTrue(PlusGate.canAddDrug(existingCount: 2, isPremium: true))
+        XCTAssertEqual(PlusGate.offer(hasLoggedDose: true, isPremium: true), .unlocked)
+        XCTAssertFalse(PlusGate.canPreparePDF(isPremium: false, usedThisMonth: 1))
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let january = calendar.date(from: DateComponents(year: 2026, month: 1, day: 15))!
+        let february = calendar.date(from: DateComponents(year: 2026, month: 2, day: 15))!
+        let defaults = UserDefaults(suiteName: "serum-pdf-month-\(UUID().uuidString)")!
+        XCTAssertEqual(PDFQuota.used(defaults: defaults, now: january, calendar: calendar), 0)
+        PDFQuota.recordUse(defaults: defaults, now: january, calendar: calendar)
+        XCTAssertEqual(PDFQuota.used(defaults: defaults, now: january, calendar: calendar), 1)
+        XCTAssertEqual(PDFQuota.used(defaults: defaults, now: february, calendar: calendar), 0)
+        XCTAssertFalse(PlusGate.canLogFromWidget(isPremium: false))
+        XCTAssertTrue(PlusGate.canLogFromWidget(isPremium: true))
+    }
+
+    @MainActor
+    func testUnnamedStockBelongsToTheOldestMedication() throws {
+        let schema = Schema(versionedSchema: SerumSchemaV5.self)
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: schema, migrationPlan: SerumMigrationPlan.self, configurations: config)
+        let context = container.mainContext
+        let older = Date(timeIntervalSince1970: 1_700_000_000)
+        context.insert(Medication(name: "Mounjaro", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5, createdAt: older.addingTimeInterval(86_400)))
+        context.insert(Medication(name: "Ozempic", doseText: "0,5 mg", intervalDays: 7, halfLifeDays: 7, createdAt: older))
+        context.insert(SupplyBox(date: older, doseText: "0,5 mg", vialCount: 1, pricePaid: 1))
+        DataMigration.repair(context, clearRetatrutide: false)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SupplyBox>()).first?.medicationName, "Ozempic")
     }
 
     func testHabitDayKeepsOneIndexPerDay() {

@@ -1,0 +1,102 @@
+{
+  "identifier" : "SerumPlus",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "1299.99",
+      "familyShareable" : false,
+      "internalID" : "SERUM_LIFETIME",
+      "localizations" : [
+        {
+          "description" : "Serum+ sınırsız doktor dosyası, widget kaydı, içgörü ve birden fazla ilaç.",
+          "displayName" : "Serum+ Ömür Boyu",
+          "locale" : "tr"
+        }
+      ],
+      "productID" : "serum.plus.lifetime",
+      "referenceName" : "Serum Plus Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "SERUM",
+    "_developerTeamID" : "Y2QMC43SDB",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "tr_TR",
+    "_storefront" : "TUR",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "SERUM_PLUS",
+      "localizations" : [
+
+      ],
+      "name" : "Serum+",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "89.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "SERUM_MONTHLY",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Serum+ aylık.",
+              "displayName" : "Serum+ Aylık",
+              "locale" : "tr"
+            }
+          ],
+          "productID" : "serum.plus.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Serum Plus Monthly",
+          "subscriptionGroupID" : "SERUM_PLUS",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "599.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "SERUM_YEARLY",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Serum+ yıllık.",
+              "displayName" : "Serum+ Yıllık",
+              "locale" : "tr"
+            }
+          ],
+          "productID" : "serum.plus.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Serum Plus Yearly",
+          "subscriptionGroupID" : "SERUM_PLUS",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

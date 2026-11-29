@@ -65,6 +65,8 @@ struct QuestionView: View {
                             }
                             if context.saveReporting() {
                                 picked = "Tartıldım"
+                                let logged = kg
+                                Task { await HealthBridge.writeWeight(kg: logged, date: .now) }
                             } else {
                                 saveFailed = true
                             }
@@ -92,12 +94,12 @@ struct QuestionView: View {
                                 .font(Theme.display(26))
                                 .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
                                 .padding(.horizontal, 20)
-                                .background(isOn ? Theme.accent : Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                                .background(isOn ? Theme.accentFill : Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 16)
-                                        .stroke(isOn ? Theme.accent : Theme.line, lineWidth: 2)
+                                        .stroke(isOn ? Theme.accentFill : Theme.line, lineWidth: 2)
                                 )
-                                .foregroundStyle(isOn ? Theme.ground : Color.white)
+                                .foregroundStyle(isOn ? Theme.onAccent : Theme.ink)
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -126,7 +128,7 @@ struct QuestionView: View {
         .padding(.bottom, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .sensoryFeedback(.selection, trigger: picked)
         .alert("Kaydedilemedi", isPresented: $saveFailed) {
             Button("Tamam", role: .cancel) {}
