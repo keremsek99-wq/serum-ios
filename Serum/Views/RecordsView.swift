@@ -230,7 +230,7 @@ struct RecordsView: View {
                 pendingDelete?()
                 pendingDelete = nil
                 save()
-                toast = "Silindi"
+                toast = String(localized: "Silindi")
                 UINotificationFeedbackGenerator().notificationOccurred(.warning)
             }
             Button("Vazgeç", role: .cancel) { pendingDelete = nil }

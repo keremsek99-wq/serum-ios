@@ -23,6 +23,10 @@ targets:
         embed: true
     scheme:
       storeKitConfiguration: Serum/Products.storekit
+      # UI tests tap Turkish labels and logic tests compare Turkish text, so run
+      # and test in Turkish even on an English simulator.
+      language: tr
+      region: TR
       testTargets:
         - SerumTests
         - SerumUITests

@@ -39,6 +39,9 @@ struct HomeView: View {
     @State private var showWeight = false
     @State private var showSymptom = false
     @State private var showHabits = false
+    /// Yalnizca "-openSheet paywall" ile: Serum+ satin alma inceleme ekran goruntusu.
+    @State private var showPaywall = false
+    @EnvironmentObject private var plus: PlusEntitlement
 
     private var calendar: Calendar { .current }
     private var lastDose: Date? { ownDoses.first?.date }
@@ -141,6 +144,7 @@ struct HomeView: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
+        .sheet(isPresented: $showPaywall) { PlusPaywallView(plus: plus) }
         .sheet(isPresented: $showQuestion) {
             QuestionView(question: QuestionPicker.question(daysSinceDose: daysSinceDose))
         }
@@ -201,6 +205,7 @@ struct HomeView: View {
             case "dossier": showDossier = true
             case "phase": showPhase = true
             case "records": showRecords = true
+            case "paywall": showPaywall = true
             default: break
             }
         }

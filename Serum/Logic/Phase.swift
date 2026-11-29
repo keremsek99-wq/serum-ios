@@ -14,23 +14,23 @@ enum Phase: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .start: return "BAŞLANGIÇ"
-        case .rise: return "YÜKSELİŞ"
-        case .plateau: return "PLATO"
-        case .balance: return "DENGE"
+        case .start: return String(localized: "BAŞLANGIÇ")
+        case .rise: return String(localized: "YÜKSELİŞ")
+        case .plateau: return String(localized: "PLATO")
+        case .balance: return String(localized: "DENGE")
         }
     }
 
     var shortTitle: String {
         switch self {
-        case .start: return "Başlangıç"
-        case .rise: return "Yükseliş"
-        case .plateau: return "Plato"
-        case .balance: return "Denge"
+        case .start: return String(localized: "Başlangıç")
+        case .rise: return String(localized: "Yükseliş")
+        case .plateau: return String(localized: "Plato")
+        case .balance: return String(localized: "Denge")
         }
     }
 
-    var kicker: String { "EVRE \(rawValue) · \(title)" }
+    var kicker: String { String(localized: "EVRE \(rawValue) · \(title)") }
 
     /// Sayfa uzerindeki evre yazisi. Kure ayni parlak renkleri kullanir.
     var label: Color {
@@ -45,13 +45,13 @@ enum Phase: Int, CaseIterable, Identifiable {
     var summary: String {
         switch self {
         case .start:
-            return "İlk dozlar. Vücut alışıyor. Günlük soru yan etkiye odaklanır."
+            return String(localized: "İlk dozlar. Vücut alışıyor. Günlük soru yan etkiye odaklanır.")
         case .rise:
-            return "Tedavi yerine oturdu. Kilo ve yan etki her doz basamağında ayrı izlenir."
+            return String(localized: "Tedavi yerine oturdu. Kilo ve yan etki her doz basamağında ayrı izlenir.")
         case .plateau:
-            return "Kilo son 3 haftada dar bir aralıkta. Bu bir evre, hata değil. Doz kararı doktorunla."
+            return String(localized: "Kilo son 3 haftada dar bir aralıkta. Bu bir evre, hata değil. Doz kararı doktorunla.")
         case .balance:
-            return "Hedef artık kilo vermek değil, korumak. Çekirdek haftalık dengeyi gösterir."
+            return String(localized: "Hedef artık kilo vermek değil, korumak. Çekirdek haftalık dengeyi gösterir.")
         }
     }
 

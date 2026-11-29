@@ -1,0 +1,117 @@
+name: appstore-screenshots
+
+# App Store screenshots in Turkish and English for the two sizes App Store
+# Connect asks for:
+#   6.9"  iPhone 16 Pro Max  1320 x 2868
+#   6.5"  iPhone 11 Pro Max  1242 x 2688
+# plus the Serum+ paywall, used as the in-app purchase review screenshot.
+# Output: the "appstore-screenshots" artifact, laid out as <lang>/<size>/NN-name.png.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "Serum/**"
+      - "Shared/**"
+      - "Resources/**"
+      - "project.yml"
+      - ".github/workflows/appstore-screenshots.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Serum.xcodeproj \
+            -scheme Serum \
+            -configuration Debug \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO | tail -20
+
+      - name: Capture
+        run: |
+          set -euo pipefail
+          APP=build/Build/Products/Debug-iphonesimulator/Serum.app
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "
+          import json, sys
+          r = [x for x in json.load(sys.stdin)['runtimes'] if x['platform'] == 'iOS' and x['isAvailable']]
+          print(sorted(r, key=lambda x: [int(p) for p in x['version'].split('.')])[-1]['identifier'])")
+          echo "Runtime: $RUNTIME"
+          capture() {
+            size=$1 devtype=$2
+            UDID=$(xcrun simctl create "Shots $size" "com.apple.CoreSimulator.SimDeviceType.$devtype" "$RUNTIME")
+            xcrun simctl boot "$UDID"
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active \
+              --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+            xcrun simctl install "$UDID" "$APP"
+            for lang in tr en; do
+              case $lang in tr) locale=tr_TR ;; en) locale=en_US ;; esac
+              out="shots/$lang/$size"
+              mkdir -p "$out"
+              shot() {
+                name=$1; shift
+                xcrun simctl launch "$UDID" com.keremsekerci.serum \
+                  -AppleLanguages "($lang)" -AppleLocale "$locale" "$@" >/dev/null
+                sleep 6
+                xcrun simctl io "$UDID" screenshot "$out/$name.png" >/dev/null
+                xcrun simctl terminate "$UDID" com.keremsekerci.serum || true
+                sleep 1
+              }
+              shot 01-dose-day -seedState doseDay
+              shot 02-midweek -seedState midweek
+              shot 03-dossier -seedState dossier -openSheet dossier
+              shot 04-phase -seedState plateau -openSheet phase
+              shot 05-records -seedState dossier -openSheet records
+              shot 06-cost -seedState midweek -openSheet cost
+              shot 07-onboarding -seedState empty
+              shot 90-iap-review-paywall -seedState midweek -openSheet paywall
+            done
+            xcrun simctl shutdown "$UDID" || true
+            xcrun simctl delete "$UDID" || true
+          }
+          capture 6.9 iPhone-16-Pro-Max
+          capture 6.5 iPhone-11-Pro-Max
+
+      - name: Check pixel sizes
+        run: |
+          set -euo pipefail
+          check() {
+            dir=$1 w=$2 h=$3
+            for f in "$dir"/*.png; do
+              got=$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {print $2}' | paste -sd x -)
+              [ "$got" = "${w}x${h}" ] || { echo "::error::$f is $got, want ${w}x${h}"; exit 1; }
+            done
+          }
+          for lang in tr en; do
+            check "shots/$lang/6.9" 1320 2868
+            check "shots/$lang/6.5" 1242 2688
+          done
+          find shots -name '*.png' | sort
+          {
+            echo '### App Store screenshots'
+            find shots -name '*.png' | sort | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appstore-screenshots
+          path: shots
+          if-no-files-found: error

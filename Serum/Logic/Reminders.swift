@@ -20,10 +20,10 @@ enum Reminders {
 
         var text: String {
             switch self {
-            case .on: return "Doz günü ve son flakon için bildirim açık."
-            case .off: return "Bildirimler kapalı. iPhone Ayarlar'dan Serum için açabilirsin."
-            case .notAsked: return "İlk doz kaydından sonra bildirim izni sorulur."
-            case .unavailable: return "Bu oturumda bildirimler devre dışı."
+            case .on: return String(localized: "Doz günü ve son flakon için bildirim açık.")
+            case .off: return String(localized: "Bildirimler kapalı. iPhone Ayarlar'dan Serum için açabilirsin.")
+            case .notAsked: return String(localized: "İlk doz kaydından sonra bildirim izni sorulur.")
+            case .unavailable: return String(localized: "Bu oturumda bildirimler devre dışı.")
             }
         }
     }
