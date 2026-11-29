@@ -15,6 +15,8 @@ struct CoreView: View {
     let hint: String
     let onLog: () -> Void
 
+    /// Kure icindeki yazi Dynamic Type ile buyur, ama kureden tasmasin diye sinirli.
+    @ScaledMetric(relativeTo: .title2) private var textScale: CGFloat = 1
     @State private var charge: Double = 0
     @State private var pulse = false
     @State private var logCount = 0
@@ -50,10 +52,17 @@ struct CoreView: View {
 
             VStack(spacing: 4) {
                 Text(label)
-                    .font(Theme.display(size * 0.133))
+                    .font(Theme.display(CoreView.labelSize(diameter: size, scale: textScale)))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                 Text(hint)
-                    .font(Theme.label(max(11, size * 0.043)))
+                    .font(Theme.label(CoreView.hintSize(diameter: size, scale: textScale)))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
             }
+            // Ic dairenin icinde kalir: kure capinin ~%62'si.
+            .frame(maxWidth: size * 0.62)
             .foregroundStyle(fill < 0.3 ? Color.white : Theme.onAccent)
         }
         .frame(width: size, height: size)
@@ -77,11 +86,24 @@ struct CoreView: View {
             }
         }
         .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("core")
         .accessibilityLabel(canLog ? "Dozu kaydet" : "\(label), \(hint)")
         .accessibilityHint(canLog ? String(localized: "Kaydetmek için basılı tut") : "")
         .accessibilityAddTraits(canLog ? .isButton : [])
         .accessibilityAction {
             if canLog { onLog() }
         }
+    }
+
+    /// Buyuk yazi carpani: etiket en fazla 1,5x, ipucu en fazla 1,8x buyur.
+    static let maxLabelScale: CGFloat = 1.5
+    static let maxHintScale: CGFloat = 1.8
+
+    static func labelSize(diameter: CGFloat, scale: CGFloat) -> CGFloat {
+        diameter * 0.133 * min(max(scale, 1), maxLabelScale)
+    }
+
+    static func hintSize(diameter: CGFloat, scale: CGFloat) -> CGFloat {
+        max(11, diameter * 0.043) * min(max(scale, 1), maxHintScale)
     }
 }

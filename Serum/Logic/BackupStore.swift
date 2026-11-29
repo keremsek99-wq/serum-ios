@@ -32,7 +32,8 @@ enum BackupStore {
             habits: habits.map { .init(date: $0.date, waterGlasses: $0.waterGlasses, proteinMarked: $0.proteinMarked) },
             boxes: boxes.map { .init(date: $0.date, doseText: $0.doseText, vialCount: $0.vialCount, dosesPerPen: $0.dosesPerPen, pricePaid: $0.pricePaid, medicationName: $0.medicationName) },
             answers: answers.map { .init(date: $0.date, questionID: $0.questionID, answer: $0.answer) },
-            sites: sites.map { .init(date: $0.date, site: $0.site) }
+            sites: sites.map { .init(date: $0.date, site: $0.site) },
+            currencyCode: Currency.current.rawValue
         )
     }
 
@@ -87,6 +88,8 @@ enum BackupStore {
             return false
         }
         SnapshotStore.clear()
+        // Eski yedekte para birimi yoksa TRY.
+        UserDefaults.standard.set(Currency(code: backup.currencyCode).rawValue, forKey: Currency.storageKey)
         return true
     }
 }

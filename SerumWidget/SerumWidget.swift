@@ -85,12 +85,12 @@ struct SerumWidgetView: View {
             }
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Text(drug?.name.isEmpty == false ? drug!.name : "Serum")
+                Text(drug?.name.isEmpty == false ? DrugName.display(drug!.name) : "Serum")
                     .font(.headline)
                 Text(String(localized: "Sonraki") + ": \(countdown) · \(levelText)")
                     .font(.caption)
                 if entry.snapshot.drugs.count > 1, let extra = entry.snapshot.drugs.dropFirst().first {
-                    Text("\(extra.name) \(extra.estimatedLevel(at: entry.date).map { Percent.text($0) } ?? "—")")
+                    Text("\(DrugName.display(extra.name)) \(extra.estimatedLevel(at: entry.date).map { Percent.text($0) } ?? "—")")
                         .font(.caption2)
                 }
                 if entry.snapshot.canLogFromWidget {
@@ -100,10 +100,10 @@ struct SerumWidgetView: View {
             }
         default:
             VStack(alignment: .leading, spacing: 6) {
-                Text(drug?.name.isEmpty == false ? (drug?.name ?? "Serum") : "Serum")
+                Text(drug?.name.isEmpty == false ? DrugName.display(drug?.name ?? "Serum") : "Serum")
                     .font(.headline)
                     .lineLimit(1)
-                Text(drug?.doseText ?? "")
+                Text(drug.map { DoseAmount.display($0.doseText) } ?? "")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(countdown)
@@ -113,7 +113,7 @@ struct SerumWidgetView: View {
                     .foregroundStyle(.secondary)
                 if entry.snapshot.drugs.count > 1 {
                     ForEach(Array(entry.snapshot.drugs.dropFirst().enumerated()), id: \.offset) { _, extra in
-                        Text("\(extra.name) · \(extra.estimatedLevel(at: entry.date).map { Percent.text($0) } ?? "—")")
+                        Text("\(DrugName.display(extra.name)) · \(extra.estimatedLevel(at: entry.date).map { Percent.text($0) } ?? "—")")
                             .font(.caption2)
                     }
                 }
