@@ -89,12 +89,19 @@ targets:
       - path: Resources/Localizable.xcstrings
     info:
       path: SerumWidget/Info.plist
+      # XcodeGen regenerates this file from `properties`; anything only in the
+      # committed file is lost. App Store upload requires CFBundleDisplayName.
+      properties:
+        CFBundleDisplayName: Serum
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum.widget
         # Set here, not via `entitlements: path:`. XcodeGen rewrites that file from
         # `properties` (empty), which silently dropped the widget's entitlements.
         CODE_SIGN_ENTITLEMENTS: SerumWidget/SerumWidget.entitlements
+        INFOPLIST_KEY_CFBundleDisplayName: Serum
         PRODUCT_BUNDLE_PACKAGE_TYPE: "XPC!"
         DEVELOPMENT_TEAM: Y2QMC43SDB
         CODE_SIGN_STYLE: Automatic
