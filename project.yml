@@ -60,7 +60,10 @@ targets:
     type: app-extension
     platform: iOS
     sources:
-      - SerumWidget
+      - path: SerumWidget
+        excludes:
+          - Info.plist
+          - SerumWidget.entitlements
       - Shared
       - path: Resources/Localizable.xcstrings
     info:
@@ -70,9 +73,11 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum.widget
+        PRODUCT_BUNDLE_PACKAGE_TYPE: "XPC!"
         DEVELOPMENT_TEAM: Y2QMC43SDB
         CODE_SIGN_STYLE: Automatic
-        GENERATE_INFOPLIST_FILE: NO
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: SerumWidget/Info.plist
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "8"
         SWIFT_VERSION: "5.9"
