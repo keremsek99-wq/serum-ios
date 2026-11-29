@@ -51,8 +51,15 @@ targets:
             /usr/libexec/PlistBuddy -c "Delete :NSExtension" "$PLIST" >/dev/null 2>&1 || true
             /usr/libexec/PlistBuddy -c "Add :NSExtension dict" "$PLIST"
             /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPointIdentifier string com.apple.widgetkit-extension" "$PLIST"
-            /usr/bin/codesign --force --sign - --preserve-metadata=entitlements --timestamp=none "$APPEX"
-            /usr/bin/codesign --force --sign - --preserve-metadata=entitlements --timestamp=none "${TARGET_BUILD_DIR}/${WRAPPER_NAME}"
+            # Editing the plist breaks the widget's signature. Re-sign it with the same
+            # identity Xcode uses for the app, or the archive fails ValidateEmbeddedBinary
+            # ("Embedded binary is not signed with the same certificate as the parent app").
+            # Ad-hoc ("-") only when no identity is set, e.g. simulator CI.
+            IDENTITY="${EXPANDED_CODE_SIGN_IDENTITY:--}"
+            /usr/bin/codesign --force --sign "$IDENTITY" --preserve-metadata=entitlements --timestamp=none "$APPEX"
+            if [ "$IDENTITY" = "-" ]; then
+              /usr/bin/codesign --force --sign - --preserve-metadata=entitlements --timestamp=none "${TARGET_BUILD_DIR}/${WRAPPER_NAME}"
+            fi
           fi
   SerumTests:
     type: bundle.unit-test
