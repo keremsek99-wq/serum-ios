@@ -9,6 +9,7 @@ struct RecordsView: View {
     var showsDismiss = true
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \DoseLog.date, order: .reverse) private var doses: [DoseLog]
     @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
     @Query(sort: \SupplyBox.date, order: .reverse) private var boxes: [SupplyBox]
@@ -253,6 +254,7 @@ struct RecordsView: View {
             .foregroundStyle(Theme.muted)
             .padding(.top, 24)
             .padding(.bottom, 8)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func row<Leading: View>(
@@ -263,12 +265,7 @@ struct RecordsView: View {
         onEdit: (() -> Void)? = nil,
         onDelete: @escaping () -> Void
     ) -> some View {
-        HStack(spacing: 10) {
-            leading()
-            Spacer(minLength: 4)
-            Text(value)
-                .serumText(14, weight: .semibold)
-                .lineLimit(1)
+        let actions = Group {
             if let editID, let onEdit {
                 Button("Düzelt", action: onEdit)
                     .serumText(14, weight: .semibold)
@@ -284,6 +281,27 @@ struct RecordsView: View {
             .foregroundStyle(Theme.danger)
             .frame(minWidth: 44, minHeight: 44)
             .accessibilityIdentifier("delete-\(id)")
+        }
+        let valueText = Text(value)
+            .serumText(14, weight: .semibold)
+        return Group {
+            if typeSize.isAccessibilitySize {
+                // Buyuk yazida tarih, deger ve dugmeler alt alta; yan yana sigmaz.
+                VStack(alignment: .leading, spacing: 6) {
+                    leading()
+                    valueText
+                    HStack(spacing: 16) { actions }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 8)
+            } else {
+                HStack(spacing: 10) {
+                    leading()
+                    Spacer(minLength: 4)
+                    valueText.lineLimit(1)
+                    actions
+                }
+            }
         }
         .padding(.leading, 12)
         .padding(.trailing, 6)

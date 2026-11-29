@@ -46,7 +46,7 @@ struct PhaseView: View {
                     .padding(.top, 10)
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(spacing: 8) {
+                AdaptiveStack(spacing: 8) {
                     ForEach(Phase.allCases) { item in
                         VStack(alignment: .leading, spacing: 14) {
                             Circle()

@@ -303,23 +303,28 @@ final class SerumUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["90,0 kg"].exists, "Ilk girilen deger yerini birakmali")
     }
 
-    /// En buyuk erisilebilirlik yazi boyutunda ana ekran ve kayitlar: Xcode erisilebilirlik denetimi.
-    /// Kirpilan metin ve Dynamic Type sorunlari testi bozar; diger bulgular kayda gecer.
+    /// En buyuk erisilebilirlik yazi boyutunda (AX5, EN) ana ekran, kayitlar ve maliyet:
+    /// Xcode erisilebilirlik denetimi. Kirpilan metin ve eksik etiket testi bozar; digerleri kayda gecer.
     func testLargestTextSizeAccessibilityAudit() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-seedState", "midweek",
-                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-        app.launch()
-        XCTAssertTrue(app.staticTexts["levelDisclaimer"].waitForExistence(timeout: 10) || app.scrollViews.firstMatch.exists)
         var report: [String] = []
-        try app.performAccessibilityAudit(for: [.dynamicType, .textClipped, .contrast, .sufficientElementDescription, .hitRegion]) { issue in
-            let line = "\(issue.auditType) · \(issue.compactDescription) · \(issue.element?.debugDescription.prefix(160) ?? "-")"
-            report.append(line)
-            print("AUDIT", line)
-            return true
+        for (seed, sheet) in [("midweek", ""), ("dossier", "records"), ("midweek", "cost")] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-seedState", seed,
+                                   "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+            if !sheet.isEmpty { app.launchArguments += ["-openSheet", sheet] }
+            app.launch()
+            sleep(2)
+            try app.performAccessibilityAudit(for: [.dynamicType, .textClipped, .contrast, .sufficientElementDescription, .hitRegion]) { issue in
+                let line = "\(seed)/\(sheet) · \(issue.auditType.rawValue) · \(issue.compactDescription) · \(issue.element?.label ?? "-")"
+                report.append(line)
+                print("AUDIT", line)
+                // Kirpilan metin ve tanimsiz oge gercek hatadir; testi bozar.
+                return !(issue.auditType == .textClipped || issue.auditType == .sufficientElementDescription)
+            }
+            app.terminate()
         }
         let attachment = XCTAttachment(string: report.joined(separator: "\n"))
-        attachment.name = "a11y-audit-home-AX5"
+        attachment.name = "a11y-audit-AX5"
         attachment.lifetime = .keepAlways
         add(attachment)
     }

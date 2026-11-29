@@ -216,6 +216,8 @@ struct HomeView: View {
             HStack {
                 Text("SERUM")
                     .serumDisplay(26)
+                    .lineLimit(1)
+                    .fixedSize()
                     .accessibilityAddTraits(.isHeader)
                     .kerning(3)
                 Spacer()

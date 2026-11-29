@@ -58,7 +58,7 @@ struct OnboardingView: View {
             Text(MedicalDisclaimer.banner)
                 .serumText(13)
                 .foregroundStyle(Theme.muted)
-                .lineLimit(4)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
                 .accessibilityLabel(MedicalDisclaimer.banner)
         }
