@@ -1,322 +1,411 @@
 {
   "sourceLanguage": "tr",
   "strings": {
-    "Bugün": {
+    "": {
+      "shouldTranslate": false
+    },
+    "\n\nKayıtlar bu telefonda kalır. Apple Sağlık isteğe bağlıdır ve yalnızca kilo içindir. Ayrıntı PRIVACY.md dosyasındadır.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bugün"
+            "value": "\n\nYour records stay on this phone. Apple Health is optional and only used for weight. Details are in PRIVACY.md."
           }
         }
       }
     },
-    "Doz günü.": {
+    "%@ %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dose day."
+            "value": "%@ %@"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Doz günü."
+            "state": "new",
+            "value": "%1$@ %2$@"
           }
         }
       }
     },
-    "Doz kaydı duruyor": {
+    "%@ Sıradaki: %@.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dose still unlogged"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doz kaydı duruyor"
+            "value": "%@ Next: %@."
           }
         }
       }
     },
-    "Doz yok": {
+    "%@ tahmini seviye %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No dose"
+            "value": "%@ estimated level %@"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Doz yok"
+            "state": "new",
+            "value": "%1$@ tahmini seviye %2$@"
           }
         }
       }
     },
-    "Dozu kaydet": {
+    "%@ · %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Log dose"
+            "value": "%@ · %@"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Dozu kaydet"
+            "state": "new",
+            "value": "%1$@ · %2$@"
           }
         }
       }
     },
-    "Geri al": {
+    "%@ · %lld": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Undo"
+            "value": "%@ · %lld"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Geri al"
+            "state": "new",
+            "value": "%1$@ · %2$lld"
           }
         }
       }
     },
-    "Gizlilik": {
+    "%@ · %lld doz": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privacy"
+            "value": "%@ · %lld doses"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Gizlilik"
+            "state": "new",
+            "value": "%1$@ · %2$lld doz"
           }
         }
       }
     },
-    "Hazırsın. Çekirdeğe basılı tutup kaydet.": {
+    "%@ · %lld kalem · %lld doz": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You're ready. Press and hold the core to log."
+            "value": "%@ · %lld pens · %lld doses"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Hazırsın. Çekirdeğe basılı tutup kaydet."
+            "state": "new",
+            "value": "%1$@ · %2$lld kalem · %3$lld doz"
           }
         }
       }
     },
-    "Kalem bitiyor": {
+    "%@, %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pen is running low"
+            "value": "%@, %@"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kalem bitiyor"
+            "state": "new",
+            "value": "%1$@, %2$@"
           }
         }
       }
     },
-    "Kalan doz bir veya daha az. Bu bir hatırlatma, doz önermez.": {
+    "%lld": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One dose or fewer left. This is a reminder, not dosing advice."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalan doz bir veya daha az. Bu bir hatırlatma, doz önermez."
+            "value": "%lld"
           }
         }
       }
     },
-    "Kayıt Serum+ ile": {
+    "%lld %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logging needs Serum+"
+            "value": "%lld %@"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kayıt Serum+ ile"
+            "state": "new",
+            "value": "%1$lld %2$@"
           }
         }
       }
     },
-    "Kaydet (geç)": {
+    "%lld DOZ KAYDEDİLDİ": {
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Log (late)"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kaydet (geç)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld DOSE LOGGED"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld DOSES LOGGED"
+                }
+              }
+            }
           }
         }
       }
     },
-    "Koşullar": {
+    "%lld GÜN": {
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terms"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koşullar"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld DAY"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld DAYS"
+                }
+              }
+            }
           }
         }
       }
     },
-    "Satın almaları geri yükle": {
+    "%lld cevap": {
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restore purchases"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Satın almaları geri yükle"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld answer"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld answers"
+                }
+              }
+            }
           }
         }
       }
     },
-    "Serum+ açıldı.": {
+    "%lld doz": {
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serum+ is on."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serum+ açıldı."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dose"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld doses"
+                }
+              }
+            }
           }
         }
       }
     },
-    "Silindi": {
+    "%lld doz yeter, yaklaşık %lld gün.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deleted"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Silindi"
+            "value": "Enough for %1$lld doses, about %2$lld days."
           }
         }
       }
     },
-    "Sonraki": {
+    "%lld gün": {
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sonraki"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days"
+                }
+              }
+            }
           }
         }
       }
     },
-    "Tahmini": {
+    "%lld kutu · doz başına %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estimated"
+            "value": "%lld boxes · %@ per dose"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Tahmini"
+            "state": "new",
+            "value": "%1$lld kutu · doz başına %2$@"
           }
         }
       }
     },
-    "Kayıt ücretsiz kalır.": {
+    "%lld · son %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logging stays free."
+            "value": "%lld · last %@"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kayıt ücretsiz kalır."
+            "state": "new",
+            "value": "%1$lld · son %2$@"
           }
         }
       }
     },
-    "Doz, seviye tahmini, hatırlatma, kilo, uyarılar ve yedek ücretsiz. Serum+ doktor PDF’inde sınır kaldırır, widget’tan doz kaydeder, içgörü açar ve birden fazla ilaç tutar.": {
+    "%lld. kutu · %@ · %lld %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dose logging, the level estimate, reminders, weight, warnings, and backup stay free. Serum+ removes the doctor PDF limit, logs a dose from the widget, unlocks insights, and keeps more than one drug."
+            "value": "Box %lld · %@ · %lld %@"
           }
         },
         "tr": {
           "stringUnit": {
+            "state": "new",
+            "value": "%1$lld. kutu · %2$@ · %3$lld %4$@"
+          }
+        }
+      }
+    },
+    "%lld/3": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
             "state": "translated",
-            "value": "Doz, seviye tahmini, hatırlatma, kilo, uyarılar ve yedek ücretsiz. Serum+ doktor PDF’inde sınır kaldırır, widget’tan doz kaydeder, içgörü açar ve birden fazla ilaç tutar."
+            "value": "%lld/3"
+          }
+        }
+      }
+    },
+    "APPLE SAĞLIK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APPLE HEALTH"
+          }
+        }
+      }
+    },
+    "AYARLAR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SETTINGS"
+          }
+        }
+      }
+    },
+    "Adı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "App Store ürünleri bu oturumda yüklenemedi. Fiyatlar planlanan liste fiyatıdır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store products could not be loaded this session. Prices shown are the planned list prices."
+          }
+        }
+      }
+    },
+    "Apple Sağlık": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health"
+          }
+        }
+      }
+    },
+    "Apple Sağlık’tan kilo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight from Apple Health"
+          }
+        }
+      }
+    },
+    "Aralık %lld gün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every %lld days"
           }
         }
       }
@@ -337,6 +426,146 @@
         }
       }
     },
+    "Ayarlar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Aylık": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly"
+          }
+        }
+      }
+    },
+    "BAŞKA İLAÇ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ANOTHER MEDICINE"
+          }
+        }
+      }
+    },
+    "BAŞLANGIÇ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "START"
+          }
+        }
+      }
+    },
+    "BELİRTİ · 28 GÜN": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SYMPTOMS · 28 DAYS"
+          }
+        }
+      }
+    },
+    "BUGÜNE KADAR HARCANAN": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPENT SO FAR"
+          }
+        }
+      }
+    },
+    "BUGÜNÜN SORUSU": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TODAY’S QUESTION"
+          }
+        }
+      }
+    },
+    "BULANTI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAUSEA"
+          }
+        }
+      }
+    },
+    "Basılı tut": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press and hold"
+          }
+        }
+      }
+    },
+    "Başka ilaç ekle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add another medicine"
+          }
+        }
+      }
+    },
+    "Başlangıç": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "Belirti diske yazılamadı. Tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save the symptom. Try again."
+          }
+        }
+      }
+    },
+    "Belirti, dozdan 2 gün içinde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symptoms within 2 days of a dose"
+          }
+        }
+      }
+    },
+    "Bildirimler kapalı. iPhone Ayarlar'dan Serum için açabilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off. You can turn them on for Serum in iPhone Settings."
+          }
+        }
+      }
+    },
     "Bu bir hatırlatma. Serum doz önermez.": {
       "localizations": {
         "en": {
@@ -353,18 +582,1520 @@
         }
       }
     },
-    "gün": {
+    "Bu ilacı kullan": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "days"
+            "value": "Use this medicine"
+          }
+        }
+      }
+    },
+    "Bu kayıt silinsin mi?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this entry?"
+          }
+        }
+      }
+    },
+    "Bu oturumda bildirimler devre dışı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are unavailable in this session."
+          }
+        }
+      }
+    },
+    "Bu sayfa tıbbi değerlendirme değildir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This page is not a medical assessment."
+          }
+        }
+      }
+    },
+    "Bu yüzde, ilacın yarılanma ömrüne göre yapılan kaba bir tahmindir. Emilim süresini hesaba katmaz. Tıbbi ölçüm değildir; doz kararı için kullanma.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This percentage is a rough estimate based on the medicine’s half-life. It ignores absorption time. It is not a medical measurement; don’t use it to decide on a dose."
+          }
+        }
+      }
+    },
+    "Bugün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "gün"
+            "value": "Bugün"
+          }
+        }
+      }
+    },
+    "Bugün kaç kilosun?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What do you weigh today?"
+          }
+        }
+      }
+    },
+    "Bugünün sorusu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s question"
+          }
+        }
+      }
+    },
+    "Bulantı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nausea"
+          }
+        }
+      }
+    },
+    "Bulantı var mı?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any nausea?"
+          }
+        }
+      }
+    },
+    "BÖLÜM %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CHAPTER %lld"
+          }
+        }
+      }
+    },
+    "Bölge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site"
+          }
+        }
+      }
+    },
+    "Bölge seçmek zorunlu değil. Seçersen bir sonraki dozda sırayı hatırlatır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choosing a site is optional. If you pick one, Serum reminds you of the rotation next time."
+          }
+        }
+      }
+    },
+    "CSV olarak dışa aktar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export as CSV"
+          }
+        }
+      }
+    },
+    "CSV paylaş": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share CSV"
+          }
+        }
+      }
+    },
+    "Cevap diske yazılamadı. Tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save the answer. Try again."
+          }
+        }
+      }
+    },
+    "DENGE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAINTENANCE"
+          }
+        }
+      }
+    },
+    "DOSYA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SUMMARY"
+          }
+        }
+      }
+    },
+    "DOZ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOSE"
+          }
+        }
+      }
+    },
+    "DOZ GÜNÜ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOSE DAY"
+          }
+        }
+      }
+    },
+    "DOZLAR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOSES"
+          }
+        }
+      }
+    },
+    "Denge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenance"
+          }
+        }
+      }
+    },
+    "Denge evresi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenance phase"
+          }
+        }
+      }
+    },
+    "Depo dosyasını dışa aktar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export the data file"
+          }
+        }
+      }
+    },
+    "Depoyu sıfırla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset the data store"
+          }
+        }
+      }
+    },
+    "Devam": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "Değişiklik diske yazılamadı. Tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save the change. Try again."
+          }
+        }
+      }
+    },
+    "Doktor dosyası": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doctor summary"
+          }
+        }
+      }
+    },
+    "Dosya bu telefonda üretilir. Bir yere göndermek senin paylaşımın.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is made on this phone. Sending it anywhere is your choice."
+          }
+        }
+      }
+    },
+    "Dosya seçilemedi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t pick the file."
+          }
+        }
+      }
+    },
+    "Doz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose"
+          }
+        }
+      }
+    },
+    "Doz (örnek: 5 mg)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose (e.g. 5 mg)"
+          }
+        }
+      }
+    },
+    "Doz günü": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose day"
+          }
+        }
+      }
+    },
+    "Doz günü sabah 09:00’da haber verilir. İstersen Apple Sağlık’tan kilonu da okuruz. İkisi de sonra Ayarlar’dan kapatılır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You get a reminder at 09:00 on dose day. If you like, Serum can also read your weight from Apple Health. Both can be turned off later in Settings."
+          }
+        }
+      }
+    },
+    "Doz günü ve son flakon için bildirim açık.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are on for dose day and the last pen."
+          }
+        }
+      }
+    },
+    "Doz günü.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose day."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doz günü."
+          }
+        }
+      }
+    },
+    "Doz günü. Hazırsın.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose day. You’re ready."
+          }
+        }
+      }
+    },
+    "Doz kaydı duruyor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose still unlogged"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doz kaydı duruyor"
+          }
+        }
+      }
+    },
+    "Doz ve başlangıç": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose and start"
+          }
+        }
+      }
+    },
+    "Doz yok": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No dose"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doz yok"
+          }
+        }
+      }
+    },
+    "Doz öncesi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before the dose"
+          }
+        }
+      }
+    },
+    "Doz, seviye tahmini, hatırlatma, kilo, uyarılar ve yedek ücretsiz. Serum+ doktor PDF’inde sınır kaldırır, widget’tan doz kaydeder, içgörü açar ve birden fazla ilaç tutar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose logging, the level estimate, reminders, weight, warnings, and backup stay free. Serum+ removes the doctor PDF limit, logs a dose from the widget, unlocks insights, and keeps more than one drug."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doz, seviye tahmini, hatırlatma, kilo, uyarılar ve yedek ücretsiz. Serum+ doktor PDF’inde sınır kaldırır, widget’tan doz kaydeder, içgörü açar ve birden fazla ilaç tutar."
+          }
+        }
+      }
+    },
+    "Dozdan sonraki %lld. gün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %lld after the dose"
+          }
+        }
+      }
+    },
+    "Dozu güncelle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update dose"
+          }
+        }
+      }
+    },
+    "Dozu kaydet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log dose"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dozu kaydet"
+          }
+        }
+      }
+    },
+    "Dün yaptım": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I took it yesterday"
+          }
+        }
+      }
+    },
+    "Dünkü doz %@ olarak kaydedilsin mi?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log yesterday’s dose as %@?"
+          }
+        }
+      }
+    },
+    "Dünkü dozu kaydet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log yesterday’s dose"
+          }
+        }
+      }
+    },
+    "Düzelt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "Düzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consistency"
+          }
+        }
+      }
+    },
+    "EVRE %lld · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PHASE %lld · %@"
+          }
+        }
+      }
+    },
+    "Enjeksiyon bölgesi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Injection site"
+          }
+        }
+      }
+    },
+    "Evre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phase"
+          }
+        }
+      }
+    },
+    "Evre ayrıntısı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phase details"
+          }
+        }
+      }
+    },
+    "Eşleşen ilaç yok.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching medicine."
+          }
+        }
+      }
+    },
+    "Fiyatı sen girersin. Serum fiyat veya doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You enter the price. Serum does not suggest prices or doses."
+          }
+        }
+      }
+    },
+    "Geri al": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri al"
+          }
+        }
+      }
+    },
+    "Geri yükleme başarısız.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore failed."
+          }
+        }
+      }
+    },
+    "Geri yüklenecek satın alma yok.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No purchases to restore."
+          }
+        }
+      }
+    },
+    "Geç dozu kaydet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log late dose"
+          }
+        }
+      }
+    },
+    "Geçmiş": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History"
+          }
+        }
+      }
+    },
+    "Gizlilik": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizlilik"
+          }
+        }
+      }
+    },
+    "Gizlilik: hesap yok, izleme yok. Kayıtlar bu telefonda durur. Tam metin PRIVACY.md dosyasındadır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy: no account, no tracking. Your records stay on this phone. The full text is in PRIVACY.md."
+          }
+        }
+      }
+    },
+    "GÜNLÜK CEVAPLAR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DAILY ANSWERS"
+          }
+        }
+      }
+    },
+    "Günde tek soru. Soru, son dozdan geçen güne göre değişir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One question a day. It changes with the days since your last dose."
+          }
+        }
+      }
+    },
+    "Günde tek tartı tutulur; bugün tekrar girersen öncekinin yerini alır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One weigh-in per day is kept; entering another today replaces the earlier one."
+          }
+        }
+      }
+    },
+    "Hafta ortası": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midweek"
+          }
+        }
+      }
+    },
+    "Haftalık ortalama": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly average"
+          }
+        }
+      }
+    },
+    "Harcamayı dosyaya ekle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add spending to the summary"
+          }
+        }
+      }
+    },
+    "Hastanın kendi kayıtlarından üretilmiştir. Tıbbi değerlendirme içermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generated from the patient’s own records. Contains no medical assessment."
+          }
+        }
+      }
+    },
+    "Hastanın ödediği toplam": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total paid by the patient"
+          }
+        }
+      }
+    },
+    "Hatırlatma": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder"
+          }
+        }
+      }
+    },
+    "Hazırsın. Çekirdeğe basılı tutup kaydet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're ready. Press and hold the core to log."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazırsın. Çekirdeğe basılı tutup kaydet."
+          }
+        }
+      }
+    },
+    "Hedef artık kilo vermek değil, korumak. Çekirdek haftalık dengeyi gösterir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The goal is now keeping weight off, not losing more. The core shows your weekly balance."
+          }
+        }
+      }
+    },
+    "Hedef kiloya ulaştıysan veya doktorun idame dedi ise aç. Diğer evreler kayıtlarından kendiliğinden belirlenir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on if you reached your goal weight or your doctor said maintenance. Other phases are set automatically from your records."
+          }
+        }
+      }
+    },
+    "Hedef yok. Yalnızca bugün işaretlediğini tutar. Tıbbi tavsiye değildir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No targets. It only keeps what you mark today. Not medical advice."
+          }
+        }
+      }
+    },
+    "Henüz belirti notu yok.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No symptom notes yet."
+          }
+        }
+      }
+    },
+    "Henüz ilaç yok": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No medicine yet"
+          }
+        }
+      }
+    },
+    "Henüz kayıt yok. Bugün sekmesinden doz veya kilo ekle.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No records yet. Add a dose or weight from the Today tab."
+          }
+        }
+      }
+    },
+    "Henüz tartı yok. Bugün sekmesinden ekleyebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No weigh-ins yet. You can add one from the Today tab."
+          }
+        }
+      }
+    },
+    "Her şeyi sil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete everything"
+          }
+        }
+      }
+    },
+    "JSON paylaş": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share JSON"
+          }
+        }
+      }
+    },
+    "KALAN STOK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STOCK LEFT"
+          }
+        }
+      }
+    },
+    "KAYITLAR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RECORDS"
+          }
+        }
+      }
+    },
+    "KUTU EKLE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ADD BOX"
+          }
+        }
+      }
+    },
+    "KUTULAR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BOXES"
+          }
+        }
+      }
+    },
+    "Kalan doz bir veya daha az. Bu bir hatırlatma, doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One dose or fewer left. This is a reminder, not dosing advice."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalan doz bir veya daha az. Bu bir hatırlatma, doz önermez."
+          }
+        }
+      }
+    },
+    "Kalem bitiyor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pen is running low"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalem bitiyor"
+          }
+        }
+      }
+    },
+    "Kalem sayısı %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pens: %lld"
+          }
+        }
+      }
+    },
+    "Kalemde %lld doz": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dose per pen"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld doses per pen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Kapat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "Kaydedildi · Geri al": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved · Undo"
+          }
+        }
+      }
+    },
+    "Kaydedildi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved."
+          }
+        }
+      }
+    },
+    "Kaydedildi. Bugünlük bu kadar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved. That’s it for today."
+          }
+        }
+      }
+    },
+    "Kaydedilemedi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save"
+          }
+        }
+      }
+    },
+    "Kaydet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Kaydet (geç)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log (late)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydet (geç)"
+          }
+        }
+      }
+    },
+    "Kaydetmek için basılı tut": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press and hold to log"
+          }
+        }
+      }
+    },
+    "Kaydı sil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete entry"
+          }
+        }
+      }
+    },
+    "Kayıt Serum+ ile": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logging needs Serum+"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıt Serum+ ile"
+          }
+        }
+      }
+    },
+    "Kayıt diske yazılamadı. Tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save the entry. Try again."
+          }
+        }
+      }
+    },
+    "Kayıt yok": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entries"
+          }
+        }
+      }
+    },
+    "Kayıt ücretsiz kalır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logging stays free."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıt ücretsiz kalır."
+          }
+        }
+      }
+    },
+    "Kayıtlar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records"
+          }
+        }
+      }
+    },
+    "Kayıtların telefonda duruyor olabilir, ama uygulama şu an okuyamıyor. Önce dosyayı dışa aktar, sonra sıfırla.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your records may still be on the phone, but the app can’t read them right now. Export the file first, then reset."
+          }
+        }
+      }
+    },
+    "Kendi kayıtların": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your own records"
+          }
+        }
+      }
+    },
+    "Kilo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight"
+          }
+        }
+      }
+    },
+    "Kilo (örnek: 90,3)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight (e.g. 90.3)"
+          }
+        }
+      }
+    },
+    "Kilo ekle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add weight"
+          }
+        }
+      }
+    },
+    "Kilo grafiği": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight chart"
+          }
+        }
+      }
+    },
+    "Kilo okuma ve yazma. Kapalıyken Serum tek başına çalışır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads and writes weight. When off, Serum works on its own."
+          }
+        }
+      }
+    },
+    "Kilo son 3 haftada dar bir aralıkta. Bu bir evre, hata değil. Doz kararı doktorunla.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your weight has stayed in a narrow range for 3 weeks. This is a phase, not a failure. Dose decisions are for you and your doctor."
+          }
+        }
+      }
+    },
+    "Kilo ve ilaç adını gizle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide weight and medicine name"
+          }
+        }
+      }
+    },
+    "Koşullar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koşullar"
+          }
+        }
+      }
+    },
+    "Kurulum diske yazılamadı. Tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save the setup. Try again."
+          }
+        }
+      }
+    },
+    "Kutu bitti. Yeni kutu şimdi gerekli.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The box is empty. You need a new box now."
+          }
+        }
+      }
+    },
+    "Kutu diske yazılamadı. Tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save the box. Try again."
+          }
+        }
+      }
+    },
+    "Kutuyu kaydet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save box"
+          }
+        }
+      }
+    },
+    "KİLO": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WEIGHT"
+          }
+        }
+      }
+    },
+    "MALİYET VE STOK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COST AND STOCK"
+          }
+        }
+      }
+    },
+    "Ne hissediyorsun?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do you feel?"
+          }
+        }
+      }
+    },
+    "Ne kullanıyorsun?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What are you taking?"
+          }
+        }
+      }
+    },
+    "PDF hazırla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare PDF"
+          }
+        }
+      }
+    },
+    "PDF olarak paylaş": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share as PDF"
+          }
+        }
+      }
+    },
+    "PLATO": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PLATEAU"
+          }
+        }
+      }
+    },
+    "Planlanan gün geçti.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The planned day has passed."
+          }
+        }
+      }
+    },
+    "Plato": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plateau"
+          }
+        }
+      }
+    },
+    "Protein alındı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protein done"
+          }
+        }
+      }
+    },
+    "SERUM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SERUM"
+          }
+        }
+      }
+    },
+    "SERUM+": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SERUM+"
+          }
+        }
+      }
+    },
+    "SEVİYE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LEVEL"
+          }
+        }
+      }
+    },
+    "SON 28 GÜN": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LAST 28 DAYS"
+          }
+        }
+      }
+    },
+    "SONRAKİ DOZ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEXT DOSE"
+          }
+        }
+      }
+    },
+    "STOK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STOCK"
+          }
+        }
+      }
+    },
+    "SU VE PROTEİN": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WATER AND PROTEIN"
+          }
+        }
+      }
+    },
+    "Satın alma beklemede.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase pending."
+          }
+        }
+      }
+    },
+    "Satın alma doğrulanamadı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase couldn’t be verified."
+          }
+        }
+      }
+    },
+    "Satın alma tamamlanamadı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase couldn’t be completed."
+          }
+        }
+      }
+    },
+    "Satın almalar geri yüklendi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases restored."
+          }
+        }
+      }
+    },
+    "Satın almaları geri yükle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore purchases"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın almaları geri yükle"
+          }
+        }
+      }
+    },
+    "Sağlık izni iste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for Health access"
           }
         }
       }
@@ -385,6 +2116,332 @@
         }
       }
     },
+    "Serum %@ (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum %@ (%@)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Serum %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Serum artı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum plus"
+          }
+        }
+      }
+    },
+    "Serum bir kayıt aracıdır; doz önermez, hesap yapmaz, teşhis veya tedavi sağlamaz. Doz ve tedavi kararları için doktorunla görüş. Veri bu telefonda kalır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum is a logging tool. It does not recommend or calculate doses and does not diagnose or treat. Talk to your doctor about dose and treatment decisions. Your data stays on this phone."
+          }
+        }
+      }
+    },
+    "Serum bunu yorumlamaz. Şiddetli bir belirti varsa doktoruna sor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum doesn’t interpret this. If a symptom is severe, ask your doctor."
+          }
+        }
+      }
+    },
+    "Serum depo dosyası": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum data file"
+          }
+        }
+      }
+    },
+    "Serum doz önermez. Doktorunun söylediği dozu yaz. Bugünden sonraki kayıtlar bu dozla tutulur. Dün yaptım, değişiklikten önceki dozu kullanır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum does not recommend doses. Enter the dose your doctor gave you. Entries from today on use this dose. “I took it yesterday” uses the dose before the change."
+          }
+        }
+      }
+    },
+    "Serum kayıtları": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum records"
+          }
+        }
+      }
+    },
+    "Serum tedavi özeti": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum treatment summary"
+          }
+        }
+      }
+    },
+    "Serum yedeği": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum backup"
+          }
+        }
+      }
+    },
+    "Serum · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum · %@"
+          }
+        }
+      }
+    },
+    "Serum+": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum+"
+          }
+        }
+      }
+    },
+    "Serum+ açık": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum+ active"
+          }
+        }
+      }
+    },
+    "Serum+ açık.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum+ is active."
+          }
+        }
+      }
+    },
+    "Serum+ açıldı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum+ unlocked."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum+ açıldı."
+          }
+        }
+      }
+    },
+    "Serum+ deneme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum+ trial"
+          }
+        }
+      }
+    },
+    "Serum+ ilk doz kaydından sonra açılır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum+ becomes available after your first logged dose."
+          }
+        }
+      }
+    },
+    "Serum, kilo kayıtlarını Apple Sağlık’tan okuyup grafiğe ekleyebilir ve senin Serum’a girdiğin kiloyu Sağlık’a yazabilir. Tahmini seviye yazılmaz. Veri reklam veya analiz için kullanılmaz ve iCloud’a gönderilmez. İzin vermezsen uygulama eksiksiz çalışır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum can read your weight from Apple Health for the chart and write the weight you enter in Serum to Health. The estimated level is never written. Data is not used for ads or analytics and is not sent to iCloud. If you decline, the app works fully."
+          }
+        }
+      }
+    },
+    "Seviye düşüyor. %lld gün kaldı.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Level dropping. %lld day left."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Level dropping. %lld days left."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Seviye tahmini, tıbbi ölçüm değildir. Emilim süresini hesaba katmaz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The level is an estimate, not a medical measurement. It ignores absorption time."
+          }
+        }
+      }
+    },
+    "Seviye tahmini, tıbbi ölçüm değildir. Geçmiş doz kayıtlarının adı değişmez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The level is an estimate, not a medical measurement. Past dose entries keep their name."
+          }
+        }
+      }
+    },
+    "Seçili ilaç %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected medicine %@"
+          }
+        }
+      }
+    },
+    "Seçme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        }
+      }
+    },
+    "Sil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Silindi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silindi"
+          }
+        }
+      }
+    },
+    "Son %@. Yeni kutuyu bu hafta al.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last %@. Get a new box this week."
+          }
+        }
+      }
+    },
+    "Son bölge %@. Sıradaki: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last site: %@. Next: %@."
+          }
+        }
+      }
+    },
+    "Son doz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last dose"
+          }
+        }
+      }
+    },
+    "Son dozu da kaydet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also log the last dose"
+          }
+        }
+      }
+    },
+    "Sonraki": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki"
+          }
+        }
+      }
+    },
     "Sonraki doz, son doz ve tahmini seviye.": {
       "localizations": {
         "en": {
@@ -397,6 +2454,904 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sonraki doz, son doz ve tahmini seviye."
+          }
+        }
+      }
+    },
+    "Sonraki doza": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until next dose"
+          }
+        }
+      }
+    },
+    "Stok": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stock"
+          }
+        }
+      }
+    },
+    "Stok ve maliyet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stock and cost"
+          }
+        }
+      }
+    },
+    "Su": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water"
+          }
+        }
+      }
+    },
+    "Su bardak sayısı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glasses of water"
+          }
+        }
+      }
+    },
+    "Su ve protein": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water and protein"
+          }
+        }
+      }
+    },
+    "Su: %lld bardak": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Water: %lld glass"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Water: %lld glasses"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "SÜRÜYOR.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ONGOING."
+          }
+        }
+      }
+    },
+    "Süre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration"
+          }
+        }
+      }
+    },
+    "Sıfırla ve baştan başla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset and start over"
+          }
+        }
+      }
+    },
+    "TAHMİNİ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESTIMATED"
+          }
+        }
+      }
+    },
+    "TAKİP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRACK"
+          }
+        }
+      }
+    },
+    "TARTILAR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WEIGH-INS"
+          }
+        }
+      }
+    },
+    "TEDAVİ ÖZETİ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TREATMENT SUMMARY"
+          }
+        }
+      }
+    },
+    "Tahmini": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahmini"
+          }
+        }
+      }
+    },
+    "Tahmini seviye": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated level"
+          }
+        }
+      }
+    },
+    "Takip": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track"
+          }
+        }
+      }
+    },
+    "Tamam": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Tarih": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "Tarihi veya değeri düzelt, yanlış kaydı sil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix the date or value, or delete a wrong entry."
+          }
+        }
+      }
+    },
+    "Tartı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weigh-in"
+          }
+        }
+      }
+    },
+    "Tedavi yerine oturdu. Kilo ve yan etki her doz basamağında ayrı izlenir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treatment has settled in. Weight and side effects are tracked separately for each dose step."
+          }
+        }
+      }
+    },
+    "Tipik dozlar. Dokunursan bugünkü doz metni güncellenir. Serum doz önermez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typical doses. Tapping one updates today’s dose text. Serum does not recommend doses."
+          }
+        }
+      }
+    },
+    "Toplam": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        }
+      }
+    },
+    "Tüm kayıtlar silinir ve geri alınamaz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All records will be deleted. This can’t be undone."
+          }
+        }
+      }
+    },
+    "Tüm kayıtlar ve kurulum silinir. Geri alınamaz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All records and setup will be deleted. This can’t be undone."
+          }
+        }
+      }
+    },
+    "Tüm veriyi sil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all data"
+          }
+        }
+      }
+    },
+    "Tıbbi uyarı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medical notice"
+          }
+        }
+      }
+    },
+    "Vazgeç": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Veri deposu açılamadı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t open the data store"
+          }
+        }
+      }
+    },
+    "Veri yalnızca bu telefonda. Silince geri getirilemez; önce doktor dosyasını PDF olarak alabilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data lives only on this phone. Once deleted it can’t be recovered; you can save the doctor summary as a PDF first."
+          }
+        }
+      }
+    },
+    "Verilen kilo başına %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per kg lost"
+          }
+        }
+      }
+    },
+    "YAN ETKİ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIDE EFFECT"
+          }
+        }
+      }
+    },
+    "YAN ETKİLER": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SIDE EFFECTS"
+          }
+        }
+      }
+    },
+    "Yalnızca kilo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight only"
+          }
+        }
+      }
+    },
+    "Yalnızca kilo. Tahmini seviye Sağlık’a yazılmaz. Veri iCloud’a gitmez. İzin verilmezse uygulama normal çalışır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight only. The estimated level is not written to Health. Data does not go to iCloud. If you decline, the app works normally."
+          }
+        }
+      }
+    },
+    "Yan etki": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Side effect"
+          }
+        }
+      }
+    },
+    "Yarılanma ömrü": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half-life"
+          }
+        }
+      }
+    },
+    "Yarılanma ömrü boşsa seviye tahmini gizlenir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the half-life is empty, the level estimate is hidden."
+          }
+        }
+      }
+    },
+    "Yarılanma ömrü, gün (isteğe bağlı)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half-life, days (optional)"
+          }
+        }
+      }
+    },
+    "Yarın doz günü.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose day is tomorrow."
+          }
+        }
+      }
+    },
+    "Yedek geri yüklendi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup restored."
+          }
+        }
+      }
+    },
+    "Yedek okunamadı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read the backup."
+          }
+        }
+      }
+    },
+    "Yedek yazılamadı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t write the backup."
+          }
+        }
+      }
+    },
+    "Yedeği dışa aktar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export backup"
+          }
+        }
+      }
+    },
+    "Yedeği geri yükle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore backup"
+          }
+        }
+      }
+    },
+    "Yeni değer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New value"
+          }
+        }
+      }
+    },
+    "Yeni doz (örnek: 7,5 mg)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New dose (e.g. 7.5 mg)"
+          }
+        }
+      }
+    },
+    "Yok": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "Yoldasın. %lld gün kaldı.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "On track. %lld day left."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "On track. %lld days left."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "YÜKSELİŞ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RISE"
+          }
+        }
+      }
+    },
+    "Yükseliş": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rise"
+          }
+        }
+      }
+    },
+    "Yıllık": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly"
+          }
+        }
+      }
+    },
+    "gün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "days"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gün"
+          }
+        }
+      }
+    },
+    "tahmini, tıbbi ölçüm değildir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "an estimate, not a medical measurement"
+          }
+        }
+      }
+    },
+    "Çekirdeği başlat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the core"
+          }
+        }
+      }
+    },
+    "Ödenen tutar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount paid"
+          }
+        }
+      }
+    },
+    "Ödenen tutar (TL)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount paid (TRY)"
+          }
+        }
+      }
+    },
+    "Ömür boyu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifetime"
+          }
+        }
+      }
+    },
+    "İLAÇ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MEDICINE"
+          }
+        }
+      }
+    },
+    "İkinci ilaç için önce bir doz kaydet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log a dose first to add a second medicine."
+          }
+        }
+      }
+    },
+    "İkinci tartıdan sonra grafik görünür.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The chart appears after your second weigh-in."
+          }
+        }
+      }
+    },
+    "İlacı değiştir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change medicine"
+          }
+        }
+      }
+    },
+    "İlaç": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medicine"
+          }
+        }
+      }
+    },
+    "İlaç %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medicine %@"
+          }
+        }
+      }
+    },
+    "İlaç adı gizli": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medicine name hidden"
+          }
+        }
+      }
+    },
+    "İlaç ara": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search medicines"
+          }
+        }
+      }
+    },
+    "İlaç diske yazılamadı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save the medicine."
+          }
+        }
+      }
+    },
+    "İlaç diske yazılamadı. Tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save the medicine. Try again."
+          }
+        }
+      }
+    },
+    "İlaç listesini açar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the medicine list"
+          }
+        }
+      }
+    },
+    "İlaç veya molekül ara": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search medicine or molecule"
+          }
+        }
+      }
+    },
+    "İlk doz kaydından sonra bildirim izni sorulur.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum asks for notification permission after your first logged dose."
+          }
+        }
+      }
+    },
+    "İlk doz kaydından sonra içgörü açılır. Bu bir satın alma ekranı değildir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insights open after your first logged dose. This is not a purchase screen."
+          }
+        }
+      }
+    },
+    "İlk dozlar. Vücut alışıyor. Günlük soru yan etkiye odaklanır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First doses. Your body is adjusting. The daily question focuses on side effects."
+          }
+        }
+      }
+    },
+    "İlk kayıttan beri · %lld tartı": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Since first entry · %lld weigh-in"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Since first entry · %lld weigh-ins"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "İzin iste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask permission"
+          }
+        }
+      }
+    },
+    "İzin verilmedi. Serum kayıtlara kendi içinde devam eder.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permission not granted. Serum keeps your records on its own."
+          }
+        }
+      }
+    },
+    "İÇGÖRÜ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INSIGHTS"
+          }
+        }
+      }
+    },
+    "İçgörü Serum+ ile açılır. Doz kaydı ve seviye tahmini ücretsiz kalır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insights come with Serum+. Dose logging and the level estimate stay free."
+          }
+        }
+      }
+    },
+    "İçgörüler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insights"
+          }
+        }
+      }
+    },
+    "İşaret diske yazılamadı. Tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save the mark. Try again."
+          }
+        }
+      }
+    },
+    "İştahın nasıl?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How is your appetite?"
+          }
+        }
+      }
+    },
+    "Şu an: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now: %@"
+          }
+        }
+      }
+    },
+    "Şu anki doz: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current dose: %@"
+          }
+        }
+      }
+    },
+    "ŞİDDET": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SEVERITY"
           }
         }
       }

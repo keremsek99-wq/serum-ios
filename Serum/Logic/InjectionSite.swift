@@ -18,8 +18,8 @@ enum InjectionSite: String, CaseIterable, Identifiable {
 
     static func hint(after previous: String?) -> String {
         guard let previous, !previous.isEmpty, let upcoming = next(after: previous) else {
-            return "Bölge seçmek zorunlu değil. Seçersen bir sonraki dozda sırayı hatırlatır."
+            return String(localized: "Bölge seçmek zorunlu değil. Seçersen bir sonraki dozda sırayı hatırlatır.")
         }
-        return "Son bölge \(previous). Sıradaki: \(upcoming.rawValue)."
+        return String(localized: "Son bölge \(previous). Sıradaki: \(upcoming.rawValue).")
     }
 }

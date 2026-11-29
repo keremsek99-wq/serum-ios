@@ -33,20 +33,20 @@ final class PlusEntitlement: ObservableObject {
             case .success(let verification):
                 if case .verified(let transaction) = verification {
                     purchased = true
-                    lastMessage = "Serum+ açıldı."
+                    lastMessage = String(localized: "Serum+ açıldı.")
                     await transaction.finish()
                 } else {
-                    lastMessage = "Satın alma doğrulanamadı."
+                    lastMessage = String(localized: "Satın alma doğrulanamadı.")
                 }
             case .userCancelled:
                 lastMessage = nil
             case .pending:
-                lastMessage = "Satın alma beklemede."
+                lastMessage = String(localized: "Satın alma beklemede.")
             @unknown default:
                 lastMessage = nil
             }
         } catch {
-            lastMessage = "Satın alma tamamlanamadı."
+            lastMessage = String(localized: "Satın alma tamamlanamadı.")
         }
     }
 
@@ -54,9 +54,9 @@ final class PlusEntitlement: ObservableObject {
         do {
             try await AppStore.sync()
             purchased = await hasEntitlement()
-            lastMessage = purchased ? "Satın almalar geri yüklendi." : "Geri yüklenecek satın alma yok."
+            lastMessage = purchased ? String(localized: "Satın almalar geri yüklendi.") : String(localized: "Geri yüklenecek satın alma yok.")
         } catch {
-            lastMessage = "Geri yükleme başarısız."
+            lastMessage = String(localized: "Geri yükleme başarısız.")
         }
     }
 

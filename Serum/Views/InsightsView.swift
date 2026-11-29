@@ -62,12 +62,12 @@ struct InsightsView: View {
         let adherence = Insights.adherence(doseDates: ownDoses.map(\.date), intervalDays: medication.intervalDays, now: .now)
         return VStack(alignment: .leading, spacing: 12) {
             if let weekly {
-                row("Haftalık ortalama", Weight.kg(weekly, signed: true))
+                row(String(localized: "Haftalık ortalama"), Weight.kg(weekly, signed: true))
             }
             if let adherence {
-                row("Düzen", "%\(Int((adherence * 100).rounded()))")
+                row(String(localized: "Düzen"), "%\(Int((adherence * 100).rounded()))")
             }
-            row("Belirti, dozdan 2 gün içinde", "\(split.near)")
+            row(String(localized: "Belirti, dozdan 2 gün içinde"), "\(split.near)")
             row("Belirti, daha sonra", "\(split.far)")
             ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
                 row(step.doseText, step.weightChange.map { Weight.kg($0, signed: true) } ?? "\(step.doseCount) doz")

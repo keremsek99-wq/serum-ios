@@ -37,11 +37,11 @@ enum Stock {
     static func reminder(remaining: Int, intervalDays: Int, unit: String = "kalem") -> String {
         switch remaining {
         case 0:
-            return "Kutu bitti. Yeni kutu şimdi gerekli."
+            return String(localized: "Kutu bitti. Yeni kutu şimdi gerekli.")
         case 1:
-            return "Son \(unit). Yeni kutuyu bu hafta al."
+            return String(localized: "Son \(unit). Yeni kutuyu bu hafta al.")
         default:
-            return "\(remaining) doz yeter, yaklaşık \(remaining * intervalDays) gün."
+            return String(localized: "\(remaining) doz yeter, yaklaşık \(remaining * intervalDays) gün.")
         }
     }
 }

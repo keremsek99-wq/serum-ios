@@ -76,7 +76,7 @@ struct RecordsView: View {
                     .accessibilityElement(children: .combine)
                 }
 
-                header("DOZLAR", count: doses.count)
+                header(String(localized: "DOZLAR"), count: doses.count)
                 ForEach(Array(doses.enumerated()), id: \.element.persistentModelID) { index, dose in
                     row(id: "dose-\(index)", value: dose.doseText, editID: "edit-dose-\(index)") {
                         VStack(alignment: .leading, spacing: 2) {
@@ -116,7 +116,7 @@ struct RecordsView: View {
                     }
                 }
 
-                header("TARTILAR", count: weights.count)
+                header(String(localized: "TARTILAR"), count: weights.count)
                 ForEach(Array(weights.enumerated()), id: \.element.persistentModelID) { index, entry in
                     row(id: "weight-\(index)", value: Weight.kg(entry.kg), editID: "edit-weight-\(index)") {
                         datePicker(Binding(get: { entry.date }, set: { entry.date = $0; save() }))
@@ -143,7 +143,7 @@ struct RecordsView: View {
                     }
                 }
 
-                header("KUTULAR", count: boxes.count)
+                header(String(localized: "KUTULAR"), count: boxes.count)
                 ForEach(Array(boxes.enumerated()), id: \.element.persistentModelID) { index, box in
                     row(id: "box-\(index)", value: Money.tl(box.pricePaid)) {
                         Text("\(box.date.formatted(Self.dayFormat)) · \(box.vialCount) kalem · \(box.dosesPerPen) doz")
@@ -154,7 +154,7 @@ struct RecordsView: View {
                     }
                 }
 
-                header("YAN ETKİLER", count: symptoms.count)
+                header(String(localized: "YAN ETKİLER"), count: symptoms.count)
                 ForEach(Array(symptoms.enumerated()), id: \.element.persistentModelID) { index, note in
                     row(id: "symptom-\(index)", value: note.severity) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -170,7 +170,7 @@ struct RecordsView: View {
                     }
                 }
 
-                header("GÜNLÜK CEVAPLAR", count: answers.count)
+                header(String(localized: "GÜNLÜK CEVAPLAR"), count: answers.count)
                 ForEach(Array(answers.enumerated()), id: \.element.persistentModelID) { index, answer in
                     row(id: "answer-\(index)", value: answer.answer) {
                         Text(answer.date.formatted(Self.dayFormat))
@@ -230,7 +230,7 @@ struct RecordsView: View {
                 pendingDelete?()
                 pendingDelete = nil
                 save()
-                toast = "Silindi"
+                toast = String(localized: "Silindi")
                 UINotificationFeedbackGenerator().notificationOccurred(.warning)
             }
             Button("Vazgeç", role: .cancel) { pendingDelete = nil }
