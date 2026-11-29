@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 import WidgetKit
 
-/// Bekleyen widget dozlarini depoya alir ve guncel goruntuyu App Group dosyasina yazar.
+/// Bekleyen widget dozlarini depoya alir ve guncel goruntuyu paylasilan Anahtar Zinciri grubuna yazar.
 @MainActor
 enum SnapshotSync {
     static func sync(context: ModelContext, medications: [Medication], doses: [DoseLog], canLogFromWidget: Bool) {
