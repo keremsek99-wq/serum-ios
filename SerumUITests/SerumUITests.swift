@@ -8,7 +8,7 @@ final class SerumUITests: XCTestCase {
     /// Doz gununde cekirdege basili tutmak dozu kaydeder, ardindan gunluk soru cevaplanabilir.
     func testHoldToLogDoseThenAnswerQuestion() {
         let app = XCUIApplication()
-        app.launchArguments = ["-seedState", "doseDay"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "doseDay"]
         app.launch()
 
         let core = app.buttons["Dozu kaydet"]
@@ -34,7 +34,7 @@ final class SerumUITests: XCTestCase {
     /// Kisa dokunus dozu kaydetmemeli.
     func testShortTapDoesNotLog() {
         let app = XCUIApplication()
-        app.launchArguments = ["-seedState", "doseDay"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "doseDay"]
         app.launch()
 
         let core = app.buttons["Dozu kaydet"]
@@ -48,7 +48,7 @@ final class SerumUITests: XCTestCase {
     /// Stok kutusu maliyet ekranini acar; ornek kutunun tutari ve kalan flakon gorunur.
     func testStockTileOpensCostSheet() {
         let app = XCUIApplication()
-        app.launchArguments = ["-seedState", "midweek"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "midweek"]
         app.launch()
 
         let stock = app.buttons["Stok"]
@@ -62,7 +62,7 @@ final class SerumUITests: XCTestCase {
     /// Doktor dosyasi iki doz basamagini ve toplam kilo degisimini dogru hesaplar.
     func testDossierShowsDoseStepsAndTotals() {
         let app = XCUIApplication()
-        app.launchArguments = ["-seedState", "dossier", "-openSheet", "dossier"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "dossier", "-openSheet", "dossier"]
         app.launch()
 
         XCTAssertTrue(app.staticTexts["TEDAVİ ÖZETİ"].waitForExistence(timeout: 30))
@@ -77,7 +77,7 @@ final class SerumUITests: XCTestCase {
     /// Gercek kalici depo: kurulum, doz kaydi ve kutu girisi uygulama kapatilip acilinca korunur.
     func testDataPersistsAcrossRelaunch() {
         let app = XCUIApplication()
-        app.launchArguments = ["-resetStore", "YES", "-uiTesting", "YES"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-resetStore", "YES", "-uiTesting", "YES"]
         app.launch()
 
         let preset = app.buttons["TİRZEPATİD"]
@@ -106,7 +106,7 @@ final class SerumUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Girilen tutar Turkce bicimde gorunmeli")
 
         app.terminate()
-        app.launchArguments = ["-uiTesting", "YES"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-uiTesting", "YES"]
         app.launch()
 
         XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 30), "Doz kaydi yeniden acilista korunmali")
@@ -119,7 +119,7 @@ final class SerumUITests: XCTestCase {
     /// Sabit kilo Plato evresini tetikler; kullanici Denge evresini acinca ana ekran Denge'ye gecer.
     func testPlateauPhaseAndMaintenanceToggle() {
         let app = XCUIApplication()
-        app.launchArguments = ["-seedState", "plateau"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "plateau"]
         app.launch()
 
         let phaseButton = app.buttons["Evre"]
@@ -140,7 +140,7 @@ final class SerumUITests: XCTestCase {
     /// Doz degistirilince sonraki kayit yeni dozla tutulur ve doktor dosyasinda ayri basamak olur.
     func testDoseChangeCreatesNewDossierStep() {
         let app = XCUIApplication()
-        app.launchArguments = ["-seedState", "doseDay"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "doseDay"]
         app.launch()
 
         let phaseButton = app.buttons["Evre"]
@@ -174,7 +174,7 @@ final class SerumUITests: XCTestCase {
     /// "Dun yaptim" dozu dunun tarihiyle kaydeder; sonraki doza 6 gun kalir.
     func testBackdatedDoseCountsFromYesterday() {
         let app = XCUIApplication()
-        app.launchArguments = ["-seedState", "doseDay"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "doseDay"]
         app.launch()
 
         let yesterday = app.buttons["Dün yaptım"]
@@ -189,7 +189,7 @@ final class SerumUITests: XCTestCase {
     /// Bugun degisen doz, "Dun yaptim" kaydina yazilmaz; dun eski dozla kalir.
     func testYesterdayDoseKeepsPreviousStrength() {
         let app = XCUIApplication()
-        app.launchArguments = ["-seedState", "doseDay"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "doseDay"]
         app.launch()
 
         let phaseButton = app.buttons["Evre"]
@@ -224,7 +224,7 @@ final class SerumUITests: XCTestCase {
     /// Yanlislikla kaydedilen doz "Geri al" ile silinir; ekran doz gunune doner.
     func testUndoLastDose() {
         let app = XCUIApplication()
-        app.launchArguments = ["-seedState", "doseDay"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "doseDay"]
         app.launch()
 
         let core = app.buttons["Dozu kaydet"]
@@ -242,7 +242,7 @@ final class SerumUITests: XCTestCase {
     /// Kayitlar ekraninda tek kayit silinir; "Tum veriyi sil" kuruluma dondurur.
     func testDeleteRecordAndEraseAll() {
         let app = XCUIApplication()
-        app.launchArguments = ["-seedState", "midweek"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "midweek"]
         app.launch()
 
         app.tabBars.buttons["Geçmiş"].tap()
@@ -264,7 +264,7 @@ final class SerumUITests: XCTestCase {
     /// Depo acilamazsa uygulama cokmez, kurtarma ekrani gosterir.
     func testRecoveryScreenInsteadOfCrash() {
         let app = XCUIApplication()
-        app.launchArguments = ["-simulateStoreFailure", "YES"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-simulateStoreFailure", "YES"]
         app.launch()
 
         XCTAssertTrue(app.staticTexts["Veri deposu açılamadı"].waitForExistence(timeout: 30))
@@ -280,7 +280,7 @@ final class SerumUITests: XCTestCase {
     /// Ayni gun iki kez kilo girilirse tek tarti tutulur; ikincisi birincinin yerini alir.
     func testSameDayWeightReplacesPrevious() {
         let app = XCUIApplication()
-        app.launchArguments = ["-seedState", "midweek"]
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "midweek"]
         app.launch()
 
         for value in ["90,0", "89,5"] {

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Yedek dosyasi. JSON birincil bicimdir; disa aktarilan CSV de geri yuklenebilir.
-struct SerumBackup: Codable {
+struct SerumBackup {
     var version: Int = 1
     var medication: MedicationRecord?
     var doses: [DoseRecord] = []
@@ -76,6 +76,38 @@ struct SerumBackup: Codable {
     }
     struct AnswerRecord: Codable { var date: Date; var questionID: String; var answer: String }
     struct SiteRecord: Codable { var date: Date; var site: String }
+}
+
+extension SerumBackup: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case version, medication, doses, weights, symptoms, habits, boxes, answers, sites
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        version = try values.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        medication = try values.decodeIfPresent(MedicationRecord.self, forKey: .medication)
+        doses = try values.decodeIfPresent([DoseRecord].self, forKey: .doses) ?? []
+        weights = try values.decodeIfPresent([WeightRecord].self, forKey: .weights) ?? []
+        symptoms = try values.decodeIfPresent([SymptomRecord].self, forKey: .symptoms) ?? []
+        habits = try values.decodeIfPresent([HabitRecord].self, forKey: .habits) ?? []
+        boxes = try values.decodeIfPresent([BoxRecord].self, forKey: .boxes) ?? []
+        answers = try values.decodeIfPresent([AnswerRecord].self, forKey: .answers) ?? []
+        sites = try values.decodeIfPresent([SiteRecord].self, forKey: .sites) ?? []
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(version, forKey: .version)
+        try values.encodeIfPresent(medication, forKey: .medication)
+        try values.encode(doses, forKey: .doses)
+        try values.encode(weights, forKey: .weights)
+        try values.encode(symptoms, forKey: .symptoms)
+        try values.encode(habits, forKey: .habits)
+        try values.encode(boxes, forKey: .boxes)
+        try values.encode(answers, forKey: .answers)
+        try values.encode(sites, forKey: .sites)
+    }
 }
 
 enum BackupCodec {
