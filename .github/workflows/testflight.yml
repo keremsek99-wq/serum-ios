@@ -60,6 +60,16 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
+      - name: Snapshot development certificates
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests
+          ASC_KEY_PATH="$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" python3 .github/scripts/dev_certs.py snapshot "$RUNNER_TEMP/dev-certs.json"
+
       - name: Archive
         if: steps.gate.outputs.ready == 'true'
         env:
@@ -123,3 +133,16 @@ jobs:
             --file "$RUNNER_TEMP/export/Serum.ipa" \
             --apiKey "$ASC_KEY_ID" \
             --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Revoke this run's development certificate
+        # Runs last, even on failure. Export and upload use the distribution identity,
+        # so the throwaway development certificate is not needed after the archive.
+        if: always() && steps.gate.outputs.ready == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [ -f "$RUNNER_TEMP/dev-certs.json" ]; then
+            ASC_KEY_PATH="$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" python3 .github/scripts/dev_certs.py revoke-new "$RUNNER_TEMP/dev-certs.json"
+          fi
