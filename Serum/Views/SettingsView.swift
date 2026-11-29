@@ -89,7 +89,7 @@ struct SettingsView: View {
                 Button("Yedeği dışa aktar") { exportURL = writeExport() }
                     .buttonStyle(SecondaryButtonStyle())
                 if let exportURL {
-                    ShareLink(item: JSONFile(url: exportURL)) {
+                    ShareLink(item: JSONFile(url: exportURL), preview: SharePreview("Serum yedeği")) {
                         Text("JSON paylaş")
                             .font(.system(size: 16, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 56)
