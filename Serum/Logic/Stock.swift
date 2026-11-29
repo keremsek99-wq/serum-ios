@@ -34,12 +34,22 @@ enum Stock {
         return String(localized: "\(slots) doz")
     }
 
+    /// Stok birimi ekranda telefonun diliyle: "kalem" EN'de "pen", "tablet" "tablet".
+    static func unitWord(_ unit: String) -> String {
+        unit == "tablet" ? String(localized: "tablet", comment: "Stock unit, singular") : String(localized: "kalem", comment: "Stock unit, singular")
+    }
+
+    /// Sayi ve birim, cogul ekiyle: "3 kalem" / "3 pens", "1 tablet" / "1 tablet".
+    static func count(_ value: Int, unit: String) -> String {
+        unit == "tablet" ? String(localized: "\(value) tablet") : String(localized: "\(value) kalem")
+    }
+
     static func reminder(remaining: Int, intervalDays: Int, unit: String = "kalem") -> String {
         switch remaining {
         case 0:
             return String(localized: "Kutu bitti. Yeni kutu şimdi gerekli.")
         case 1:
-            return String(localized: "Son \(unit). Yeni kutuyu bu hafta al.")
+            return String(localized: "Son \(unitWord(unit)). Yeni kutuyu bu hafta al.")
         default:
             return String(localized: "\(remaining) doz yeter, yaklaşık \(remaining * intervalDays) gün.")
         }

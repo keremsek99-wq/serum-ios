@@ -368,6 +368,11 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(Weight.kg(0, signed: true, locale: tr), "0,0 kg")
     }
 
+    func testPercentFollowsLocale() {
+        XCTAssertEqual(Percent.text(0.62, locale: Locale(identifier: "tr_TR")), "%62")
+        XCTAssertEqual(Percent.text(0.62, approximate: true, locale: Locale(identifier: "en_US")), "~62%")
+    }
+
     func testMoneyParseAcceptsBothNotations() {
         let tr = Locale(identifier: "tr_TR"), en = Locale(identifier: "en_US")
         for locale in [tr, en] {

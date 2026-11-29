@@ -309,7 +309,7 @@ struct HomeView: View {
                 Button {
                     showLevelInfo = true
                 } label: {
-                    StatTile(title: String(localized: "TAHMİNİ"), value: level.map { "~%\(Int(($0 * 100).rounded()))" } ?? String(localized: "Yok"))
+                    StatTile(title: String(localized: "TAHMİNİ"), value: level.map { Percent.text($0, approximate: true) } ?? String(localized: "Yok"))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Tahmini seviye")

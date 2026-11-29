@@ -65,7 +65,7 @@ struct InsightsView: View {
                 row(String(localized: "Haftalık ortalama"), Weight.kg(weekly, signed: true))
             }
             if let adherence {
-                row(String(localized: "Düzen"), "%\(Int((adherence * 100).rounded()))")
+                row(String(localized: "Düzen"), Percent.text(adherence))
             }
             row(String(localized: "Belirti, dozdan 2 gün içinde"), "\(split.near)")
             row("Belirti, daha sonra", "\(split.far)")
