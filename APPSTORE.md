@@ -1,6 +1,8 @@
 # Serum — App Store metadata
 
-The marketing, privacy, support, and terms pages are live on the public Vercel production site below (project `serum-app`, static HTML from `/docs`). GitHub Pages is not available for this private repository.
+Draft for the version page and the in-app purchases. **Nothing in the version-page part has been entered in App Store Connect yet.** The in-app purchase names and descriptions below are the values that are live in App Store Connect (set through the API on 2026-11-29, status READY_TO_SUBMIT, not submitted).
+
+The marketing, privacy, support, and terms pages are live on the Vercel production site (project `serum-app`, static HTML from `/docs`). The repository is public and GitHub Pages is also on; use the Vercel URLs in App Store Connect.
 
 | Use | URL |
 | --- | --- |
@@ -16,11 +18,18 @@ The marketing, privacy, support, and terms pages are live on the public Vercel p
 
 Support URL and Privacy Policy URL are required. Marketing URL is optional. Contact on the site is the GitHub issues link only. No email address is published.
 
-Prices are not written in the store description. Apple shows the price on the product page, and a fixed number goes stale. The StoreKit file plans Turkey prices at ₺89.99 monthly, ₺599.99 yearly, and ₺1,299.99 lifetime. Enter those in App Store Connect.
+Prices are not written in the store description. Apple shows the price on the product page, and a fixed number goes stale.
 
-Character limits checked with Python `len` (Unicode code points). App Store Connect counts the same way for this text. Limits used: name 30, subtitle 30, promotional text 170, description 4000, keywords 100, What’s New 4000, subscription group display name 30, subscription display name 30, subscription description 45. Source: App Store Connect Help, In-App Purchase information (display name 2–30, description up to 45).
+## Checking
 
-Fields the checker reads sit between `@@key` and `@@`.
+`python3 .github/scripts/appstore_metadata.py APPSTORE.md` checks every field between `@@key` and `@@` (the `appstore-metadata` workflow runs it on every pull request that touches this file):
+
+- Length limits, counted in Unicode characters like App Store Connect: name 30, subtitle 30, promotional text 170, description 4000, keywords 100 (also checked as at most 100 UTF-8 bytes, to be safe with Turkish letters), What’s New 4000, review notes 4000, subscription group name 30, in-app purchase display name 30, in-app purchase description 55.
+- Keywords: comma separated without spaces, no repeats, no word that is already in the name or subtitle (Apple indexes those already), no other company’s brand names (guideline 2.3.7), no Retatrutid.
+- The description mentions auto-renewal, the 24-hour cancel window, the privacy policy and the Terms of Use (guideline 3.1.2).
+- Nothing claims to recommend, calculate or adjust a dose (guideline 1.4.2). Only negations like “doz önermez” / “does not recommend” are allowed.
+
+## Version page (draft, not in App Store Connect)
 
 @@name-tr
 Serum - GLP-1 Günlüğü
@@ -29,112 +38,142 @@ Serum - GLP-1 Günlüğü
 Serum - GLP-1 Log
 @@
 @@subtitle-tr
-Telefonda kayıt defteri
+Doz, kilo ve stok telefonda
 @@
 @@subtitle-en
-On-device medication log
+Dose, weight & pen stock
 @@
 @@promo-tr
-Doz, kilo ve kalem stoku bu telefonda kalır. Serum doz önermez. Serum+ widget, içgörü ve ikinci ilaç ekler.
+Doz gününü, kiloyu ve kalem stokunu tek yerde tut. Hesap yok, kayıtlar telefonda kalır. Serum doz önermez; doktorunun verdiği tedaviyi kaydeder.
 @@
 @@promo-en
-Dose, weight, and pen stock stay on this phone. Serum does not recommend a dose. Serum+ adds the widget, insights, and a second medicine.
+Keep the dose day, weight and pen stock in one place. No account; records stay on your phone. Serum does not recommend doses; it logs the treatment your doctor set.
 @@
 @@keywords-tr
-doz,kilo,enjeksiyon,hatırlatma,kalem,semaglutid,tirzepatid,günlük,stok,belirti
+semaglutid,tirzepatid,liraglutid,dulaglutid,enjeksiyon,iğne,hatırlatıcı,kalem,belirti,takip
 @@
 @@keywords-en
-dose,weight,injection,reminder,pen,semaglutide,tirzepatide,log,stock,symptom
+semaglutide,tirzepatide,liraglutide,dulaglutide,injection,shot,reminder,tracker,symptom,diary
 @@
 @@whatsnew-tr
-İlk sürüm. Doz, kilo, belirti ve kalem stoku telefonda. Hatırlatma, isteğe bağlı Apple Sağlık ve Serum+.
+İlk sürüm. Doz, kilo, belirti ve kalem stoku telefonda kalır. Hatırlatma, widget, doktor özeti PDF’i, isteğe bağlı Apple Sağlık, Türkçe ve İngilizce, büyük yazı desteği ve Serum+.
 @@
 @@whatsnew-en
-First release. Dose, weight, symptoms, and pen stock stay on the phone, with reminders, optional Apple Health, and Serum+.
+First release. Dose, weight, symptoms and pen stock stay on your phone. Reminders, a widget, a doctor summary PDF, optional Apple Health, Turkish and English, large text support, and Serum+.
 @@
 @@description-tr
-Serum, GLP-1 tedavisini telefonda tutan bir kayıt aracıdır. Doz gününü, kilonu, belirtini ve kalem stokunu sen girersin. Serum doz önermez, birim hesaplamaz, teşhis veya tedavi sağlamaz. Hesap yoktur. Kayıtlar bu telefonda kalır ve bir sunucuya gitmez.
+Serum, GLP-1 tedavisini telefonda tutan bir kayıt defteridir. Doz gününü, kilonu, belirtilerini ve kalem stokunu sen girersin. Serum doz önermez, birim veya tık hesaplamaz, teşhis koymaz ve tedavi sağlamaz. Doktorunun belirlediği tedaviyi kaydetmene yardım eder.
 
-Ücretsiz: doz kaydı, tahmini seviye, hatırlatma, kilo, uyarılar, CSV ve JSON yedek, ayda bir doktor özeti.
-Serum+: ayda birden fazla doktor özeti, widget’tan doz kaydı, içgörüler ve birden fazla ilaç.
+HESAP YOK, SUNUCU YOK
+Kayıtlar bu telefonda kalır. Hesap açmazsın, reklam ve izleme yoktur.
 
-Aylık ve yıllık Serum+ abonelikleri otomatik yenilenir. Ömür boyu ürün bir kez alınır ve yenilenmez. Ödeme, satın almayı onayladığında Apple kimliğine faturalanır. Abonelik, dönem bitmeden en az 24 saat önce iptal etmezsen yenilenir. Yenileme ücreti, dönem bitiminden önceki 24 saat içinde alınır. Aboneliği Ayarlar, Apple Kimliği, Abonelikler üzerinden yönetir veya iptal edersin. Ücretsiz deneme yoktur.
+ÜCRETSİZ
+• Doz kaydı: basılı tut, kaydet; yanlışsa geri al.
+• Sonraki doz günü ve geciken doz için hatırlatma.
+• Tahmini seviye: ilacın yarılanma ömrüne göre kaba bir eğri. Tıbbi ölçüm değildir.
+• Kilo grafiği; istersen Apple Sağlık ile kilo paylaşımı.
+• Belirti, su ve protein notları.
+• Kalem ve kutu stoku, maliyet takibi; TRY, USD, EUR, GBP veya GEL ile.
+• JSON ve CSV yedek, ayda bir doktor özeti PDF’i.
+• Türkçe ve İngilizce, büyük yazı ve VoiceOver desteği.
 
-Tahmini seviye tıbbi ölçüm değildir.
+SERUM+
+• Sınırsız doktor özeti PDF’i.
+• Ana ekran widget’ından doz kaydı.
+• İçgörüler ekranı.
+• Birden fazla ilaç.
 
-Gizlilik: https://serum-app-murex.vercel.app/privacy.html
-Kullanım koşulları, Apple standart EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Serum+ Aylık ve Yıllık otomatik yenilenen aboneliklerdir. Serum+ Ömür Boyu bir kez alınır ve yenilenmez. Ödeme, satın almayı onayladığında Apple Kimliği hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla yenilenir; yenileme ücreti dönem bitmeden önceki 24 saat içinde alınır. Aboneliği App Store hesap ayarlarından yönetebilir veya iptal edebilirsin. Ücretsiz deneme yoktur.
+
+Serum tıbbi bir cihaz değildir. İlacın, dozun veya planın hakkındaki kararlar için doktoruna danış.
+
+Gizlilik politikası: https://serum-app-murex.vercel.app/privacy.html
+Kullanım koşulları (Apple standart EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 @@
 @@description-en
-Serum is an on-device log for GLP-1 treatment. You enter the dose day, your weight, symptoms, and pen stock. Serum does not recommend a dose, calculate units, or diagnose or treat. There is no account. Records stay on this phone and are not sent to a server.
+Serum is an on-device log for GLP-1 treatment. You enter the dose day, your weight, symptoms and pen stock. Serum does not recommend doses, calculate units or clicks, diagnose, or treat. It helps you keep a record of the treatment your doctor set.
 
-Free: dose log, estimated level, reminders, weight, warnings, CSV and JSON backup, and one doctor summary a month.
-Serum+: more than one doctor summary a month, dose logging from the widget, insights, and more than one medicine.
+NO ACCOUNT, NO SERVER
+Records stay on this phone. There is no sign-up, no advertising and no tracking.
 
-Monthly and yearly Serum+ subscriptions renew automatically. Lifetime is bought once and does not renew. Payment is charged to your Apple ID when you confirm the purchase. A subscription renews unless you cancel at least 24 hours before the end of the current period. The renewal is charged within 24 hours before the period ends. Manage or cancel in Settings, Apple ID, Subscriptions. There is no free trial.
+FREE
+• Dose log: press and hold to log, undo if it was a mistake.
+• Reminders for the next dose day and for a late dose.
+• Estimated level: a rough curve from the medicine’s half-life. It is not a medical measurement.
+• Weight chart, with optional Apple Health weight sharing.
+• Notes for symptoms, water and protein.
+• Pen and box stock with cost tracking, in TRY, USD, EUR, GBP or GEL.
+• JSON and CSV backup, and one doctor summary PDF a month.
+• Turkish and English, with large text and VoiceOver support.
 
-The estimated level is not a medical measurement.
+SERUM+
+• Unlimited doctor summary PDFs.
+• Log a dose from the home screen widget.
+• The Insights screen.
+• More than one medicine.
 
-Privacy: https://serum-app-murex.vercel.app/en/privacy.html
-Terms of Use, Apple standard EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Serum+ Monthly and Yearly are auto-renewable subscriptions. Serum+ Lifetime is bought once and does not renew. Payment is charged to your Apple Account when you confirm the purchase. A subscription renews for the same period and price unless it is canceled at least 24 hours before the end of the current period; the renewal is charged within the 24 hours before the period ends. You can manage or cancel it in your App Store account settings. There is no free trial.
+
+Serum is not a medical device. Ask your doctor about any decision on your medicine, dose or plan.
+
+Privacy Policy: https://serum-app-murex.vercel.app/en/privacy.html
+Terms of Use (Apple standard EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 @@
 
-## Subscription group
+## In-app purchases (live in App Store Connect)
 
-Reference name (internal, not shown on the store): Serum Plus. Display names avoid “+” because App Store Connect rejects special characters on subscription names. Turkish letters stay. If a name is rejected for a diacritic, the fallback is the same text without ö, ü, ı, ş, ğ, or ç.
-
-One group. A person can hold one plan in the group at a time. Lifetime is a non-consumable outside the group, product id `serum.plus.lifetime`.
+One subscription group, reference name and display name `Serum+` (App Store Connect accepted the “+”). A person can hold one plan in the group at a time. Lifetime is a non-consumable outside the group.
 
 @@group-tr
-Serum Plus
+Serum+
 @@
 @@group-en
-Serum Plus
+Serum+
 @@
-@@sub-monthly-name-tr
-Serum Plus Aylık
+@@iap-monthly-name-tr
+Serum+ Aylık
 @@
-@@sub-monthly-desc-tr
-Widget, içgörü, çoklu ilaç
+@@iap-monthly-desc-tr
+Aylık plan: sınırsız PDF, widget kaydı ve içgörüler.
 @@
-@@sub-monthly-name-en
-Serum Plus Monthly
+@@iap-monthly-name-en
+Serum+ Monthly
 @@
-@@sub-monthly-desc-en
-Widget, insights, more drugs
+@@iap-monthly-desc-en
+Monthly plan: unlimited PDFs, widget logging, insights.
 @@
-@@sub-yearly-name-tr
-Serum Plus Yıllık
+@@iap-yearly-name-tr
+Serum+ Yıllık
 @@
-@@sub-yearly-desc-tr
-Bir yıl. Aynı Serum+ ekleri
+@@iap-yearly-desc-tr
+Yıllık: tüm Serum+ özellikleri, aylıktan daha uygun.
 @@
-@@sub-yearly-name-en
-Serum Plus Yearly
+@@iap-yearly-name-en
+Serum+ Yearly
 @@
-@@sub-yearly-desc-en
-One year. Same Serum+ extras
+@@iap-yearly-desc-en
+Yearly: all of Serum+ for less than paying monthly.
 @@
-@@sub-lifetime-name-tr
-Serum Plus Ömür Boyu
+@@iap-lifetime-name-tr
+Serum+ Ömür Boyu
 @@
-@@sub-lifetime-desc-tr
-Tek sefer. Yenilenmez
+@@iap-lifetime-desc-tr
+Tek ödeme, abonelik yok: Serum+ kalıcı olarak açık.
 @@
-@@sub-lifetime-name-en
-Serum Plus Lifetime
+@@iap-lifetime-name-en
+Serum+ Lifetime
 @@
-@@sub-lifetime-desc-en
-One time. Does not renew
+@@iap-lifetime-desc-en
+One payment, no subscription: Serum+ unlocked for good.
 @@
 
-| Product id | Kind | Period | Planned Turkey price in the StoreKit file |
-| --- | --- | --- | --- |
-| serum.plus.monthly | Auto-renewable | 1 month | ₺89.99 |
-| serum.plus.yearly | Auto-renewable | 1 year | ₺599.99 |
-| serum.plus.lifetime | Non-consumable | none | ₺1,299.99 |
+| Product id | App Store Connect id | Kind | Period | Turkey price |
+| --- | --- | --- | --- | --- |
+| serum.plus.monthly | 6840552151 | Auto-renewable | 1 month | ₺89.99 |
+| serum.plus.yearly | 6840552165 | Auto-renewable | 1 year | ₺599.99 |
+| serum.plus.lifetime | 6840551955 | Non-consumable | none | ₺1,299.99 |
 
-No introductory offer. No free trial. Family Sharing off.
+Other territories use Apple’s equalized prices; all three are available in 175 territories. No introductory offer. No free trial. Family Sharing off. Each product has a review screenshot (the English 6.9" paywall) and the review note below.
 
 ## App Privacy questionnaire
 
@@ -172,11 +211,24 @@ Expected result is 12+ because the app is about medication. If the live form fol
 
 ## Review notes
 
-@@review-tr
-Serum bir ilaç kayıt defteridir. Doz hesaplayıcısı yoktur. Çekilecek birim veya tık hesabı yoktur. Onaysız bir ilaç için hazır doz basamağı yoktur. Seviye yüzdesi kaba bir tahmindir ve ekranda tıbbi ölçüm olmadığı yazar. Apple Sağlık isteğe bağlıdır. İzin verilmezse uygulama çalışır. Satın alma ilk doz kaydedilmeden gösterilmez. Gizlilik: https://serum-app-murex.vercel.app/en/privacy.html Destek: https://serum-app-murex.vercel.app/en/support.html StoreKit dosyası: Serum/Products.storekit. Ürünler: serum.plus.monthly, serum.plus.yearly, serum.plus.lifetime.
-@@
+The English note is the one saved on the three in-app purchases. Use the same text in App Review Information for the version.
+
 @@review-en
-Serum is a medication log. There is no dose calculator and no units-to-draw or click math. There is no preset schedule for an unapproved drug. The level percentage is a rough estimate and the screen says it is not a medical measurement. Apple Health is optional. The app works if permission is denied. The paywall is not shown before the first dose is logged. Privacy: https://serum-app-murex.vercel.app/en/privacy.html Support: https://serum-app-murex.vercel.app/en/support.html StoreKit file: Serum/Products.storekit. Products: serum.plus.monthly, serum.plus.yearly, serum.plus.lifetime.
+No account or login is needed.
+
+How to reach the Serum+ purchase screen:
+1. Finish onboarding (pick any medication; the app never suggests a dose, the user enters what their doctor prescribed).
+2. On the Today tab, tap "Log dose" once. Serum+ is offered only after the first dose is logged.
+3. Open the Settings tab and tap "Serum+" (it is also on the Insights screen in the Track tab and on the doctor PDF screen).
+
+The paywall lists Serum+ Monthly and Serum+ Yearly (auto-renewable subscriptions, group "Serum+") and Serum+ Lifetime (non-consumable). "Restore purchases", Terms (Apple standard EULA) and Privacy links are on the same screen.
+
+Serum+ unlocks: unlimited doctor PDF reports (free: one per month), logging a dose from the home screen widget, the Insights screen, and tracking more than one medication. Dose logging, the level estimate, reminders, weight, warnings and backup stay free.
+
+Serum is a personal log. It does not recommend, calculate or change medication doses. There is no dose calculator, no units-to-draw math and no preset schedule for an unapproved drug. The level percentage is a rough estimate and the screen says it is not a medical measurement. Apple Health is optional and only used for body weight; the app works if permission is denied.
+@@
+@@review-tr
+Hesap veya giriş gerekmez. Serum+ satın alma ekranı ilk doz kaydedildikten sonra açılır: kurulumu bitir, Bugün sekmesinde "Dozu kaydet"e bir kez bas, sonra Ayarlar sekmesinde "Serum+"a dokun. Ekranda Serum+ Aylık ve Yıllık (otomatik yenilenen abonelik) ile Serum+ Ömür Boyu (tek seferlik) var; "Satın almaları geri yükle", Kullanım koşulları ve Gizlilik bağlantıları aynı ekranda. Serum bir kayıt defteridir; doz önermez, hesaplamaz veya değiştirmez. Seviye yüzdesi kaba bir tahmindir ve tıbbi ölçüm değildir. Apple Sağlık isteğe bağlıdır ve yalnızca kilo için kullanılır.
 @@
 
 ## Screenshots

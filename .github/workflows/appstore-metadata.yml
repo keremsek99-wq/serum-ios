@@ -1,0 +1,31 @@
+name: appstore-metadata
+
+# Checks the App Store text in APPSTORE.md: length limits, keywords,
+# subscription disclosure (3.1.2) and no dose-recommendation wording (1.4.2).
+
+on:
+  pull_request:
+    paths:
+      - "APPSTORE.md"
+      - ".github/scripts/appstore_metadata.py"
+      - ".github/scripts/test_appstore_metadata.py"
+      - ".github/workflows/appstore-metadata.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checker self-test
+        run: python3 .github/scripts/test_appstore_metadata.py
+      - name: Check APPSTORE.md
+        run: python3 .github/scripts/appstore_metadata.py APPSTORE.md
