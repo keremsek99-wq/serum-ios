@@ -667,7 +667,9 @@ final class LogicTests: XCTestCase {
     }
 
     func testBackupKeepsEveryMedicationAndOldReadersSeeTheOldest() throws {
-        let source = try memoryContainer().mainContext
+        // Keep each container alive: a ModelContext does not retain its container.
+        let sourceContainer = try memoryContainer()
+        let source = sourceContainer.mainContext
         let older = Date(timeIntervalSince1970: 1_700_000_000)
         let changed = older.addingTimeInterval(10 * 86_400)
         let ozempic = Medication(name: "Ozempic", doseText: "1 mg", intervalDays: 7, halfLifeDays: 7, createdAt: older)
@@ -689,7 +691,8 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual((raw["medication"] as? [String: Any])?["name"] as? String, "Ozempic")
         XCTAssertEqual((raw["medications"] as? [[String: Any]])?.count, 2)
 
-        let target = try memoryContainer().mainContext
+        let targetContainer = try memoryContainer()
+        let target = targetContainer.mainContext
         target.insert(Medication(name: "Eski", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5))
         try target.save()
         try withSnapshotDirectory { _ in
@@ -711,7 +714,8 @@ final class LogicTests: XCTestCase {
     }
 
     func testUnreadableBackupLeavesTheStoreUntouched() throws {
-        let context = try memoryContainer().mainContext
+        let container = try memoryContainer()
+        let context = container.mainContext
         context.insert(Medication(name: "Ozempic", doseText: "0,5 mg", intervalDays: 7, halfLifeDays: 7))
         context.insert(DoseLog(date: .now, medicationName: "Ozempic", doseText: "0,5 mg", doseMg: 0.5))
         try context.save()
@@ -727,8 +731,8 @@ final class LogicTests: XCTestCase {
             let snapshot = SerumSnapshot(drugs: [], canLogFromWidget: false, updatedAt: .now)
             XCTAssertTrue(SnapshotStore.write(snapshot))
             XCTAssertNotNil(SnapshotStore.read())
-            let context = try memoryContainer().mainContext
-            try Store.eraseAll(context)
+            let container = try memoryContainer()
+            try Store.eraseAll(container.mainContext)
             XCTAssertNil(SnapshotStore.read())
         }
     }
