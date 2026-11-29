@@ -73,6 +73,7 @@ struct SerumWidgetView: View {
             }
     }
 
+    @ViewBuilder
     private var content: some View {
         switch family {
         case .accessoryInline:
