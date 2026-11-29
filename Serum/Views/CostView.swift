@@ -27,7 +27,7 @@ struct CostView: View {
 
     private func reminderLine(_ status: Reminders.Status) -> String {
         guard case .on = status, let nextReminder else { return status.text }
-        let when = nextReminder.formatted(.dateTime.day(.twoDigits).month(.twoDigits).hour().minute().locale(Locale(identifier: "tr_TR")))
+        let when = nextReminder.formatted(.dateTime.day(.twoDigits).month(.twoDigits).hour().minute())
         return String(localized: "\(status.text) Sıradaki: \(when).")
     }
 

@@ -3,6 +3,11 @@ import SwiftData
 
 /// "-seedState <ad>" baslatma argumaniyla ornek veri yukler. Yalnizca ekran goruntusu ve test icindir.
 enum PreviewSeed {
+    /// Ornek ilac adi uygulama diliyle: TR "Tirzepatid", diger dillerde "Tirzepatide".
+    static var drug: String {
+        Bundle.main.preferredLocalizations.first == "tr" ? "Tirzepatid" : "Tirzepatide"
+    }
+
     @MainActor
     static func apply(_ state: String, to context: ModelContext) {
         if state == "dossier" {
@@ -25,10 +30,10 @@ enum PreviewSeed {
             return
         }
 
-        context.insert(Medication(name: "Tirzepatid", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5))
+        context.insert(Medication(name: drug, doseText: "5 mg", intervalDays: 7, halfLifeDays: 5))
         for offset in dayOffsets {
             let date = Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now
-            context.insert(DoseLog(date: date, medicationName: "Tirzepatid", doseText: "5 mg"))
+            context.insert(DoseLog(date: date, medicationName: drug, doseText: "5 mg"))
         }
         let boxDate = Calendar.current.date(byAdding: .day, value: (dayOffsets.min() ?? 0) - 1, to: .now) ?? .now
         context.insert(SupplyBox(date: boxDate, doseText: "5 mg", vialCount: 4, pricePaid: 16_031.91))
@@ -50,12 +55,12 @@ enum PreviewSeed {
         func day(_ offset: Int) -> Date {
             Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now
         }
-        context.insert(Medication(name: "Tirzepatid", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5))
+        context.insert(Medication(name: drug, doseText: "5 mg", intervalDays: 7, halfLifeDays: 5))
         for offset in [-73, -66, -59, -52] {
-            context.insert(DoseLog(date: day(offset), medicationName: "Tirzepatid", doseText: "2,5 mg"))
+            context.insert(DoseLog(date: day(offset), medicationName: drug, doseText: "2,5 mg"))
         }
         for offset in [-45, -38, -31, -24, -17, -10, -3] {
-            context.insert(DoseLog(date: day(offset), medicationName: "Tirzepatid", doseText: "5 mg"))
+            context.insert(DoseLog(date: day(offset), medicationName: drug, doseText: "5 mg"))
         }
         for (offset, kg) in [(-74, 97.7), (-46, 94.8), (-4, 90.3)] {
             context.insert(WeightEntry(date: day(offset), kg: kg))
@@ -75,9 +80,9 @@ enum PreviewSeed {
         func day(_ offset: Int) -> Date {
             Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now
         }
-        context.insert(Medication(name: "Tirzepatid", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5))
+        context.insert(Medication(name: drug, doseText: "5 mg", intervalDays: 7, halfLifeDays: 5))
         for offset in stride(from: -3, through: -52, by: -7) {
-            context.insert(DoseLog(date: day(offset), medicationName: "Tirzepatid", doseText: "5 mg"))
+            context.insert(DoseLog(date: day(offset), medicationName: drug, doseText: "5 mg"))
         }
         for (offset, kg) in [(-50, 95.0), (-30, 91.0), (-18, 90.4), (-11, 90.2), (-4, 90.5)] {
             context.insert(WeightEntry(date: day(offset), kg: kg))

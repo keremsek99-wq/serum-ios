@@ -59,9 +59,9 @@ struct MedicationPreset: Identifiable, Hashable {
             halfLifeDays: tirzepatideHalfLifeDays,
             intervalDays: 7,
             strengths: tirzepatideStrengths,
-            scheduleHint: "Jenerik tirzepatid. Tipik basamaklar 2,5 → 15 mg, 2,5 mg adımlarla, haftada bir, genellikle en az 4 hafta. Serum doz önermez.",
+            scheduleHint: String(localized: "Jenerik tirzepatid. Tipik basamaklar 2,5 → 15 mg, 2,5 mg adımlarla, haftada bir, genellikle en az 4 hafta. Serum doz önermez."),
             route: .injection,
-            detail: "haftada bir · jenerik"
+            detail: String(localized: "haftada bir · jenerik")
         ),
         MedicationPreset(
             id: "mounjaro",
@@ -70,9 +70,9 @@ struct MedicationPreset: Identifiable, Hashable {
             halfLifeDays: tirzepatideHalfLifeDays,
             intervalDays: 7,
             strengths: tirzepatideStrengths,
-            scheduleHint: "Mounjaro ürün bilgisi: 2,5 → 5 → 7,5 → 10 → 12,5 → 15 mg, haftada bir. Artışlar genellikle en az 4 hafta. Serum doz önermez.",
+            scheduleHint: String(localized: "Mounjaro ürün bilgisi: 2,5 → 5 → 7,5 → 10 → 12,5 → 15 mg, haftada bir. Artışlar genellikle en az 4 hafta. Serum doz önermez."),
             route: .injection,
-            detail: "haftada bir · 2,5–15 mg"
+            detail: String(localized: "haftada bir · 2,5–15 mg")
         ),
         MedicationPreset(
             id: "zepbound",
@@ -81,9 +81,9 @@ struct MedicationPreset: Identifiable, Hashable {
             halfLifeDays: tirzepatideHalfLifeDays,
             intervalDays: 7,
             strengths: tirzepatideStrengths,
-            scheduleHint: "Zepbound, Mounjaro ile aynı molekül. Tipik basamaklar 2,5 → 15 mg, haftada bir, genellikle en az 4 hafta. Serum doz önermez.",
+            scheduleHint: String(localized: "Zepbound, Mounjaro ile aynı molekül. Tipik basamaklar 2,5 → 15 mg, haftada bir, genellikle en az 4 hafta. Serum doz önermez."),
             route: .injection,
-            detail: "haftada bir · 2,5–15 mg"
+            detail: String(localized: "haftada bir · 2,5–15 mg")
         ),
         MedicationPreset(
             id: "semaglutid",
@@ -92,9 +92,9 @@ struct MedicationPreset: Identifiable, Hashable {
             halfLifeDays: semaglutideHalfLifeDays,
             intervalDays: 7,
             strengths: ["0,25 mg", "0,5 mg", "1 mg", "1,7 mg", "2 mg", "2,4 mg"],
-            scheduleHint: "Jenerik semaglutid, haftada bir. Kalem basamakları markaya göre değişir: Ozempic 0,25–2 mg, Wegovy 0,25–2,4 mg. Serum doz önermez.",
+            scheduleHint: String(localized: "Jenerik semaglutid, haftada bir. Kalem basamakları markaya göre değişir: Ozempic 0,25–2 mg, Wegovy 0,25–2,4 mg. Serum doz önermez."),
             route: .injection,
-            detail: "haftada bir · jenerik"
+            detail: String(localized: "haftada bir · jenerik")
         ),
         MedicationPreset(
             id: "ozempic",
@@ -103,9 +103,9 @@ struct MedicationPreset: Identifiable, Hashable {
             halfLifeDays: semaglutideHalfLifeDays,
             intervalDays: 7,
             strengths: ["0,25 mg", "0,5 mg", "1 mg", "2 mg"],
-            scheduleHint: "Ozempic ürün bilgisi: 0,25 → 0,5 → 1 → 2 mg, haftada bir. Artışlar genellikle en az 4 hafta. Serum doz önermez.",
+            scheduleHint: String(localized: "Ozempic ürün bilgisi: 0,25 → 0,5 → 1 → 2 mg, haftada bir. Artışlar genellikle en az 4 hafta. Serum doz önermez."),
             route: .injection,
-            detail: "haftada bir · 0,25–2 mg"
+            detail: String(localized: "haftada bir · 0,25–2 mg")
         ),
         MedicationPreset(
             id: "wegovy",
@@ -114,9 +114,9 @@ struct MedicationPreset: Identifiable, Hashable {
             halfLifeDays: semaglutideHalfLifeDays,
             intervalDays: 7,
             strengths: ["0,25 mg", "0,5 mg", "1 mg", "1,7 mg", "2,4 mg"],
-            scheduleHint: "Wegovy ürün bilgisi: 0,25 → 0,5 → 1 → 1,7 → 2,4 mg, haftada bir, basamaklar genellikle 4 hafta. Serum doz önermez.",
+            scheduleHint: String(localized: "Wegovy ürün bilgisi: 0,25 → 0,5 → 1 → 1,7 → 2,4 mg, haftada bir, basamaklar genellikle 4 hafta. Serum doz önermez."),
             route: .injection,
-            detail: "haftada bir · 0,25–2,4 mg"
+            detail: String(localized: "haftada bir · 0,25–2,4 mg")
         ),
         MedicationPreset(
             id: "rybelsus",
@@ -125,9 +125,9 @@ struct MedicationPreset: Identifiable, Hashable {
             halfLifeDays: semaglutideHalfLifeDays,
             intervalDays: 1,
             strengths: ["3 mg", "7 mg", "14 mg"],
-            scheduleHint: "Rybelsus ağızdan, her gün. Ürün bilgisinde 3 mg (30 gün), sonra 7 mg, gerekirse 14 mg. Enjeksiyon kalemi değildir. Serum doz önermez.",
+            scheduleHint: String(localized: "Rybelsus ağızdan, her gün. Ürün bilgisinde 3 mg (30 gün), sonra 7 mg, gerekirse 14 mg. Enjeksiyon kalemi değildir. Serum doz önermez."),
             route: .oral,
-            detail: "ağızdan, her gün · 3–14 mg"
+            detail: String(localized: "ağızdan, her gün · 3–14 mg")
         ),
         MedicationPreset(
             id: "saxenda",
@@ -136,9 +136,9 @@ struct MedicationPreset: Identifiable, Hashable {
             halfLifeDays: liraglutideHalfLifeDays,
             intervalDays: 1,
             strengths: ["0,6 mg", "1,2 mg", "1,8 mg", "2,4 mg", "3 mg"],
-            scheduleHint: "Saxenda ürün bilgisi: her gün, 0,6 mg ile başlayıp haftada 0,6 mg artış, 3 mg'a kadar. Serum doz önermez.",
+            scheduleHint: String(localized: "Saxenda ürün bilgisi: her gün, 0,6 mg ile başlayıp haftada 0,6 mg artış, 3 mg'a kadar. Serum doz önermez."),
             route: .injection,
-            detail: "her gün · 0,6–3 mg"
+            detail: String(localized: "her gün · 0,6–3 mg")
         ),
         MedicationPreset(
             id: "victoza",
@@ -147,9 +147,9 @@ struct MedicationPreset: Identifiable, Hashable {
             halfLifeDays: liraglutideHalfLifeDays,
             intervalDays: 1,
             strengths: ["0,6 mg", "1,2 mg", "1,8 mg"],
-            scheduleHint: "Victoza ürün bilgisi: her gün, 0,6 mg bir hafta, sonra 1,2 mg, gerekirse 1,8 mg. Saxenda ile aynı molekül, farklı kalem. Serum doz önermez.",
+            scheduleHint: String(localized: "Victoza ürün bilgisi: her gün, 0,6 mg bir hafta, sonra 1,2 mg, gerekirse 1,8 mg. Saxenda ile aynı molekül, farklı kalem. Serum doz önermez."),
             route: .injection,
-            detail: "her gün · 0,6–1,8 mg"
+            detail: String(localized: "her gün · 0,6–1,8 mg")
         ),
         MedicationPreset(
             id: "trulicity",
@@ -158,9 +158,9 @@ struct MedicationPreset: Identifiable, Hashable {
             halfLifeDays: dulaglutideHalfLifeDays,
             intervalDays: 7,
             strengths: ["0,75 mg", "1,5 mg", "3 mg", "4,5 mg"],
-            scheduleHint: "Trulicity ürün bilgisi: 0,75 → 1,5 → 3 → 4,5 mg, haftada bir. Artışlar genellikle en az 4 hafta. Serum doz önermez.",
+            scheduleHint: String(localized: "Trulicity ürün bilgisi: 0,75 → 1,5 → 3 → 4,5 mg, haftada bir. Artışlar genellikle en az 4 hafta. Serum doz önermez."),
             route: .injection,
-            detail: "haftada bir · 0,75–4,5 mg"
+            detail: String(localized: "haftada bir · 0,75–4,5 mg")
         ),
         MedicationPreset(
             id: "diger",
@@ -171,7 +171,7 @@ struct MedicationPreset: Identifiable, Hashable {
             strengths: [],
             scheduleHint: "",
             route: .injection,
-            detail: "listede yoksa"
+            detail: String(localized: "listede yoksa")
         )
     ]
 

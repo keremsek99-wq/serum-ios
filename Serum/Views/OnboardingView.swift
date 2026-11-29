@@ -118,7 +118,6 @@ struct OnboardingView: View {
                 .font(.system(size: 14, weight: .semibold))
             if recordLastDose {
                 DatePicker("Son doz", selection: $lastDoseDate, in: ...Date.now, displayedComponents: .date)
-                    .environment(\.locale, Locale(identifier: "tr_TR"))
             }
             Spacer()
             HStack(spacing: 10) {

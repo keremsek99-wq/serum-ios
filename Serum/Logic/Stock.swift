@@ -27,11 +27,11 @@ enum Stock {
 
     /// Eski kayitlarda her kalem 1 dozdur; o zaman birim "kalem". Yeni kayit doz sayisini soyler.
     static func label(remaining slots: Int?, boxes: [SupplyBox]) -> String {
-        guard let slots else { return "Ekle" }
+        guard let slots else { return String(localized: "Ekle") }
         if boxes.allSatisfy({ max(1, $0.dosesPerPen) == 1 }) {
-            return "\(slots) kalem"
+            return String(localized: "\(slots) kalem")
         }
-        return "\(slots) doz"
+        return String(localized: "\(slots) doz")
     }
 
     static func reminder(remaining: Int, intervalDays: Int, unit: String = "kalem") -> String {

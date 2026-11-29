@@ -17,6 +17,11 @@ on:
       - "project.yml"
       - ".github/workflows/appstore-screenshots.yml"
 
+# A new push cancels the previous run of this workflow on the same branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

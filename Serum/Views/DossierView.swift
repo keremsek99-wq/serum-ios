@@ -125,7 +125,7 @@ struct DossierPaper: View {
                         .foregroundStyle(soft)
                 }
                 Spacer()
-                Text(date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "tr_TR"))))
+                Text(date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year()))
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(soft)
             }

@@ -53,30 +53,30 @@ enum MissedDose {
     /// - Victoza: sonraki planli dozla devam. Telafi dozu yok.
     /// - Retatrutid: onayli urun bilgisi yok.
     static func note(presetID: String?, daysLate: Int) -> String {
-        let late = daysLate > 0 ? "Planlanan günden \(daysLate) gün geçti. " : ""
+        let late = daysLate > 0 ? String(localized: "Planlanan günden \(daysLate) gün geçti.") + " " : ""
         let body: String
         switch presetID {
         case "ozempic":
-            body = "Ozempic ürün bilgisi, kaçırılan dozdan sonraki 5 gün içinde alınabileceğini, 5 günden fazla geçtiyse o dozun atlanıp olağan güne dönüleceğini yazar."
+            body = String(localized: "Ozempic ürün bilgisi, kaçırılan dozdan sonraki 5 gün içinde alınabileceğini, 5 günden fazla geçtiyse o dozun atlanıp olağan güne dönüleceğini yazar.")
         case "wegovy":
-            body = "Wegovy ürün bilgisi, sonraki planlı doza 2 günden fazla varsa kaçırılan dozun alınabileceğini, 2 günden azsa atlanacağını yazar."
+            body = String(localized: "Wegovy ürün bilgisi, sonraki planlı doza 2 günden fazla varsa kaçırılan dozun alınabileceğini, 2 günden azsa atlanacağını yazar.")
         case "mounjaro", "zepbound", "tirzepatid":
-            body = "Tirzepatid ürün bilgisi (Mounjaro, Zepbound), kaçırılan dozdan sonraki 4 gün içinde alınabileceğini, 4 günden fazla geçtiyse atlanacağını yazar."
+            body = String(localized: "Tirzepatid ürün bilgisi (Mounjaro, Zepbound), kaçırılan dozdan sonraki 4 gün içinde alınabileceğini, 4 günden fazla geçtiyse atlanacağını yazar.")
         case "trulicity":
-            body = "Trulicity ürün bilgisi, sonraki doza en az 3 gün varsa kaçırılan dozun alınabileceğini, 3 günden azsa atlanacağını yazar."
+            body = String(localized: "Trulicity ürün bilgisi, sonraki doza en az 3 gün varsa kaçırılan dozun alınabileceğini, 3 günden azsa atlanacağını yazar.")
         case "rybelsus":
-            body = "Rybelsus ürün bilgisi, kaçırılan dozun atlanıp ertesi gün devam edilmesini yazar. Aynı gün iki doz alınmaz."
+            body = String(localized: "Rybelsus ürün bilgisi, kaçırılan dozun atlanıp ertesi gün devam edilmesini yazar. Aynı gün iki doz alınmaz.")
         case "saxenda":
-            body = "Saxenda ürün bilgisi, kaçırılan dozun telafi edilmeden sonraki planlı dozla devam edilmesini yazar. Ara 3 günü geçtiyse doktoruna sor."
+            body = String(localized: "Saxenda ürün bilgisi, kaçırılan dozun telafi edilmeden sonraki planlı dozla devam edilmesini yazar. Ara 3 günü geçtiyse doktoruna sor.")
         case "victoza":
-            body = "Victoza ürün bilgisi, kaçırılan dozun telafi edilmeden sonraki planlı dozla devam edilmesini yazar."
+            body = String(localized: "Victoza ürün bilgisi, kaçırılan dozun telafi edilmeden sonraki planlı dozla devam edilmesini yazar.")
         case "semaglutid":
-            body = "Semaglutidde pencere ürüne göre değişir: Ozempic için 5 gün, Wegovy için sonraki doza 2 günden fazla olması geçer."
+            body = String(localized: "Semaglutidde pencere ürüne göre değişir: Ozempic için 5 gün, Wegovy için sonraki doza 2 günden fazla olması geçer.")
         case "retatrutid":
-            body = "Retatrutid için onaylı ürün bilgisi yok. Kaçırılan dozda doktoruna sor."
+            body = String(localized: "Retatrutid için onaylı ürün bilgisi yok. Kaçırılan dozda doktoruna sor.")
         default:
-            body = "Bu ilaç için hazır bir ürün metni yok. Kaçırılan dozda kutu prospektüsüne bak veya doktoruna sor."
+            body = String(localized: "Bu ilaç için hazır bir ürün metni yok. Kaçırılan dozda kutu prospektüsüne bak veya doktoruna sor.")
         }
-        return late + body + " Bu tıbbi tavsiye değildir."
+        return late + body + " " + String(localized: "Bu tıbbi tavsiye değildir.")
     }
 }
