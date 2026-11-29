@@ -40,6 +40,7 @@ targets:
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_TESTABILITY: YES
+        ENABLE_DEBUG_DYLIB: NO
   SerumTests:
     type: bundle.unit-test
     platform: iOS
@@ -83,6 +84,7 @@ targets:
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
+        ENABLE_DEBUG_DYLIB: NO
   SerumUITests:
     type: bundle.ui-testing
     platform: iOS
