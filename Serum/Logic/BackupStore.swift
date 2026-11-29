@@ -4,7 +4,7 @@ import SwiftData
 enum BackupStore {
     @MainActor
     static func make(context: ModelContext) -> SerumBackup {
-        let medication = (try? context.fetch(FetchDescriptor<Medication>()))?.first
+        let medications = (try? context.fetch(FetchDescriptor<Medication>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
         let doses = (try? context.fetch(FetchDescriptor<DoseLog>())) ?? []
         let weights = (try? context.fetch(FetchDescriptor<WeightEntry>())) ?? []
         let symptoms = (try? context.fetch(FetchDescriptor<SymptomNote>())) ?? []
@@ -13,7 +13,7 @@ enum BackupStore {
         let answers = (try? context.fetch(FetchDescriptor<DailyAnswer>())) ?? []
         let sites = (try? context.fetch(FetchDescriptor<DoseSite>())) ?? []
         return SerumBackup(
-            medication: medication.map {
+            medications: medications.map {
                 .init(
                     name: $0.name,
                     doseText: $0.doseText,
@@ -22,7 +22,8 @@ enum BackupStore {
                     halfLifeDays: $0.halfLifeDays,
                     isMaintenance: $0.isMaintenance,
                     priorDoseText: $0.priorDoseText,
-                    createdAt: $0.createdAt
+                    createdAt: $0.createdAt,
+                    doseTextChangedAt: $0.doseTextChangedAt
                 )
             },
             doses: doses.map { .init(date: $0.date, medicationName: $0.medicationName, doseText: $0.doseText, doseMg: $0.doseMg) },
@@ -35,16 +36,18 @@ enum BackupStore {
         )
     }
 
-    /// Mevcut kayitlarin yerini yedek alir. Cozum basarisizsa depoya dokunmaz.
+    /// Mevcut kayitlarin yerini yedek alir. Silme ve ekleme tek kayitta yapilir:
+    /// cozum veya kayit basarisizsa eski veri yerinde kalir.
     @MainActor
     static func restore(_ data: Data, context: ModelContext) -> Bool {
         guard let backup = BackupCodec.decode(data: data) else { return false }
         do {
-            try Store.eraseAll(context)
+            try Store.eraseAll(context, save: false)
         } catch {
+            context.rollback()
             return false
         }
-        if let medication = backup.medication {
+        for medication in backup.medications {
             let item = Medication(
                 name: medication.name,
                 doseText: medication.doseText,
@@ -55,6 +58,7 @@ enum BackupStore {
             item.doseMg = medication.doseMg ?? DoseAmount.milligrams(from: medication.doseText)
             item.isMaintenance = medication.isMaintenance
             item.priorDoseText = medication.priorDoseText
+            item.doseTextChangedAt = medication.doseTextChangedAt
             context.insert(item)
         }
         for dose in backup.doses {
@@ -78,6 +82,11 @@ enum BackupStore {
         for site in backup.sites {
             context.insert(DoseSite(date: site.date, site: site.site))
         }
-        return context.saveReporting()
+        guard context.saveReporting() else {
+            context.rollback()
+            return false
+        }
+        SnapshotStore.clear()
+        return true
     }
 }
