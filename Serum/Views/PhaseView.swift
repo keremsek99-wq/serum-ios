@@ -86,7 +86,7 @@ struct PhaseView: View {
                     .serumLabel(11)
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 24)
-                Text("Şu anki doz: \(medication.doseText)")
+                Text("Şu anki doz: \(DoseAmount.display(medication.doseText))")
                     .serumText(15, weight: .semibold)
                     .padding(.top, 6)
                 TextField("Yeni doz (örnek: 7,5 mg)", text: $newDose)

@@ -53,12 +53,12 @@ struct SerumWidgetView: View {
         guard let next = drug?.nextDose(calendar: calendar) else { return String(localized: "Doz yok") }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: entry.date), to: next).day ?? 0
         if days <= 0 { return String(localized: "Bugün") }
-        return "\(days) " + String(localized: "gün")
+        return String(localized: "\(days) gün")
     }
 
     private var levelText: String {
         guard let level = drug?.estimatedLevel(at: entry.date) else { return "—" }
-        return "%\(Int((level * 100).rounded()))"
+        return Percent.text(level)
     }
 
     var body: some View {
@@ -90,7 +90,7 @@ struct SerumWidgetView: View {
                 Text(String(localized: "Sonraki") + ": \(countdown) · \(levelText)")
                     .font(.caption)
                 if entry.snapshot.drugs.count > 1, let extra = entry.snapshot.drugs.dropFirst().first {
-                    Text("\(extra.name) \(extra.estimatedLevel(at: entry.date).map { "%\(Int(($0 * 100).rounded()))" } ?? "—")")
+                    Text("\(extra.name) \(extra.estimatedLevel(at: entry.date).map { Percent.text($0) } ?? "—")")
                         .font(.caption2)
                 }
                 if entry.snapshot.canLogFromWidget {
@@ -113,7 +113,7 @@ struct SerumWidgetView: View {
                     .foregroundStyle(.secondary)
                 if entry.snapshot.drugs.count > 1 {
                     ForEach(Array(entry.snapshot.drugs.dropFirst().enumerated()), id: \.offset) { _, extra in
-                        Text("\(extra.name) · \(extra.estimatedLevel(at: entry.date).map { "%\(Int(($0 * 100).rounded()))" } ?? "—")")
+                        Text("\(extra.name) · \(extra.estimatedLevel(at: entry.date).map { Percent.text($0) } ?? "—")")
                             .font(.caption2)
                     }
                 }

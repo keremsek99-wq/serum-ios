@@ -175,6 +175,19 @@ struct MedicationPreset: Identifiable, Hashable {
         )
     ]
 
+    /// Kayitli ad degismez (ilac eslesmesi ve yedek buna bagli); yalnizca ekranda
+    /// molekul adlari telefonun diline gore yazilir: Tirzepatid -> Tirzepatide.
+    static func displayName(_ stored: String) -> String {
+        switch stored {
+        case "Tirzepatid": return String(localized: "Tirzepatid", comment: "Molecule name")
+        case "Semaglutid": return String(localized: "Semaglutid", comment: "Molecule name")
+        case "Liraglutid": return String(localized: "Liraglutid", comment: "Molecule name")
+        case "Dulaglutid": return String(localized: "Dulaglutid", comment: "Molecule name")
+        case "Diğer": return String(localized: "Diğer", comment: "Other medicine")
+        default: return stored
+        }
+    }
+
     static var diger: MedicationPreset { all.first { $0.id == "diger" }! }
 
     static func matching(name: String) -> MedicationPreset? {
@@ -182,6 +195,7 @@ struct MedicationPreset: Identifiable, Hashable {
         guard !trimmed.isEmpty else { return nil }
         return all.first {
             $0.title.compare(trimmed, options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "tr_TR")) == .orderedSame
+                || displayName($0.title).compare(trimmed, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
         }
     }
 
@@ -191,6 +205,7 @@ struct MedicationPreset: Identifiable, Hashable {
         return all.filter {
             $0.title.localizedStandardContains(trimmed)
                 || $0.molecule.localizedStandardContains(trimmed)
+                || displayName($0.molecule).localizedStandardContains(trimmed)
                 || $0.detail.localizedStandardContains(trimmed)
         }
     }

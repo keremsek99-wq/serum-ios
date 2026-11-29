@@ -66,12 +66,12 @@ struct InsightsView: View {
                 row(String(localized: "Haftalık ortalama"), Weight.kg(weekly, signed: true))
             }
             if let adherence {
-                row(String(localized: "Düzen"), "%\(Int((adherence * 100).rounded()))")
+                row(String(localized: "Düzen"), Percent.text(adherence))
             }
             row(String(localized: "Belirti, dozdan 2 gün içinde"), "\(split.near)")
             row("Belirti, daha sonra", "\(split.far)")
             ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
-                row(step.doseText, step.weightChange.map { Weight.kg($0, signed: true) } ?? "\(step.doseCount) doz")
+                row(DoseAmount.display(step.doseText), step.weightChange.map { Weight.kg($0, signed: true) } ?? "\(step.doseCount) doz")
             }
         }
     }

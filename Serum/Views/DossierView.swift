@@ -147,7 +147,7 @@ struct DossierPaper: View {
 
                 ForEach(steps) { step in
                     GridRow {
-                        Text(step.doseText).fontWeight(.semibold)
+                        Text(DoseAmount.display(step.doseText)).fontWeight(.semibold)
                         Text("\(step.doseCount) doz")
                         Text(step.weightChange.map { Weight.kg($0, signed: true) } ?? String(localized: "Kayıt yok"))
                         Text("\(step.nauseaDays) gün")

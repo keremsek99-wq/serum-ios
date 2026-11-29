@@ -79,7 +79,7 @@ struct RecordsView: View {
 
                 header(String(localized: "DOZLAR"), count: doses.count)
                 ForEach(Array(doses.enumerated()), id: \.element.persistentModelID) { index, dose in
-                    row(id: "dose-\(index)", value: dose.doseText, editID: "edit-dose-\(index)") {
+                    row(id: "dose-\(index)", value: DoseAmount.display(dose.doseText), editID: "edit-dose-\(index)") {
                         VStack(alignment: .leading, spacing: 2) {
                             datePicker(Binding(get: { dose.date }, set: { dose.date = $0; save() }))
                             if let site = siteName(for: dose.date) {
@@ -364,11 +364,11 @@ struct RecordsView: View {
         let doseRows = doses.map { dose in
             SerumCSV.Row(kind: "doz", date: dose.date, detail: siteName(for: dose.date) ?? dose.medicationName, value: dose.doseText)
         }
-        let weightRows = weights.map { SerumCSV.Row(kind: "kilo", date: $0.date, detail: "", value: Weight.kg($0.kg)) }
+        let weightRows = weights.map { SerumCSV.Row(kind: "kilo", date: $0.date, detail: "", value: Weight.kg($0.kg, locale: NumberLocale.csv)) }
         let answerRows = answers.map { SerumCSV.Row(kind: "cevap", date: $0.date, detail: $0.questionID, value: $0.answer) }
         let symptomRows = symptoms.map { SerumCSV.Row(kind: "belirti", date: $0.date, detail: $0.kind, value: $0.severity) }
         let habitRows = habits.map { SerumCSV.Row(kind: "alışkanlık", date: $0.date, detail: "su \($0.waterGlasses) bardak", value: $0.proteinMarked ? "protein var" : "protein yok") }
-        let boxRows = boxes.map { SerumCSV.Row(kind: "kutu", date: $0.date, detail: "\($0.vialCount) · \($0.doseText)", value: Money.tl($0.pricePaid)) }
+        let boxRows = boxes.map { SerumCSV.Row(kind: "kutu", date: $0.date, detail: "\($0.vialCount) · \($0.doseText)", value: Money.tl($0.pricePaid, locale: NumberLocale.csv)) }
         return doseRows + weightRows + answerRows + symptomRows + habitRows + boxRows
     }
 

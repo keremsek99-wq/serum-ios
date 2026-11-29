@@ -35,7 +35,7 @@ struct MedicationPresetList: View {
 
             ForEach(groups) { group in
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(group.molecule.uppercased(with: Locale(identifier: "tr_TR")))
+                    Text(MedicationPreset.displayName(group.molecule).uppercased(with: .current))
                         .serumLabel(11)
                         .kerning(1)
                         .foregroundStyle(Theme.muted)
@@ -49,7 +49,7 @@ struct MedicationPresetList: View {
 
     private func presetButton(_ item: MedicationPreset) -> some View {
         let isOn = preset == item
-        let label = item.title.uppercased(with: Locale(identifier: "tr_TR"))
+        let label = MedicationPreset.displayName(item.title).uppercased(with: .current)
         return Button {
             preset = item
         } label: {
@@ -84,7 +84,7 @@ struct StrengthChips: View {
                 HStack(spacing: 8) {
                     ForEach(strengths, id: \.self) { strength in
                         let isOn = selected == strength
-                        Button(strength) { onSelect(strength) }
+                        Button(DoseAmount.display(strength)) { onSelect(strength) }
                             .serumText(14, weight: .semibold)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 36)
@@ -190,7 +190,7 @@ struct MedicationChangeView: View {
             customDaily = draft.daily
             customInterval = medication.intervalDays
             if let half = medication.halfLifeDays, draft.preset.isCustom {
-                halfLifeText = half.formatted(.number.locale(Locale(identifier: "tr_TR")).precision(.fractionLength(0...2)))
+                halfLifeText = half.formatted(.number.precision(.fractionLength(0...2)))
             }
         }
         .alert("Kaydedilemedi", isPresented: $saveFailed) {
