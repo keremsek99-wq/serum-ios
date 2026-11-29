@@ -18,6 +18,7 @@ targets:
       - Serum
       - Shared
       - path: Resources/Localizable.xcstrings
+      - path: Resources/InfoPlist.xcstrings
     dependencies:
       - target: SerumWidget
         embed: true
