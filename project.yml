@@ -4,6 +4,12 @@ options:
   developmentLanguage: tr
   deploymentTarget:
     iOS: "17.0"
+settings:
+  base:
+    # Let the compiler find every LocalizedStringKey (Button, Label, Toggle, ...)
+    # for the string catalog, not only Text literals.
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 targets:
   Serum:
     type: application
