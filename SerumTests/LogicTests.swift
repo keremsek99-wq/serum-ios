@@ -598,6 +598,52 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(after.first?.daysLate, 0)
     }
 
+    func testLowStockReminderFiresAtMostOncePerEvening() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let morning = day(0, hour: 9, from: now)
+        let night = day(0, hour: 22, from: now)
+        let todayEight = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: morning)!
+        XCTAssertEqual(Reminders.stockFireDate(now: morning, calendar: calendar), todayEight)
+        // 20:00 gectiyse "hemen" degil, yarin 20:00.
+        let tomorrowEight = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: day(1, from: now))!
+        XCTAssertEqual(Reminders.stockFireDate(now: night, calendar: calendar), tomorrowEight)
+        XCTAssertEqual(Reminders.stockTitle(unit: "tablet"), "Tabletler bitiyor")
+        XCTAssertEqual(Reminders.stockTitle(unit: "kalem"), "Kalem bitiyor")
+    }
+
+    func testDoseReminderNamesTheDrugOnlyWhenThereAreSeveral() {
+        XCTAssertEqual(Reminders.doseDayTitle(name: "Ozempic", multipleDrugs: false), "Doz günü.")
+        XCTAssertEqual(Reminders.doseDayTitle(name: "Ozempic", multipleDrugs: true), "Doz günü: Ozempic")
+        XCTAssertEqual(Reminders.doseDayTitle(name: "", multipleDrugs: true), "Doz günü.")
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let ozempic = Medication(name: "Ozempic", doseText: "0,5 mg", intervalDays: 7, halfLifeDays: 7, createdAt: day(-40, from: now))
+        let rows = Reminders.plans(medications: [ozempic], doses: [], boxes: [], now: now,
+                                   defaults: UserDefaults(suiteName: "serum-name-\(UUID().uuidString)")!, calendar: calendar)
+        XCTAssertEqual(rows.first?.name, "Ozempic")
+    }
+
+    func testNotificationLogsTheNotifiedDrugAndNotTwiceADay() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let ozempic = Medication(name: "Ozempic", doseText: "0,5 mg", intervalDays: 7, halfLifeDays: 7, createdAt: day(-40, from: now))
+        let mounjaro = Medication(name: "Mounjaro", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5, createdAt: day(-20, from: now))
+        let meds = [ozempic, mounjaro]
+        let activeStamp = ozempic.createdAt.timeIntervalSince1970
+        // Bildirim Mounjaro icinse secili ilac Ozempic olsa da Mounjaro yazilir.
+        XCTAssertEqual(DoseAction.target(medications: meds, medicationName: "Mounjaro", stamp: activeStamp)?.name, "Mounjaro")
+        // Eski bildirimde ad yok veya ilac silinmis: secili ilac.
+        XCTAssertEqual(DoseAction.target(medications: meds, medicationName: nil, stamp: activeStamp)?.name, "Ozempic")
+        XCTAssertEqual(DoseAction.target(medications: meds, medicationName: "Silindi", stamp: activeStamp)?.name, "Ozempic")
+        XCTAssertNil(DoseAction.target(medications: [], medicationName: "Ozempic", stamp: 0))
+
+        let doses = [
+            DoseLog(date: day(0, hour: 8, from: now), medicationName: "Ozempic", doseText: "0,5 mg"),
+            DoseLog(date: day(-7, from: now), medicationName: "Mounjaro", doseText: "5 mg")
+        ]
+        XCTAssertTrue(DoseAction.alreadyLogged(doses: doses, medicationName: "Ozempic", now: now, calendar: calendar))
+        XCTAssertFalse(DoseAction.alreadyLogged(doses: doses, medicationName: "Mounjaro", now: now, calendar: calendar))
+        XCTAssertFalse(DoseAction.alreadyLogged(doses: doses, medicationName: "Ozempic", now: day(1, from: now), calendar: calendar))
+    }
+
     func testInsightsRejectsThinDataAndClampsAdherence() {
         let now = Date(timeIntervalSince1970: 1_764_201_600)
         XCTAssertTrue(Insights.stepChanges(doses: [], weights: []).isEmpty)
