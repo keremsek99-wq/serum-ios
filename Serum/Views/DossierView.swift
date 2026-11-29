@@ -173,7 +173,7 @@ struct DossierPaper: View {
                 HStack {
                     Text("Hastanın ödediği toplam")
                     Spacer()
-                    Text(Money.tl(totalSpent)).fontWeight(.semibold)
+                    Text(Money.format(totalSpent)).fontWeight(.semibold)
                 }
                 .serumText(12)
                 .padding(.horizontal, 12)

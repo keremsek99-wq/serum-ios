@@ -88,6 +88,14 @@ jobs:
               shot 07-onboarding -seedState empty
               shot 90-iap-review-paywall -seedState midweek -openSheet paywall
             done
+            # Currency option (not for upload): Settings and cost in USD, English.
+            if [ "$size" = "6.9" ]; then
+              lang=en locale=en_US out="shots/currency/en"
+              mkdir -p "$out"
+              shot 08-settings-usd -seedState midweek -startTab 3 -currencyCode USD
+              shot 06-cost-usd -seedState midweek -openSheet cost -currencyCode USD
+              shot 01-home -seedState midweek
+            fi
             # Largest accessibility text size (AX5), English, for the Dynamic Type review.
             if [ "$size" = "6.9" ]; then
               lang=en locale=en_US out="shots/large-text/en"

@@ -146,7 +146,7 @@ struct RecordsView: View {
 
                 header(String(localized: "KUTULAR"), count: boxes.count)
                 ForEach(Array(boxes.enumerated()), id: \.element.persistentModelID) { index, box in
-                    row(id: "box-\(index)", value: Money.tl(box.pricePaid)) {
+                    row(id: "box-\(index)", value: Money.format(box.pricePaid)) {
                         Text("\(box.date.formatted(Self.dayFormat)) · \(box.vialCount) kalem · \(box.dosesPerPen) doz")
                             .serumText(14)
                             .foregroundStyle(Theme.muted)
@@ -368,7 +368,7 @@ struct RecordsView: View {
         let answerRows = answers.map { SerumCSV.Row(kind: "cevap", date: $0.date, detail: $0.questionID, value: $0.answer) }
         let symptomRows = symptoms.map { SerumCSV.Row(kind: "belirti", date: $0.date, detail: $0.kind, value: $0.severity) }
         let habitRows = habits.map { SerumCSV.Row(kind: "alışkanlık", date: $0.date, detail: "su \($0.waterGlasses) bardak", value: $0.proteinMarked ? "protein var" : "protein yok") }
-        let boxRows = boxes.map { SerumCSV.Row(kind: "kutu", date: $0.date, detail: "\($0.vialCount) · \($0.doseText)", value: Money.tl($0.pricePaid, locale: NumberLocale.csv)) }
+        let boxRows = boxes.map { SerumCSV.Row(kind: "kutu", date: $0.date, detail: "\($0.vialCount) · \($0.doseText)", value: Money.csv($0.pricePaid)) }
         return doseRows + weightRows + answerRows + symptomRows + habitRows + boxRows
     }
 

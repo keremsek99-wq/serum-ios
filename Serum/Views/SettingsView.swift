@@ -25,6 +25,7 @@ struct SettingsView: View {
     @Query private var doses: [DoseLog]
     @AppStorage(ActiveMedication.stampKey) private var activeStamp: Double = 0
     @ObservedObject private var plus = PlusEntitlement.shared
+    @AppStorage(Currency.storageKey) private var currencyCode = Currency.TRY.rawValue
 
     var body: some View {
         ScrollView {
@@ -75,6 +76,29 @@ struct SettingsView: View {
                 Button("Stok ve maliyet") { showStock = true }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityLabel("Stok ve maliyet")
+
+                HStack {
+                    Text("Para birimi")
+                        .serumText(16, weight: .semibold)
+                    Spacer(minLength: 8)
+                    Picker("Para birimi", selection: $currencyCode) {
+                        ForEach(Currency.allCases) { currency in
+                            Text(currency.title()).tag(currency.rawValue)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(Theme.accent)
+                    .accessibilityIdentifier("currencyPicker")
+                }
+                .padding(.horizontal, 16)
+                .frame(minHeight: 56)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                .accessibilityElement(children: .contain)
+                Text("Para birimi yalnızca gösterilen simgeyi değiştirir. Kur çevrimi yapılmaz: daha önce girdiğin tutarlar aynı sayıyla kalır (ör. TL olarak girilen 1.200 tutarı 1.200 olarak görünür).")
+                    .serumText(12)
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("currencyNote")
 
                 Toggle("Apple Sağlık", isOn: $healthOn)
                     .serumText(16, weight: .semibold)

@@ -3,9 +3,11 @@ import SwiftUI
 /// Dort sekme: Bugun, Takip, Gecmis, Ayarlar.
 struct RootTabs: View {
     let medication: Medication
+    /// "-startTab 3" baslatma argumani: ekran goruntusu icin Ayarlar ile acilir.
+    @State private var tab = UserDefaults.standard.integer(forKey: "startTab")
 
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             HomeView(medication: medication)
                 .tabItem { Label("Bugün", systemImage: "circle.circle") }
                 .tag(0)

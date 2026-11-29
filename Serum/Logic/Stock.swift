@@ -56,50 +56,28 @@ enum Stock {
     }
 }
 
-/// Sayi bicimi. Ekranda telefonun bolgesi kullanilir; CSV yedegi `csvLocale` ile sabit kalir.
-enum NumberLocale {
-    /// CSV disa aktarma ve geri yukleme bu bicimi bekler.
-    static let csv = Locale(identifier: "tr_TR")
-}
-
 enum Money {
     /// Para birimi Turk lirasi kalir; sayi bicimi bolgeye uyar: "16.031,91 TL" / "16,031.91 TL".
     static func tl(_ value: Double, locale: Locale = .current) -> String {
         value.formatted(.number.locale(locale).precision(.fractionLength(2))) + " TL"
     }
 
-    /// "16.031,91", "16,031.91", "16031,91", "16031.91" ve "16031" kabul edilir.
-    /// Iki ayirici varsa sondaki ondaliktir. Tek ayirici ve tam uc hane belirsizdir:
-    /// o zaman bolgenin ondalik isareti karar verir ("1,500" TR'de 1,5, EN'de 1500).
+    /// Para birimi Settings'ten; TRY "16.031,91 TL" bicimini korur, digerleri bolgenin
+    /// para bicimini kullanir ("$16,031.91"). Kayitli tutar cevrilmez.
+    static func format(_ value: Double, currency: Currency = .current, locale: Locale = .current) -> String {
+        if currency == .TRY { return tl(value, locale: locale) }
+        return value.formatted(.currency(code: currency.rawValue).locale(locale).precision(.fractionLength(2)))
+    }
+
+    /// CSV degeri: sabit Turk sayi bicimi ve birim kodu ("1.200,50 TL", "1.200,50 USD").
+    /// Okurken birim yok sayilir, eski dosyalar ayni sekilde okunur.
+    static func csv(_ value: Double, currency: Currency = .current) -> String {
+        value.formatted(.number.locale(NumberLocale.csv).precision(.fractionLength(2))) + " " + currency.unit
+    }
+
+    /// "16.031,91", "16,031.91", "16031,91", "16031.91" ve "16031" kabul edilir; birim yok sayilir.
     static func parse(_ text: String, locale: Locale = .current) -> Double? {
-        var t = text.trimmingCharacters(in: .whitespaces)
-            .replacingOccurrences(of: "TL", with: "")
-            .replacingOccurrences(of: " ", with: "")
-            .replacingOccurrences(of: "\u{00A0}", with: "")
-        guard !t.isEmpty else { return nil }
-        let localeDecimal = locale.decimalSeparator ?? ","
-        let commas = t.filter { $0 == "," }.count
-        let dots = t.filter { $0 == "." }.count
-        func decimal(_ separator: Character) {
-            let other: Character = separator == "," ? "." : ","
-            t = t.replacingOccurrences(of: String(other), with: "").replacingOccurrences(of: String(separator), with: ".")
-        }
-        if commas > 0 && dots > 0 {
-            decimal(t.lastIndex(of: ",")! > t.lastIndex(of: ".")! ? "," : ".")
-        } else if commas > 0 || dots > 0 {
-            let separator: Character = commas > 0 ? "," : "."
-            let count = max(commas, dots)
-            let digitsAfter = t.distance(from: t.lastIndex(of: separator)!, to: t.endIndex) - 1
-            if count > 1 {
-                t = t.replacingOccurrences(of: String(separator), with: "")
-            } else if digitsAfter == 3 && String(separator) != localeDecimal {
-                t = t.replacingOccurrences(of: String(separator), with: "")
-            } else {
-                decimal(separator)
-            }
-        }
-        guard let value = Double(t), value >= 0 else { return nil }
-        return value
+        LocaleNumber.parse(text, locale: locale)
     }
 }
 

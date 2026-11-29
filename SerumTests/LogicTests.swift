@@ -763,6 +763,90 @@ final class LogicTests: XCTestCase {
         XCTAssertNil(decoded.medications.first?.doseTextChangedAt)
     }
 
+    // MARK: - Currency
+
+    func testCurrencyDefaultsToTRYAndFormatsWithTheLocale() {
+        let en = Locale(identifier: "en_US"), tr = Locale(identifier: "tr_TR")
+        XCTAssertEqual(Currency(code: nil), .TRY)
+        XCTAssertEqual(Currency(code: "xyz"), .TRY)
+        XCTAssertEqual(Currency(code: "usd"), .USD)
+        XCTAssertEqual(Set(Currency.allCases.map(\.rawValue)), ["TRY", "USD", "EUR", "GBP", "GEL"])
+        XCTAssertEqual(Money.format(1200.5, currency: .TRY, locale: en), "1,200.50 TL")
+        XCTAssertEqual(Money.format(1200.5, currency: .TRY, locale: tr), "1.200,50 TL")
+        XCTAssertEqual(Money.format(1200.5, currency: .USD, locale: en), "$1,200.50")
+        XCTAssertEqual(Money.format(1200.5, currency: .EUR, locale: en), "€1,200.50")
+        XCTAssertEqual(Money.format(1200.5, currency: .GBP, locale: en), "£1,200.50")
+        let lari = Money.format(1200.5, currency: .GEL, locale: en)
+        XCTAssertTrue(lari.contains("1,200.50"), lari)
+        let trUSD = Money.format(1200.5, currency: .USD, locale: tr)
+        XCTAssertTrue(trUSD.contains("1.200,50") && trUSD.contains("$"), trUSD)
+    }
+
+    func testCurrencyNeverConvertsStoredAmounts() {
+        for currency in Currency.allCases {
+            let text = Money.csv(16031.91, currency: currency)
+            XCTAssertEqual(Money.parse(text, locale: NumberLocale.csv), 16031.91, text)
+            XCTAssertEqual(Currency.fromCSVValue(text), currency, text)
+        }
+        XCTAssertEqual(Money.csv(1200.5, currency: .TRY), "1.200,50 TL")
+        XCTAssertEqual(Money.csv(1200.5, currency: .USD), "1.200,50 USD")
+        XCTAssertNil(Currency.fromCSVValue("1.200,50"))
+        XCTAssertNil(Money.parse("-5"))
+    }
+
+    func testBackupCarriesTheCurrencyAndOldFilesFallBackToTRY() throws {
+        var backup = SerumBackup()
+        backup.currencyCode = "EUR"
+        let data = try XCTUnwrap(BackupCodec.json(from: backup))
+        XCTAssertEqual(BackupCodec.decode(data: data)?.currencyCode, "EUR")
+        let legacy = #"{"version":2,"medications":[],"doses":[]}"#
+        let old = try XCTUnwrap(BackupCodec.decode(data: Data(legacy.utf8)))
+        XCTAssertNil(old.currencyCode)
+        XCTAssertEqual(Currency(code: old.currencyCode), .TRY)
+        let csv = "tür;tarih;ayrıntı;değer\nilaç;2026-11-01;Mounjaro;aralık 7 gün · 5 mg\nkutu;2026-11-01;5 mg;1.200,50 USD\n"
+        let fromCSV = try XCTUnwrap(BackupCodec.csv(csv))
+        XCTAssertEqual(fromCSV.currencyCode, "USD")
+        XCTAssertEqual(fromCSV.boxes.first?.pricePaid, 1200.5)
+        let oldCSV = csv.replacingOccurrences(of: "USD", with: "TL")
+        XCTAssertEqual(try XCTUnwrap(BackupCodec.csv(oldCSV)).currencyCode, "TRY")
+    }
+
+    func testRestoreAppliesTheBackupCurrencyOrTRY() throws {
+        let saved = UserDefaults.standard.string(forKey: Currency.storageKey)
+        defer { UserDefaults.standard.set(saved, forKey: Currency.storageKey) }
+        try withSnapshotDirectory { _ in
+            let container = try memoryContainer()
+            var backup = SerumBackup()
+            backup.medications = [.init(name: "Ozempic", doseText: "0,5 mg", doseMg: 0.5, intervalDays: 7, halfLifeDays: 7, isMaintenance: false, priorDoseText: "", createdAt: .now)]
+            backup.currencyCode = "GBP"
+            XCTAssertTrue(BackupStore.restore(try XCTUnwrap(BackupCodec.json(from: backup)), context: container.mainContext))
+            XCTAssertEqual(Currency.current, .GBP)
+            XCTAssertEqual(BackupStore.make(context: container.mainContext).currencyCode, "GBP")
+            backup.currencyCode = nil
+            XCTAssertTrue(BackupStore.restore(try XCTUnwrap(BackupCodec.json(from: backup)), context: container.mainContext))
+            XCTAssertEqual(Currency.current, .TRY)
+        }
+    }
+
+    // MARK: - Widget text and dose button scaling
+
+    func testWidgetTextHelpersFollowTheLocale() {
+        XCTAssertEqual(DoseAmount.display("2,5 mg", locale: Locale(identifier: "en_US")), "2.5 mg")
+        XCTAssertEqual(DoseAmount.display("2,5 mg", locale: Locale(identifier: "tr_TR")), "2,5 mg")
+        XCTAssertEqual(DrugName.display("Mounjaro"), "Mounjaro")
+        XCTAssertEqual(DrugName.display("Özel"), "Özel")
+        XCTAssertEqual(MedicationPreset.displayName("Tirzepatid"), DrugName.display("Tirzepatid"))
+        XCTAssertEqual(LocaleNumber.parse("₺1.200,50", locale: NumberLocale.csv), 1200.5)
+    }
+
+    func testDoseButtonTextScalesButStaysInsideTheCore() {
+        XCTAssertEqual(CoreView.labelSize(diameter: 300, scale: 1), 300 * 0.133, accuracy: 0.001)
+        XCTAssertEqual(CoreView.labelSize(diameter: 300, scale: 1.2), 300 * 0.133 * 1.2, accuracy: 0.001)
+        XCTAssertEqual(CoreView.labelSize(diameter: 300, scale: 3.5), 300 * 0.133 * CoreView.maxLabelScale, accuracy: 0.001)
+        XCTAssertEqual(CoreView.hintSize(diameter: 300, scale: 0.8), 300 * 0.043, accuracy: 0.001)
+        XCTAssertEqual(CoreView.hintSize(diameter: 300, scale: 5), 300 * 0.043 * CoreView.maxHintScale, accuracy: 0.001)
+    }
+
     func testUnreadableBackupLeavesTheStoreUntouched() throws {
         let container = try memoryContainer()
         let context = container.mainContext

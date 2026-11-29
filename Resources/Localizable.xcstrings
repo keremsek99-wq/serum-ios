@@ -2120,6 +2120,26 @@
         }
       }
     },
+    "Para birimi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency"
+          }
+        }
+      }
+    },
+    "Para birimi yalnızca gösterilen simgeyi değiştirir. Kur çevrimi yapılmaz: daha önce girdiğin tutarlar aynı sayıyla kalır (ör. TL olarak girilen 1.200 tutarı 1.200 olarak görünür).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency only changes the symbol shown. No exchange-rate conversion is applied: amounts you already entered keep the same number (for example, 1,200 entered in TL shows as 1,200)."
+          }
+        }
+      }
+    },
     "Planlanan gün geçti.": {
       "localizations": {
         "en": {
@@ -3540,6 +3560,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amount paid"
+          }
+        }
+      }
+    },
+    "Ödenen tutar (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount paid (%@)"
           }
         }
       }

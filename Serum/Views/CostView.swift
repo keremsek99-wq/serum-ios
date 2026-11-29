@@ -23,6 +23,7 @@ struct CostView: View {
     private var totalVials: Int { boxes.reduce(0) { $0 + $1.vialCount } }
     private var remaining: Int? { Stock.remaining(boxes: boxes, doses: doses) }
     private var stockUnit: String { MedicationPreset.matching(name: medication.name)?.stockUnit ?? "kalem" }
+    @AppStorage(Currency.storageKey) private var currencyCode = Currency.TRY.rawValue
     private var parsedPrice: Double? { Money.parse(priceText) }
 
     private func reminderLine(_ status: Reminders.Status) -> String {
@@ -45,19 +46,19 @@ struct CostView: View {
                     .kerning(1)
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 20)
-                Text(Money.tl(total))
+                Text(Money.format(total))
                     .serumDisplay(56)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .padding(.top, 4)
                 if totalVials > 0 {
-                    Text("\(boxes.count) kutu · doz başına \(Money.tl(total / Double(totalVials)))")
+                    Text("\(boxes.count) kutu · doz başına \(Money.format(total / Double(totalVials)))")
                         .serumText(14)
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 6)
                 }
                 if let change = Weight.change(weights), change < -0.05, total > 0 {
-                    Text("Verilen kilo başına \(Money.tl(total / abs(change)))")
+                    Text("Verilen kilo başına \(Money.format(total / abs(change)))")
                         .serumText(14)
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 2)
@@ -101,7 +102,7 @@ struct CostView: View {
                                 Text("\(index + 1). kutu · \(DoseAmount.display(box.doseText)) · \(Stock.count(box.vialCount, unit: stockUnit))")
                                     .foregroundStyle(Theme.muted)
                                 Spacer()
-                                Text(Money.tl(box.pricePaid))
+                                Text(Money.format(box.pricePaid))
                                     .fontWeight(.semibold)
                             }
                             .serumText(14)
@@ -117,7 +118,7 @@ struct CostView: View {
                     Text("KUTU EKLE")
                         .serumLabel(11)
                         .foregroundStyle(Theme.muted)
-                    TextField("Ödenen tutar (TL)", text: $priceText)
+                    TextField(String(localized: "Ödenen tutar (\(Currency(code: currencyCode).unit))"), text: $priceText)
                         .keyboardType(.decimalPad)
                         .serumText(16)
                         .padding(.horizontal, 16)

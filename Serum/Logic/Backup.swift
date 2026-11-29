@@ -26,6 +26,9 @@ struct SerumBackup {
     var boxes: [BoxRecord] = []
     var answers: [AnswerRecord] = []
     var sites: [SiteRecord] = []
+    /// Gosterilen para birimi kodu ("TRY", "USD"...). Eski dosyalarda yok; o zaman TRY.
+    /// Tutarlar bu birimde girildigi gibi saklanir, cevrilmez.
+    var currencyCode: String? = nil
 
     struct MedicationRecord: Codable {
         var name: String
@@ -96,7 +99,7 @@ struct SerumBackup {
 
 extension SerumBackup: Codable {
     private enum CodingKeys: String, CodingKey {
-        case version, medication, medications, doses, weights, symptoms, habits, boxes, answers, sites
+        case version, medication, medications, doses, weights, symptoms, habits, boxes, answers, sites, currencyCode
     }
 
     init(from decoder: Decoder) throws {
@@ -114,6 +117,7 @@ extension SerumBackup: Codable {
         boxes = try values.decodeIfPresent([BoxRecord].self, forKey: .boxes) ?? []
         answers = try values.decodeIfPresent([AnswerRecord].self, forKey: .answers) ?? []
         sites = try values.decodeIfPresent([SiteRecord].self, forKey: .sites) ?? []
+        currencyCode = try values.decodeIfPresent(String.self, forKey: .currencyCode)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -128,6 +132,7 @@ extension SerumBackup: Codable {
         try values.encode(boxes, forKey: .boxes)
         try values.encode(answers, forKey: .answers)
         try values.encode(sites, forKey: .sites)
+        try values.encodeIfPresent(currencyCode, forKey: .currencyCode)
     }
 }
 
@@ -183,6 +188,9 @@ enum BackupCodec {
                 backup.habits.append(.init(date: date, waterGlasses: glasses, proteinMarked: row[3].contains("var")))
             case "kutu":
                 let price = Money.parse(row[3], locale: NumberLocale.csv) ?? 0
+                if backup.currencyCode == nil, let currency = Currency.fromCSVValue(row[3]) {
+                    backup.currencyCode = currency.rawValue
+                }
                 backup.boxes.append(.init(date: date, doseText: row[2], vialCount: 1, dosesPerPen: 1, pricePaid: price))
             case "cevap":
                 backup.answers.append(.init(date: date, questionID: row[2], answer: row[3]))

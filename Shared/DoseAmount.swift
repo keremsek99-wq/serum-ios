@@ -3,11 +3,11 @@ import Foundation
 /// Doz metninden miligram. "5 mg", "2,5 mg", "0.25" kabul edilir.
 enum DoseAmount {
     static func milligrams(from text: String) -> Double? {
-        var trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "mg", with: "", options: .caseInsensitive)
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
-        guard let value = Money.parse(trimmed, locale: NumberLocale.csv), value > 0, value < 100 else { return nil }
+        guard let value = LocaleNumber.parse(trimmed, locale: NumberLocale.csv), value > 0, value < 100 else { return nil }
         return value
     }
 
@@ -23,7 +23,7 @@ enum DoseAmount {
         let number = trimmed.replacingOccurrences(of: "mg", with: "", options: [.caseInsensitive, .anchored, .backwards])
             .trimmingCharacters(in: .whitespaces)
         guard !number.isEmpty, number.allSatisfy({ $0.isNumber || $0 == "," || $0 == "." }),
-              let value = Money.parse(number, locale: NumberLocale.csv) else { return text }
+              let value = LocaleNumber.parse(number, locale: NumberLocale.csv) else { return text }
         return self.text(milligrams: value, locale: locale)
     }
 }
