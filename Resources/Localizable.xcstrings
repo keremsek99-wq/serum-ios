@@ -307,15 +307,49 @@
     "%lld kutu · doz başına %@": {
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld boxes · %@ per dose"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld box · %@ per dose"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld boxes · %@ per dose"
+                }
+              }
+            }
           }
         },
         "tr": {
           "stringUnit": {
             "state": "new",
             "value": "%1$lld kutu · doz başına %2$@"
+          }
+        }
+      }
+    },
+    "%lld tablet": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tablet"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tablets"
+                }
+              }
+            }
           }
         }
       }
@@ -332,6 +366,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$lld · son %2$@"
+          }
+        }
+      }
+    },
+    "%lld. kutu · %@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Box %1$lld · %2$@ · %3$@"
           }
         }
       }
@@ -900,6 +944,16 @@
         }
       }
     },
+    "Diğer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
     "Doktor dosyası": {
       "localizations": {
         "en": {
@@ -1106,6 +1160,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dozu kaydet"
+          }
+        }
+      }
+    },
+    "Dulaglutid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dulaglutide"
           }
         }
       }
@@ -1946,6 +2010,16 @@
         }
       }
     },
+    "Liraglutid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liraglutide"
+          }
+        }
+      }
+    },
     "MALİYET VE STOK": {
       "localizations": {
         "en": {
@@ -2270,6 +2344,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ask for Health access"
+          }
+        }
+      }
+    },
+    "Semaglutid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaglutide"
           }
         }
       }
@@ -2890,6 +2974,16 @@
         }
       }
     },
+    "Tirzepatid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirzepatide"
+          }
+        }
+      }
+    },
     "Tirzepatid ürün bilgisi (Mounjaro, Zepbound), kaçırılan dozdan sonraki 4 gün içinde alınabileceğini, 4 günden fazla geçtiyse atlanacağını yazar.": {
       "localizations": {
         "en": {
@@ -3378,12 +3472,34 @@
         }
       }
     },
+    "kalem": {
+      "comment": "Stock unit, singular",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pen"
+          }
+        }
+      }
+    },
     "listede yoksa": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "if not listed"
+          }
+        }
+      }
+    },
+    "tablet": {
+      "comment": "Stock unit, singular",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tablet"
           }
         }
       }

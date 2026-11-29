@@ -96,7 +96,7 @@ struct HomeView: View {
     }
 
     private var phaseLine: String {
-        "\(phase.kicker) · \(medication.name) · \(medication.doseText)"
+        "\(phase.kicker) · \(MedicationPreset.displayName(medication.name)) · \(DoseAmount.display(medication.doseText))"
     }
 
     private var showsSiteControl: Bool {
@@ -236,7 +236,7 @@ struct HomeView: View {
                         .font(Theme.label())
                         .kerning(2)
                         .foregroundStyle(phase.label)
-                    Text("\(medication.name) · \(medication.doseText)")
+                    Text("\(MedicationPreset.displayName(medication.name)) · \(DoseAmount.display(medication.doseText))")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
                 }
@@ -309,7 +309,7 @@ struct HomeView: View {
                 Button {
                     showLevelInfo = true
                 } label: {
-                    StatTile(title: String(localized: "TAHMİNİ"), value: level.map { "~%\(Int(($0 * 100).rounded()))" } ?? String(localized: "Yok"))
+                    StatTile(title: String(localized: "TAHMİNİ"), value: level.map { Percent.text($0, approximate: true) } ?? String(localized: "Yok"))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Tahmini seviye")

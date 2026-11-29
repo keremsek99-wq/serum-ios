@@ -70,7 +70,7 @@ struct CostView: View {
                                 .font(Theme.label(11))
                                 .foregroundStyle(Theme.muted)
                             Spacer()
-                            Text("\(remaining) \(stockUnit)")
+                            Text(Stock.count(remaining, unit: stockUnit))
                                 .font(Theme.label(12))
                         }
                         HStack(spacing: 8) {
@@ -98,7 +98,7 @@ struct CostView: View {
                     VStack(spacing: 8) {
                         ForEach(Array(boxes.enumerated()), id: \.element.persistentModelID) { index, box in
                             HStack {
-                                Text("\(index + 1). kutu · \(box.doseText) · \(box.vialCount) \(stockUnit)")
+                                Text("\(index + 1). kutu · \(DoseAmount.display(box.doseText)) · \(Stock.count(box.vialCount, unit: stockUnit))")
                                     .foregroundStyle(Theme.muted)
                                 Spacer()
                                 Text(Money.tl(box.pricePaid))

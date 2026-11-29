@@ -103,7 +103,7 @@ struct TrackView: View {
                 at: .now
             )
         }
-        let text = level.map { "~\(Int(($0 * 100).rounded()))%" } ?? "Yok"
+        let text = level.map { Percent.text($0, approximate: true) } ?? String(localized: "Yok")
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(item.name).font(.system(size: 15, weight: .semibold))

@@ -173,7 +173,7 @@ enum BackupCodec {
             case "doz":
                 backup.doses.append(.init(date: date, medicationName: row[2], doseText: row[3], doseMg: DoseAmount.milligrams(from: row[3])))
             case "kilo":
-                if let kg = Weight.parse(row[3]) {
+                if let kg = Weight.parse(row[3], locale: NumberLocale.csv) {
                     backup.weights.append(.init(date: date, kg: kg))
                 }
             case "belirti":
@@ -182,7 +182,7 @@ enum BackupCodec {
                 let glasses = Int(row[2].filter(\.isNumber)) ?? 0
                 backup.habits.append(.init(date: date, waterGlasses: glasses, proteinMarked: row[3].contains("var")))
             case "kutu":
-                let price = Money.parse(row[3]) ?? 0
+                let price = Money.parse(row[3], locale: NumberLocale.csv) ?? 0
                 backup.boxes.append(.init(date: date, doseText: row[2], vialCount: 1, dosesPerPen: 1, pricePaid: price))
             case "cevap":
                 backup.answers.append(.init(date: date, questionID: row[2], answer: row[3]))
