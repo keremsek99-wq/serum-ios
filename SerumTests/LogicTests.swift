@@ -648,6 +648,126 @@ final class LogicTests: XCTestCase {
         XCTAssertNil(HabitDay.sameDayIndex(in: dates, on: day(-3, from: now), calendar: calendar))
     }
 
+    // MARK: - Backup keeps every medication, restore is all-or-nothing
+
+    private func memoryContainer() throws -> ModelContainer {
+        let schema = Schema(versionedSchema: SerumSchemaV5.self)
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        return try ModelContainer(for: schema, migrationPlan: SerumMigrationPlan.self, configurations: config)
+    }
+
+    private func withSnapshotDirectory(_ body: (URL) throws -> Void) rethrows {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("serum-snap-\(UUID().uuidString)")
+        SnapshotStore.directoryOverride = directory
+        defer {
+            SnapshotStore.directoryOverride = nil
+            try? FileManager.default.removeItem(at: directory)
+        }
+        try body(directory)
+    }
+
+    func testBackupKeepsEveryMedicationAndOldReadersSeeTheOldest() throws {
+        // Keep each container alive: a ModelContext does not retain its container.
+        let sourceContainer = try memoryContainer()
+        let source = sourceContainer.mainContext
+        let older = Date(timeIntervalSince1970: 1_700_000_000)
+        let changed = older.addingTimeInterval(10 * 86_400)
+        let ozempic = Medication(name: "Ozempic", doseText: "1 mg", intervalDays: 7, halfLifeDays: 7, createdAt: older)
+        ozempic.priorDoseText = "0,5 mg"
+        ozempic.doseTextChangedAt = changed
+        source.insert(Medication(name: "Saxenda", doseText: "1,2 mg", intervalDays: 1, halfLifeDays: 0.55, createdAt: older.addingTimeInterval(86_400)))
+        source.insert(ozempic)
+        source.insert(DoseLog(date: older, medicationName: "Ozempic", doseText: "0,5 mg", doseMg: 0.5))
+        source.insert(DoseLog(date: older.addingTimeInterval(86_400), medicationName: "Saxenda", doseText: "1,2 mg", doseMg: 1.2))
+        try source.save()
+
+        let backup = BackupStore.make(context: source)
+        XCTAssertEqual(backup.version, SerumBackup.currentVersion)
+        XCTAssertEqual(backup.medications.map(\.name), ["Ozempic", "Saxenda"])
+        let data = try XCTUnwrap(BackupCodec.json(from: backup))
+
+        // A version 1 reader only knows the single "medication" key: it must get the oldest drug.
+        let raw = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual((raw["medication"] as? [String: Any])?["name"] as? String, "Ozempic")
+        XCTAssertEqual((raw["medications"] as? [[String: Any]])?.count, 2)
+
+        let targetContainer = try memoryContainer()
+        let target = targetContainer.mainContext
+        target.insert(Medication(name: "Eski", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5))
+        try target.save()
+        try withSnapshotDirectory { _ in
+            XCTAssertTrue(BackupStore.restore(data, context: target))
+        }
+        let restored = try target.fetch(FetchDescriptor<Medication>(sortBy: [SortDescriptor(\.createdAt)]))
+        XCTAssertEqual(restored.map(\.name), ["Ozempic", "Saxenda"])
+        XCTAssertEqual(restored.first?.priorDoseText, "0,5 mg")
+        XCTAssertEqual(restored.first?.doseTextChangedAt, changed)
+        XCTAssertEqual(restored.first?.doseText(on: older, calendar: calendar), "0,5 mg")
+        XCTAssertEqual(try target.fetch(FetchDescriptor<DoseLog>()).count, 2)
+    }
+
+    func testVersionOneBackupStillRestoresItsSingleMedication() throws {
+        let legacy = #"{"version":1,"medication":{"name":"Mounjaro","doseText":"5 mg","intervalDays":7,"halfLifeDays":5,"isMaintenance":false,"priorDoseText":"","createdAt":"2026-01-01T00:00:00Z"},"doses":[]}"#
+        let decoded = try XCTUnwrap(BackupCodec.decode(data: Data(legacy.utf8)))
+        XCTAssertEqual(decoded.medications.map(\.name), ["Mounjaro"])
+        XCTAssertNil(decoded.medications.first?.doseTextChangedAt)
+    }
+
+    func testUnreadableBackupLeavesTheStoreUntouched() throws {
+        let container = try memoryContainer()
+        let context = container.mainContext
+        context.insert(Medication(name: "Ozempic", doseText: "0,5 mg", intervalDays: 7, halfLifeDays: 7))
+        context.insert(DoseLog(date: .now, medicationName: "Ozempic", doseText: "0,5 mg", doseMg: 0.5))
+        try context.save()
+        XCTAssertFalse(BackupStore.restore(Data("not a backup".utf8), context: context))
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Medication>()).count, 1)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<DoseLog>()).count, 1)
+    }
+
+    // MARK: - Widget snapshot lifecycle
+
+    func testEraseAllAndRestoreDropTheWidgetSnapshot() throws {
+        try withSnapshotDirectory { _ in
+            let snapshot = SerumSnapshot(drugs: [], canLogFromWidget: false, updatedAt: .now)
+            XCTAssertTrue(SnapshotStore.write(snapshot))
+            XCTAssertNotNil(SnapshotStore.read())
+            let container = try memoryContainer()
+            try Store.eraseAll(container.mainContext)
+            XCTAssertNil(SnapshotStore.read())
+        }
+    }
+
+    func testFreshInstallClearsAStaleSnapshotOnlyOnce() throws {
+        let defaults = UserDefaults(suiteName: "serum-install-\(UUID().uuidString)")!
+        try withSnapshotDirectory { _ in
+            let stale = SerumSnapshot(drugs: [], canLogFromWidget: true, updatedAt: .now)
+            XCTAssertTrue(SnapshotStore.write(stale))
+            SnapshotStore.clearIfFreshInstall(defaults: defaults)
+            XCTAssertNil(SnapshotStore.read(), "a reinstall must not inherit the old widget data")
+            XCTAssertTrue(SnapshotStore.write(stale))
+            SnapshotStore.clearIfFreshInstall(defaults: defaults)
+            XCTAssertNotNil(SnapshotStore.read(), "later launches keep the snapshot")
+        }
+    }
+
+    // MARK: - Calendar edge cases
+
+    func testWeeklyDoseLandsOnTheSameWeekdayAcrossDaylightSavingChanges() throws {
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        // Saturday 2026-03-28 21:00, the night before clocks go forward.
+        let spring = try XCTUnwrap(berlin.date(from: DateComponents(year: 2026, month: 3, day: 28, hour: 21)))
+        let nextSpring = try XCTUnwrap(DoseSchedule.nextDate(afterLastDose: spring, intervalDays: 7, calendar: berlin))
+        XCTAssertEqual(berlin.dateComponents([.year, .month, .day, .hour], from: nextSpring), DateComponents(year: 2026, month: 4, day: 4, hour: 0))
+        // Saturday 2026-10-24, the night before clocks go back.
+        let autumn = try XCTUnwrap(berlin.date(from: DateComponents(year: 2026, month: 10, day: 24, hour: 23, minute: 30)))
+        let nextAutumn = try XCTUnwrap(DoseSchedule.nextDate(afterLastDose: autumn, intervalDays: 7, calendar: berlin))
+        XCTAssertEqual(berlin.dateComponents([.year, .month, .day, .hour], from: nextAutumn), DateComponents(year: 2026, month: 10, day: 31, hour: 0))
+        // Daily doses never skip or double a day on the short or long night.
+        let daily = try XCTUnwrap(DoseSchedule.nextDate(afterLastDose: spring, intervalDays: 1, calendar: berlin))
+        XCTAssertEqual(berlin.component(.day, from: daily), 29)
+    }
+
     private func flatWeights(now: Date) -> [WeightEntry] {
         [
             WeightEntry(date: day(-18, from: now), kg: 90.4),

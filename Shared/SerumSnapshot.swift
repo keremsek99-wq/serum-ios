@@ -124,6 +124,25 @@ enum SnapshotStore {
         return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
     }
 
+    /// Goruntuyu siler (tum veriyi silme, yedekten donme, yeniden kurulum).
+    static func clear() {
+        if let fileURL {
+            try? FileManager.default.removeItem(at: fileURL)
+            return
+        }
+        SecItemDelete(baseQuery as CFDictionary)
+    }
+
+    static let installMarkerKey = "serum.snapshot.installMarker"
+
+    /// UserDefaults uygulama silinince gider, Anahtar Zinciri gitmez. Isaret yoksa bu
+    /// kurulumda ilk acilistir: onceki kurulumdan kalan goruntu silinir.
+    static func clearIfFreshInstall(defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: installMarkerKey) else { return }
+        clear()
+        defaults.set(true, forKey: installMarkerKey)
+    }
+
     private static var baseQuery: [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,

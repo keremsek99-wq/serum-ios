@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 import CoreTransferable
+import WidgetKit
 import UserNotifications
 
 @main
@@ -12,6 +13,9 @@ struct SerumApp: App {
     init() {
         let opened = Store.open()
         _boot = State(initialValue: opened)
+        // Anahtar Zinciri ogeleri uygulama silinince kalir. Yeniden kurulumda eski widget
+        // goruntusu (ve icindeki bekleyen dozlar) yeni depoya tasinmasin.
+        SnapshotStore.clearIfFreshInstall()
         if case .ready(let container) = opened {
             Store.shared = container
             let clear = !UserDefaults.standard.bool(forKey: DataMigration.retatrutideKey)
@@ -92,7 +96,7 @@ enum Store {
     }
 
     /// Tum kayitlari siler. Kullanici "Tum veriyi sil" dediginde de kullanilir.
-    static func eraseAll(_ context: ModelContext) throws {
+    static func eraseAll(_ context: ModelContext, save: Bool = true) throws {
         // Toplu silme yerine tek tek silinir: acik ekranlarin sorgulari degisikligi boyle gorur.
         for item in try context.fetch(FetchDescriptor<DoseLog>()) { context.delete(item) }
         for item in try context.fetch(FetchDescriptor<DoseSite>()) { context.delete(item) }
@@ -102,7 +106,11 @@ enum Store {
         for item in try context.fetch(FetchDescriptor<SupplyBox>()) { context.delete(item) }
         for item in try context.fetch(FetchDescriptor<WeightEntry>()) { context.delete(item) }
         for item in try context.fetch(FetchDescriptor<Medication>()) { context.delete(item) }
+        guard save else { return }
         try context.save()
+        // Widget goruntusu Anahtar Zincirinde durur; silinen ilac widget'ta kalmasin.
+        SnapshotStore.clear()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// Acilamayan depo dosyalarini kaldirip bos bir depo acar.
