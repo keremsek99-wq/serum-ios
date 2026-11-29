@@ -9,6 +9,8 @@ import xml.etree.ElementTree as ET
 
 NS = {"x": "urn:oasis:names:tc:xliff:document:1.2"}
 TURKISH = set("çğıöşüÇĞİÖŞÜ")
+# The app name is the same in every language.
+SAME_IN_ALL = {"CFBundleName", "CFBundleDisplayName"}
 
 
 def main(path):
@@ -21,7 +23,7 @@ def main(path):
             src = unit.find("x:source", NS)
             tgt = unit.find("x:target", NS)
             text = (src.text or "") if src is not None else ""
-            if not text.strip():
+            if not text.strip() or unit.get("id") in SAME_IN_ALL:
                 continue
             total += 1
             target = (tgt.text or "") if tgt is not None else ""
