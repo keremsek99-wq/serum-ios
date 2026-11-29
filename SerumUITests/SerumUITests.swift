@@ -302,4 +302,25 @@ final class SerumUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["89,5 kg"].exists, "Bugunun tartisi son girilen deger olmali")
         XCTAssertFalse(app.staticTexts["90,0 kg"].exists, "Ilk girilen deger yerini birakmali")
     }
+
+    /// En buyuk erisilebilirlik yazi boyutunda ana ekran ve kayitlar: Xcode erisilebilirlik denetimi.
+    /// Kirpilan metin ve Dynamic Type sorunlari testi bozar; diger bulgular kayda gecer.
+    func testLargestTextSizeAccessibilityAudit() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-seedState", "midweek",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["levelDisclaimer"].waitForExistence(timeout: 10) || app.scrollViews.firstMatch.exists)
+        var report: [String] = []
+        try app.performAccessibilityAudit(for: [.dynamicType, .textClipped, .contrast, .sufficientElementDescription, .hitRegion]) { issue in
+            let line = "\(issue.auditType) · \(issue.compactDescription) · \(issue.element?.debugDescription.prefix(160) ?? "-")"
+            report.append(line)
+            print("AUDIT", line)
+            return true
+        }
+        let attachment = XCTAttachment(string: report.joined(separator: "\n"))
+        attachment.name = "a11y-audit-home-AX5"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
 }

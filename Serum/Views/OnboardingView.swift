@@ -39,11 +39,12 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text("SERUM")
-                    .font(Theme.display(26))
+                    .serumDisplay(26)
+                    .accessibilityAddTraits(.isHeader)
                     .kerning(3)
                 Spacer()
                 Text("\(page + 1)/3")
-                    .font(Theme.label())
+                    .serumLabel()
                     .foregroundStyle(Theme.muted)
             }
             Group {
@@ -55,7 +56,7 @@ struct OnboardingView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             Text(MedicalDisclaimer.banner)
-                .font(.system(size: 13))
+                .serumText(13)
                 .foregroundStyle(Theme.muted)
                 .lineLimit(4)
                 .padding(.top, 10)
@@ -75,7 +76,8 @@ struct OnboardingView: View {
     private var drugPage: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Ne kullanıyorsun?")
-                .font(Theme.display(40))
+                .serumDisplay(40)
+                .accessibilityAddTraits(.isHeader)
                 .padding(.top, 12)
             ScrollView {
                 MedicationPresetList(query: $query, preset: $preset)
@@ -96,14 +98,15 @@ struct OnboardingView: View {
     private var dosePage: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Doz ve başlangıç")
-                .font(Theme.display(40))
+                .serumDisplay(40)
+                .accessibilityAddTraits(.isHeader)
                 .padding(.top, 12)
             if let preset {
                 if preset.isCustom {
                     TextField("Adı", text: $customName)
                         .textFieldStyle(SerumFieldStyle())
                     Stepper("Aralık \(customInterval) gün", value: $customInterval, in: 1...90)
-                        .font(.system(size: 14, weight: .semibold))
+                        .serumText(14, weight: .semibold)
                     TextField("Yarılanma ömrü, gün (isteğe bağlı)", text: $halfLifeText)
                         .keyboardType(.decimalPad)
                         .textFieldStyle(SerumFieldStyle())
@@ -115,7 +118,7 @@ struct OnboardingView: View {
                 .textFieldStyle(SerumFieldStyle())
                 .accessibilityIdentifier("doseField")
             Toggle("Son dozu da kaydet", isOn: $recordLastDose)
-                .font(.system(size: 14, weight: .semibold))
+                .serumText(14, weight: .semibold)
             if recordLastDose {
                 DatePicker("Son doz", selection: $lastDoseDate, in: ...Date.now, displayedComponents: .date)
             }
@@ -137,13 +140,14 @@ struct OnboardingView: View {
     private var reminderPage: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Hatırlatma")
-                .font(Theme.display(40))
+                .serumDisplay(40)
+                .accessibilityAddTraits(.isHeader)
                 .padding(.top, 12)
             Text("Doz günü sabah 09:00’da haber verilir. İstersen Apple Sağlık’tan kilonu da okuruz. İkisi de sonra Ayarlar’dan kapatılır.")
                 .serumText(15)
                 .foregroundStyle(Theme.ink.opacity(0.85))
             Toggle("Apple Sağlık’tan kilo", isOn: $wantHealth)
-                .font(.system(size: 14, weight: .semibold))
+                .serumText(14, weight: .semibold)
                 .accessibilityLabel("Apple Sağlık")
             Spacer()
             Button("Atla") { finish(askHealth: false) }

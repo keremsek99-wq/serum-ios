@@ -20,12 +20,13 @@ struct InsightsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("İÇGÖRÜ")
-                    .font(Theme.label())
+                    .serumLabel()
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 28)
                 Text("Kendi kayıtların")
-                    .font(Theme.display(36))
+                    .serumDisplay(36)
+                    .accessibilityAddTraits(.isHeader)
                 switch offer {
                 case .waitForFirstDose:
                     Text("İlk doz kaydından sonra içgörü açılır. Bu bir satın alma ekranı değildir.")
@@ -79,7 +80,7 @@ struct InsightsView: View {
         HStack {
             Text(title).serumText(15)
             Spacer()
-            Text(value).font(.system(size: 16, weight: .semibold))
+            Text(value).serumText(16, weight: .semibold)
         }
         .padding(.horizontal, 16)
         .frame(minHeight: 48)

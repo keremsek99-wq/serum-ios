@@ -5,7 +5,8 @@ name: appstore-screenshots
 #   6.9"  iPhone 16 Pro Max  1320 x 2868
 #   6.5"  iPhone 11 Pro Max  1242 x 2688
 # plus the Serum+ paywall, used as the in-app purchase review screenshot.
-# Output: the "appstore-screenshots" artifact, laid out as <lang>/<size>/NN-name.png.
+# Output: the "appstore-screenshots" artifact, laid out as <lang>/<size>/NN-name.png,
+# plus large-text/en/ at the largest accessibility text size (not for upload).
 
 on:
   workflow_dispatch:
@@ -87,6 +88,19 @@ jobs:
               shot 07-onboarding -seedState empty
               shot 90-iap-review-paywall -seedState midweek -openSheet paywall
             done
+            # Largest accessibility text size (AX5), English, for the Dynamic Type review.
+            if [ "$size" = "6.9" ]; then
+              lang=en locale=en_US out="shots/large-text/en"
+              mkdir -p "$out"
+              ax="-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL"
+              shot 01-dose-day -seedState doseDay $ax
+              shot 02-midweek -seedState midweek $ax
+              shot 04-phase -seedState plateau -openSheet phase $ax
+              shot 05-records -seedState dossier -openSheet records $ax
+              shot 06-cost -seedState midweek -openSheet cost $ax
+              shot 07-onboarding -seedState empty $ax
+              shot 90-paywall -seedState midweek -openSheet paywall $ax
+            fi
             xcrun simctl shutdown "$UDID" || true
             xcrun simctl delete "$UDID" || true
           }

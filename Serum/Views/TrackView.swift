@@ -16,16 +16,17 @@ struct TrackView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text("TAKİP")
-                    .font(Theme.label())
+                    .serumLabel()
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 24)
                 Text(medication.name)
-                    .font(Theme.display(36))
+                    .serumDisplay(36)
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityLabel("İlaç \(medication.name)")
 
                 Text("KİLO")
-                    .font(Theme.label(11))
+                    .serumLabel(11)
                     .foregroundStyle(Theme.muted)
                 let points = WeightTrend.dailyPoints(from: weights)
                 if points.count >= 2 {
@@ -36,7 +37,7 @@ struct TrackView: View {
                         .foregroundStyle(Theme.muted)
                 }
                 Text("SEVİYE")
-                    .font(Theme.label(11))
+                    .serumLabel(11)
                     .foregroundStyle(Theme.muted)
                 if medications.isEmpty {
                     Label("Henüz ilaç yok", systemImage: "cross.case")
@@ -52,7 +53,7 @@ struct TrackView: View {
 
                 let trend = SymptomTrend.recent(notes: symptoms, withinDays: 28)
                 Text("BELİRTİ · 28 GÜN")
-                    .font(Theme.label(11))
+                    .serumLabel(11)
                     .foregroundStyle(Theme.muted)
                 if trend.isEmpty {
                     Text("Henüz belirti notu yok.")
@@ -106,9 +107,9 @@ struct TrackView: View {
         let text = level.map { "~\(Int(($0 * 100).rounded()))%" } ?? "Yok"
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(item.name).font(.system(size: 15, weight: .semibold))
+                Text(item.name).serumText(15, weight: .semibold)
                 Spacer()
-                Text(text).font(Theme.display(22))
+                Text(text).serumDisplay(22)
             }
             GeometryReader { geo in
                 Capsule()

@@ -35,30 +35,30 @@ struct CostView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("MALİYET VE STOK")
-                    .font(Theme.label())
+                    .serumLabel()
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 32)
 
                 Text("BUGÜNE KADAR HARCANAN")
-                    .font(Theme.label(11))
+                    .serumLabel(11)
                     .kerning(1)
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 20)
                 Text(Money.tl(total))
-                    .font(Theme.display(56))
+                    .serumDisplay(56)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .padding(.top, 4)
                 if totalVials > 0 {
                     Text("\(boxes.count) kutu · doz başına \(Money.tl(total / Double(totalVials)))")
-                        .font(.system(size: 14))
+                        .serumText(14)
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 6)
                 }
                 if let change = Weight.change(weights), change < -0.05, total > 0 {
                     Text("Verilen kilo başına \(Money.tl(total / abs(change)))")
-                        .font(.system(size: 14))
+                        .serumText(14)
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 2)
                 }
@@ -67,11 +67,11 @@ struct CostView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Text("KALAN STOK")
-                                .font(Theme.label(11))
+                                .serumLabel(11)
                                 .foregroundStyle(Theme.muted)
                             Spacer()
                             Text("\(remaining) \(stockUnit)")
-                                .font(Theme.label(12))
+                                .serumLabel(12)
                         }
                         HStack(spacing: 8) {
                             ForEach(0..<min(max(remaining, 4), 8), id: \.self) { index in
@@ -86,7 +86,7 @@ struct CostView: View {
                         }
                         .accessibilityHidden(true)
                         Text(Stock.reminder(remaining: remaining, intervalDays: medication.intervalDays, unit: stockUnit))
-                            .font(.system(size: 13))
+                            .serumText(13)
                             .foregroundStyle(Theme.ink.opacity(0.85))
                     }
                     .padding(16)
@@ -104,7 +104,7 @@ struct CostView: View {
                                 Text(Money.tl(box.pricePaid))
                                     .fontWeight(.semibold)
                             }
-                            .font(.system(size: 14))
+                            .serumText(14)
                             .padding(.horizontal, 16)
                             .frame(minHeight: 48)
                             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
@@ -115,23 +115,23 @@ struct CostView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("KUTU EKLE")
-                        .font(Theme.label(11))
+                        .serumLabel(11)
                         .foregroundStyle(Theme.muted)
                     TextField("Ödenen tutar (TL)", text: $priceText)
                         .keyboardType(.decimalPad)
-                        .font(.system(size: 16))
+                        .serumText(16)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 56)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                         .accessibilityLabel("Ödenen tutar")
                         .accessibilityIdentifier("priceField")
                     Stepper("Kalem sayısı \(vialCount)", value: $vialCount, in: 1...12)
-                        .font(.system(size: 14, weight: .semibold))
+                        .serumText(14, weight: .semibold)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 56)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                     Stepper("Kalemde \(dosesPerPen) doz", value: $dosesPerPen, in: 1...12)
-                        .font(.system(size: 14, weight: .semibold))
+                        .serumText(14, weight: .semibold)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 56)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
@@ -153,13 +153,13 @@ struct CostView: View {
 
                 if let reminderStatus {
                     Text(reminderLine(reminderStatus))
-                        .font(.system(size: 12))
+                        .serumText(12)
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 12)
                 }
 
                 Text("Fiyatı sen girersin. Serum fiyat veya doz önermez.")
-                    .font(.system(size: 12))
+                    .serumText(12)
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 12)
 

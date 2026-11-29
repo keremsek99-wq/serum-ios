@@ -30,12 +30,13 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("AYARLAR")
-                    .font(Theme.label())
+                    .serumLabel()
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 24)
                 Text(medication.name)
-                    .font(Theme.display(36))
+                    .serumDisplay(36)
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityLabel("Seçili ilaç \(medication.name)")
 
                 Button("İlacı değiştir") { showDrug = true }
@@ -62,7 +63,7 @@ struct SettingsView: View {
                     get: { UserDefaults.standard.bool(forKey: PlusEntitlement.debugKey) },
                     set: { UserDefaults.standard.set($0, forKey: PlusEntitlement.debugKey) }
                 ))
-                .font(.system(size: 14, weight: .semibold))
+                .serumText(14, weight: .semibold)
                 .tint(Theme.accent)
                 #endif
 
@@ -76,7 +77,7 @@ struct SettingsView: View {
                     .accessibilityLabel("Stok ve maliyet")
 
                 Toggle("Apple Sağlık", isOn: $healthOn)
-                    .font(.system(size: 16, weight: .semibold))
+                    .serumText(16, weight: .semibold)
                     .tint(Theme.accent)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 56)
@@ -91,7 +92,7 @@ struct SettingsView: View {
                 if let exportURL {
                     ShareLink(item: JSONFile(url: exportURL), preview: SharePreview("Serum yedeği")) {
                         Text("JSON paylaş")
-                            .font(.system(size: 16, weight: .semibold))
+                            .serumText(16, weight: .semibold)
                             .frame(maxWidth: .infinity, minHeight: 56)
                             .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 16))
                             .foregroundStyle(Theme.onAccent)
@@ -227,12 +228,13 @@ struct HealthPermissionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("APPLE SAĞLIK")
-                .font(Theme.label())
+                .serumLabel()
                 .kerning(2)
                 .foregroundStyle(Theme.accent)
                 .padding(.top, 28)
             Text("Yalnızca kilo")
-                .font(Theme.display(40))
+                .serumDisplay(40)
+                .accessibilityAddTraits(.isHeader)
             Text("Serum, kilo kayıtlarını Apple Sağlık’tan okuyup grafiğe ekleyebilir ve senin Serum’a girdiğin kiloyu Sağlık’a yazabilir. Tahmini seviye yazılmaz. Veri reklam veya analiz için kullanılmaz ve iCloud’a gönderilmez. İzin vermezsen uygulama eksiksiz çalışır.")
                 .serumText(15)
                 .fixedSize(horizontal: false, vertical: true)
@@ -284,7 +286,7 @@ struct AddDrugView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("BAŞKA İLAÇ")
-                    .font(Theme.label())
+                    .serumLabel()
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 28)

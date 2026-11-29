@@ -46,7 +46,7 @@ struct DossierView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("DOSYA")
-                    .font(Theme.label())
+                    .serumLabel()
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 32)
@@ -55,7 +55,7 @@ struct DossierView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 6))
 
                 Toggle("Harcamayı dosyaya ekle", isOn: $includeCost)
-                    .font(.system(size: 14, weight: .semibold))
+                    .serumText(14, weight: .semibold)
                     .tint(Theme.accent)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 56)
@@ -64,7 +64,7 @@ struct DossierView: View {
                 if let pdfURL {
                     ShareLink(item: PDFFile(url: pdfURL), preview: SharePreview("Serum tedavi özeti")) {
                         Text("PDF olarak paylaş")
-                            .font(.system(size: 16, weight: .semibold))
+                            .serumText(16, weight: .semibold)
                             .frame(maxWidth: .infinity, minHeight: 56)
                             .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 16))
                             .foregroundStyle(Theme.onAccent)
@@ -119,14 +119,14 @@ struct DossierPaper: View {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("TEDAVİ ÖZETİ")
-                        .font(Theme.display(28))
+                        .serumDisplay(28)
                     Text("\(medicationName) · \(totalDoses) doz")
-                        .font(.system(size: 12))
+                        .serumText(12)
                         .foregroundStyle(soft)
                 }
                 Spacer()
                 Text(date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year()))
-                    .font(.system(size: 11, weight: .semibold))
+                    .serumText(11, weight: .semibold)
                     .foregroundStyle(soft)
             }
             .padding(.bottom, 10)
@@ -139,7 +139,7 @@ struct DossierPaper: View {
                     Text("Kilo")
                     Text("Bulantı")
                 }
-                .font(.system(size: 12, weight: .semibold))
+                .serumText(12, weight: .semibold)
                 .padding(.vertical, 6)
                 GridRow {
                     Rectangle().fill(ink).frame(height: 1).gridCellColumns(4)
@@ -152,7 +152,7 @@ struct DossierPaper: View {
                         Text(step.weightChange.map { Weight.kg($0, signed: true) } ?? String(localized: "Kayıt yok"))
                         Text("\(step.nauseaDays) gün")
                     }
-                    .font(.system(size: 12))
+                    .serumText(12)
                     .padding(.vertical, 8)
                     GridRow {
                         Rectangle().fill(rule).frame(height: 1).gridCellColumns(4)
@@ -165,7 +165,7 @@ struct DossierPaper: View {
                     Text(totalChange.map { Weight.kg($0, signed: true) } ?? String(localized: "Kayıt yok")).fontWeight(.semibold)
                     Text("\(steps.reduce(0) { $0 + $1.nauseaDays }) gün")
                 }
-                .font(.system(size: 12))
+                .serumText(12)
                 .padding(.vertical, 8)
             }
 
@@ -175,14 +175,14 @@ struct DossierPaper: View {
                     Spacer()
                     Text(Money.tl(totalSpent)).fontWeight(.semibold)
                 }
-                .font(.system(size: 12))
+                .serumText(12)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
                 .background(Color(hex: 0xF0F0F0), in: RoundedRectangle(cornerRadius: 4))
             }
 
             Text("Hastanın kendi kayıtlarından üretilmiştir. Tıbbi değerlendirme içermez.")
-                .font(.system(size: 10))
+                .serumText(10)
                 .foregroundStyle(soft)
         }
         .padding(20)
@@ -190,5 +190,7 @@ struct DossierPaper: View {
         .background(Color.white)
         .foregroundStyle(ink)
         .environment(\.colorScheme, .light)
+        // Kagit, PDF ile ayni gorunsun diye sabit boyutta kalir (yazdirma onizlemesi).
+        .dynamicTypeSize(.large)
     }
 }

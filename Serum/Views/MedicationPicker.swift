@@ -4,7 +4,7 @@ import SwiftData
 struct SerumFieldStyle: TextFieldStyle {
     func _body(configuration: TextField<Self._Label>) -> some View {
         configuration
-            .font(.system(size: 16))
+            .serumText(16)
             .padding(.horizontal, 16)
             .frame(minHeight: 56)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
@@ -29,14 +29,14 @@ struct MedicationPresetList: View {
 
             if groups.isEmpty {
                 Text("Eşleşen ilaç yok.")
-                    .font(.system(size: 14))
+                    .serumText(14)
                     .foregroundStyle(Theme.muted)
             }
 
             ForEach(groups) { group in
                 VStack(alignment: .leading, spacing: 8) {
                     Text(group.molecule.uppercased(with: Locale(identifier: "tr_TR")))
-                        .font(Theme.label(11))
+                        .serumLabel(11)
                         .kerning(1)
                         .foregroundStyle(Theme.muted)
                     ForEach(group.presets) { item in
@@ -55,9 +55,9 @@ struct MedicationPresetList: View {
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
-                    .font(Theme.display(22))
+                    .serumDisplay(22)
                 Text(item.detail)
-                    .font(.system(size: 12))
+                    .serumText(12)
                     .foregroundStyle(isOn ? Theme.onAccent.opacity(0.75) : Theme.muted)
                     .accessibilityHidden(true)
             }
@@ -85,7 +85,7 @@ struct StrengthChips: View {
                     ForEach(strengths, id: \.self) { strength in
                         let isOn = selected == strength
                         Button(strength) { onSelect(strength) }
-                            .font(.system(size: 14, weight: .semibold))
+                            .serumText(14, weight: .semibold)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 36)
                             .background(isOn ? Theme.accentFill : Theme.surface, in: Capsule())
@@ -128,12 +128,12 @@ struct MedicationChangeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("İLAÇ")
-                    .font(Theme.label())
+                    .serumLabel()
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 28)
                 Text("Şu an: \(medication.name)")
-                    .font(.system(size: 14))
+                    .serumText(14)
                     .foregroundStyle(Theme.muted)
 
                 MedicationPresetList(query: $query, preset: $preset)
@@ -142,7 +142,7 @@ struct MedicationChangeView: View {
                     TextField("Adı", text: $customName)
                         .textFieldStyle(SerumFieldStyle())
                     Stepper("Aralık \(customInterval) gün", value: $customInterval, in: 1...90)
-                        .font(.system(size: 14, weight: .semibold))
+                        .serumText(14, weight: .semibold)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 56)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
@@ -157,7 +157,7 @@ struct MedicationChangeView: View {
 
                 if let preset, !preset.strengths.isEmpty {
                     Text("Tipik dozlar. Dokunursan bugünkü doz metni güncellenir. Serum doz önermez.")
-                        .font(.system(size: 12))
+                        .serumText(12)
                         .foregroundStyle(Theme.muted)
                     StrengthChips(strengths: preset.strengths, selected: medication.doseText) { strength in
                         medication.adoptDose(strength)
@@ -166,7 +166,7 @@ struct MedicationChangeView: View {
                 }
 
                 Text("Seviye tahmini, tıbbi ölçüm değildir. Geçmiş doz kayıtlarının adı değişmez.")
-                    .font(.system(size: 12))
+                    .serumText(12)
                     .foregroundStyle(Theme.muted)
 
                 Button("Bu ilacı kullan") { save() }

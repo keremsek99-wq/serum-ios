@@ -16,18 +16,19 @@ struct SymptomView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("YAN ETKİ")
-                    .font(Theme.label())
+                    .serumLabel()
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 28)
                 Text("Ne hissediyorsun?")
-                    .font(Theme.display(36))
+                    .serumDisplay(36)
+                    .accessibilityAddTraits(.isHeader)
                     .fixedSize(horizontal: false, vertical: true)
 
                 choiceGrid(SymptomCatalog.kinds, selected: kind) { kind = $0 }
                 if kind != nil {
                     Text("ŞİDDET")
-                        .font(Theme.label(11))
+                        .serumLabel(11)
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 8)
                     choiceGrid(SymptomCatalog.severities, selected: severity) { severity = $0 }
@@ -41,7 +42,7 @@ struct SymptomView: View {
                 let trend = SymptomTrend.recent(notes: notes, withinDays: 28)
                 if !trend.isEmpty {
                     Text("SON 28 GÜN")
-                        .font(Theme.label(11))
+                        .serumLabel(11)
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 8)
                     ForEach(trend, id: \.kind) { row in
@@ -86,7 +87,7 @@ struct SymptomView: View {
                     onPick(option)
                 } label: {
                     Text(option)
-                        .font(.system(size: 16, weight: .semibold))
+                        .serumText(16, weight: .semibold)
                         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                         .padding(.horizontal, 16)
                         .background(isOn ? Theme.accentFill : Theme.surface, in: RoundedRectangle(cornerRadius: 14))
