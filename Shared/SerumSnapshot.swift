@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 /// Bir ilacin widget satiri. Her ilacin kendi takvimi ve seviyesi vardir.
 struct DrugSnapshot: Codable, Equatable {
@@ -57,25 +58,26 @@ struct SerumSnapshot: Codable, Equatable {
     }
 }
 
-enum AppGroup {
-    static let identifier = "group.com.keremsekerci.serum"
+/// Uygulama ile widget arasindaki paylasim. App Group yerine paylasilan bir Anahtar Zinciri
+/// erisim grubu kullanilir: bu grup gelistirici portalinda ayri bir kayit gerektirmez,
+/// takim onekiyle (Y2QMC43SDB) her profilde zaten izinlidir.
+enum SharedKeychain {
+    static let accessGroup = "Y2QMC43SDB.com.keremsekerci.serum.shared"
+    static let service = "com.keremsekerci.serum.snapshot"
+    static let account = "snapshot.json"
 }
 
 enum SnapshotStore {
+    /// Testler dosyaya yazar; ayarlandiginda Anahtar Zinciri kullanilmaz.
     static var directoryOverride: URL?
     private static let fileName = "snapshot.json"
 
     static var fileURL: URL? {
-        if let directoryOverride {
-            return directoryOverride.appendingPathComponent(fileName)
-        }
-        return FileManager.default
-            .containerURL(forSecurityApplicationGroupIdentifier: AppGroup.identifier)?
-            .appendingPathComponent(fileName)
+        directoryOverride?.appendingPathComponent(fileName)
     }
 
     static func read() -> SerumSnapshot? {
-        guard let fileURL, let data = try? Data(contentsOf: fileURL) else { return nil }
+        guard let data = readData() else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return try? decoder.decode(SerumSnapshot.self, from: data)
@@ -83,17 +85,52 @@ enum SnapshotStore {
 
     @discardableResult
     static func write(_ snapshot: SerumSnapshot) -> Bool {
-        guard let fileURL else { return false }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.sortedKeys]
         guard let data = try? encoder.encode(snapshot) else { return false }
-        do {
-            try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try data.write(to: fileURL, options: .atomic)
-            return true
-        } catch {
-            return false
+        return writeData(data)
+    }
+
+    private static func readData() -> Data? {
+        if let fileURL { return try? Data(contentsOf: fileURL) }
+        var query = baseQuery
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var result: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }
+        return result as? Data
+    }
+
+    private static func writeData(_ data: Data) -> Bool {
+        if let fileURL {
+            do {
+                try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try data.write(to: fileURL, options: .atomic)
+                return true
+            } catch {
+                return false
+            }
         }
+        let attributes: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        ]
+        let status = SecItemUpdate(baseQuery as CFDictionary, attributes as CFDictionary)
+        if status == errSecSuccess { return true }
+        guard status == errSecItemNotFound else { return false }
+        var add = baseQuery
+        add.merge(attributes) { _, new in new }
+        return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
+    }
+
+    private static var baseQuery: [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: SharedKeychain.service,
+            kSecAttrAccount as String: SharedKeychain.account,
+            kSecAttrAccessGroup as String: SharedKeychain.accessGroup,
+            kSecUseDataProtectionKeychain as String: true,
+        ]
     }
 }

@@ -51,8 +51,15 @@ targets:
             /usr/libexec/PlistBuddy -c "Delete :NSExtension" "$PLIST" >/dev/null 2>&1 || true
             /usr/libexec/PlistBuddy -c "Add :NSExtension dict" "$PLIST"
             /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPointIdentifier string com.apple.widgetkit-extension" "$PLIST"
-            /usr/bin/codesign --force --sign - --preserve-metadata=entitlements --timestamp=none "$APPEX"
-            /usr/bin/codesign --force --sign - --preserve-metadata=entitlements --timestamp=none "${TARGET_BUILD_DIR}/${WRAPPER_NAME}"
+            # Editing the plist breaks the widget's signature. Re-sign it with the same
+            # identity Xcode uses for the app, or the archive fails ValidateEmbeddedBinary
+            # ("Embedded binary is not signed with the same certificate as the parent app").
+            # Ad-hoc ("-") only when no identity is set, e.g. simulator CI.
+            IDENTITY="${EXPANDED_CODE_SIGN_IDENTITY:--}"
+            /usr/bin/codesign --force --sign "$IDENTITY" --preserve-metadata=entitlements --timestamp=none "$APPEX"
+            if [ "$IDENTITY" = "-" ]; then
+              /usr/bin/codesign --force --sign - --preserve-metadata=entitlements --timestamp=none "${TARGET_BUILD_DIR}/${WRAPPER_NAME}"
+            fi
           fi
   SerumTests:
     type: bundle.unit-test
@@ -82,11 +89,12 @@ targets:
       - path: Resources/Localizable.xcstrings
     info:
       path: SerumWidget/Info.plist
-    entitlements:
-      path: SerumWidget/SerumWidget.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum.widget
+        # Set here, not via `entitlements: path:`. XcodeGen rewrites that file from
+        # `properties` (empty), which silently dropped the widget's entitlements.
+        CODE_SIGN_ENTITLEMENTS: SerumWidget/SerumWidget.entitlements
         PRODUCT_BUNDLE_PACKAGE_TYPE: "XPC!"
         DEVELOPMENT_TEAM: Y2QMC43SDB
         CODE_SIGN_STYLE: Automatic
