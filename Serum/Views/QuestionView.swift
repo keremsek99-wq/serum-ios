@@ -112,14 +112,14 @@ struct QuestionView: View {
             Spacer()
 
             if picked != nil {
-                Text(recordsDailyAnswer ? "Kaydedildi. Bugünlük bu kadar." : "Kaydedildi.")
+                Text(recordsDailyAnswer ? String(localized: "Kaydedildi. Bugünlük bu kadar.") : String(localized: "Kaydedildi."))
                     .font(Theme.display(28))
                 Button("Kapat") { dismiss() }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("questionClose")
                     .padding(.top, 14)
             } else {
-                Text(recordsDailyAnswer ? "Günde tek soru. Soru, son dozdan geçen güne göre değişir." : "Günde tek tartı tutulur; bugün tekrar girersen öncekinin yerini alır.")
+                Text(recordsDailyAnswer ? String(localized: "Günde tek soru. Soru, son dozdan geçen güne göre değişir.") : String(localized: "Günde tek tartı tutulur; bugün tekrar girersen öncekinin yerini alır."))
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
             }

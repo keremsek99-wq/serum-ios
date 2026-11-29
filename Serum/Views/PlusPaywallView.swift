@@ -8,9 +8,9 @@ struct PlusPaywallView: View {
     @State private var showPrivacy = false
 
     private let planned = [
-        ("serum.plus.monthly", "Aylık", "₺89,99"),
-        ("serum.plus.yearly", "Yıllık", "₺599,99"),
-        ("serum.plus.lifetime", "Ömür boyu", "₺1.299,99")
+        ("serum.plus.monthly", String(localized: "Aylık"), "₺89,99"),
+        ("serum.plus.yearly", String(localized: "Yıllık"), "₺599,99"),
+        ("serum.plus.lifetime", String(localized: "Ömür boyu"), "₺1.299,99")
     ]
 
     var body: some View {
@@ -71,7 +71,7 @@ struct PlusPaywallView: View {
         .task { await plus.refresh() }
         .sheet(isPresented: $showPrivacy) {
             ScrollView {
-                Text(MedicalDisclaimer.banner + "\n\nKayıtlar bu telefonda kalır. Apple Sağlık isteğe bağlıdır ve yalnızca kilo içindir. Ayrıntı PRIVACY.md dosyasındadır.")
+                Text(MedicalDisclaimer.banner + String(localized: "\n\nKayıtlar bu telefonda kalır. Apple Sağlık isteğe bağlıdır ve yalnızca kilo içindir. Ayrıntı PRIVACY.md dosyasındadır."))
                     .serumText(15)
                     .padding(24)
             }

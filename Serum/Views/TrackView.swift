@@ -31,7 +31,7 @@ struct TrackView: View {
                 if points.count >= 2 {
                     WeightTrendChart(points: points)
                 } else {
-                    Label(points.isEmpty ? "Henüz tartı yok. Bugün sekmesinden ekleyebilirsin." : "İkinci tartıdan sonra grafik görünür.", systemImage: "scalemass")
+                    Label(points.isEmpty ? String(localized: "Henüz tartı yok. Bugün sekmesinden ekleyebilirsin.") : String(localized: "İkinci tartıdan sonra grafik görünür."), systemImage: "scalemass")
                         .serumText(14)
                         .foregroundStyle(Theme.muted)
                 }

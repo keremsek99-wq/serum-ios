@@ -54,7 +54,7 @@ struct SettingsView: View {
                 if let plusNote {
                     Text(plusNote).serumText(13).foregroundStyle(Theme.muted)
                 }
-                Button(plus.isPremium ? "Serum+ açık" : "Serum+") { openPlus() }
+                Button(plus.isPremium ? String(localized: "Serum+ açık") : String(localized: "Serum+")) { openPlus() }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityLabel("Serum artı")
                 #if DEBUG
@@ -153,12 +153,12 @@ struct SettingsView: View {
                 let allowed = url.startAccessingSecurityScopedResource()
                 defer { if allowed { url.stopAccessingSecurityScopedResource() } }
                 if let data = try? Data(contentsOf: url), BackupStore.restore(data, context: context) {
-                    notice = "Yedek geri yüklendi."
+                    notice = String(localized: "Yedek geri yüklendi.")
                 } else {
-                    notice = "Yedek okunamadı."
+                    notice = String(localized: "Yedek okunamadı.")
                 }
             case .failure:
-                notice = "Dosya seçilemedi."
+                notice = String(localized: "Dosya seçilemedi.")
             }
         }
     }
@@ -166,9 +166,9 @@ struct SettingsView: View {
     private func openPlus() {
         switch PlusGate.offer(hasLoggedDose: !doses.isEmpty, isPremium: plus.isPremium) {
         case .unlocked:
-            plusNote = "Serum+ açık."
+            plusNote = String(localized: "Serum+ açık.")
         case .waitForFirstDose:
-            plusNote = "Serum+ ilk doz kaydından sonra açılır."
+            plusNote = String(localized: "Serum+ ilk doz kaydından sonra açılır.")
         case .paywall:
             showPaywall = true
         }
@@ -177,7 +177,7 @@ struct SettingsView: View {
     private func addDrug() {
         switch PlusGate.offer(hasLoggedDose: !doses.isEmpty, isPremium: plus.isPremium) {
         case .waitForFirstDose:
-            plusNote = "İkinci ilaç için önce bir doz kaydet."
+            plusNote = String(localized: "İkinci ilaç için önce bir doz kaydet.")
         case .paywall where !PlusGate.canAddDrug(existingCount: medications.count, isPremium: false):
             showPaywall = true
         default:
@@ -201,7 +201,7 @@ struct SettingsView: View {
             try data.write(to: url, options: .atomic)
             return url
         } catch {
-            notice = "Yedek yazılamadı."
+            notice = String(localized: "Yedek yazılamadı.")
             return nil
         }
     }

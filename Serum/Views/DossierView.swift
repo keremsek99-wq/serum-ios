@@ -149,7 +149,7 @@ struct DossierPaper: View {
                     GridRow {
                         Text(step.doseText).fontWeight(.semibold)
                         Text("\(step.doseCount) doz")
-                        Text(step.weightChange.map { Weight.kg($0, signed: true) } ?? "Kayıt yok")
+                        Text(step.weightChange.map { Weight.kg($0, signed: true) } ?? String(localized: "Kayıt yok"))
                         Text("\(step.nauseaDays) gün")
                     }
                     .font(.system(size: 12))
@@ -162,7 +162,7 @@ struct DossierPaper: View {
                 GridRow {
                     Text("Toplam").fontWeight(.semibold)
                     Text("\(totalDoses) doz")
-                    Text(totalChange.map { Weight.kg($0, signed: true) } ?? "Kayıt yok").fontWeight(.semibold)
+                    Text(totalChange.map { Weight.kg($0, signed: true) } ?? String(localized: "Kayıt yok")).fontWeight(.semibold)
                     Text("\(steps.reduce(0) { $0 + $1.nauseaDays }) gün")
                 }
                 .font(.system(size: 12))

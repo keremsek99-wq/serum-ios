@@ -124,10 +124,10 @@ struct HomeView: View {
     }
 
     private var headline: String {
-        if isDoseDay { return "Doz günü. Hazırsın." }
-        if medication.intervalDays <= 1 { return "Yarın doz günü." }
-        if daysLeft <= 2 { return "Seviye düşüyor. \(daysLeft)\u{00A0}gün\u{00A0}kaldı." }
-        return "Yoldasın. \(daysLeft)\u{00A0}gün\u{00A0}kaldı."
+        if isDoseDay { return String(localized: "Doz günü. Hazırsın.") }
+        if medication.intervalDays <= 1 { return String(localized: "Yarın doz günü.") }
+        if daysLeft <= 2 { return String(localized: "Seviye düşüyor. \(daysLeft)\u{00A0}gün\u{00A0}kaldı.") }
+        return String(localized: "Yoldasın. \(daysLeft)\u{00A0}gün\u{00A0}kaldı.")
     }
 
     private var yesterdayDoseText: String {
@@ -288,8 +288,8 @@ struct HomeView: View {
                 canLog: isDoseDay,
                 colors: phase.colors,
                 size: coreSize,
-                label: isDoseDay ? "DOZ GÜNÜ" : "\(daysLeft) GÜN",
-                hint: isDoseDay ? "Basılı tut" : "Sonraki doza",
+                label: isDoseDay ? String(localized: "DOZ GÜNÜ") : String(localized: "\(daysLeft) GÜN"),
+                hint: isDoseDay ? String(localized: "Basılı tut") : String(localized: "Sonraki doza"),
                 onLog: logDose
             )
             .frame(maxWidth: .infinity)
@@ -309,16 +309,16 @@ struct HomeView: View {
                 Button {
                     showLevelInfo = true
                 } label: {
-                    StatTile(title: "TAHMİNİ", value: level.map { "~%\(Int(($0 * 100).rounded()))" } ?? "Yok")
+                    StatTile(title: String(localized: "TAHMİNİ"), value: level.map { "~%\(Int(($0 * 100).rounded()))" } ?? String(localized: "Yok"))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Tahmini seviye")
                 .accessibilityHint("tahmini, tıbbi ölçüm değildir")
-                StatTile(title: "SONRAKİ DOZ", value: isDoseDay ? "Bugün" : "\(daysLeft) gün")
+                StatTile(title: String(localized: "SONRAKİ DOZ"), value: isDoseDay ? String(localized: "Bugün") : String(localized: "\(daysLeft) gün"))
                 Button {
                     showCost = true
                 } label: {
-                    StatTile(title: "STOK", value: stockLabel)
+                    StatTile(title: String(localized: "STOK"), value: stockLabel)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Stok")
@@ -333,7 +333,7 @@ struct HomeView: View {
                     .accessibilityIdentifier("levelDisclaimer")
                 Spacer(minLength: 4)
                 if showsSiteControl {
-                    Button(siteChoice.isEmpty ? "Bölge" : siteChoice) { showSites = true }
+                    Button(siteChoice.isEmpty ? String(localized: "Bölge") : siteChoice) { showSites = true }
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                         .accessibilityLabel("Enjeksiyon bölgesi")

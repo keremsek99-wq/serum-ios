@@ -78,7 +78,7 @@ struct CoreView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(canLog ? "Dozu kaydet" : "\(label), \(hint)")
-        .accessibilityHint(canLog ? "Kaydetmek için basılı tut" : "")
+        .accessibilityHint(canLog ? String(localized: "Kaydetmek için basılı tut") : "")
         .accessibilityAddTraits(canLog ? .isButton : [])
         .accessibilityAction {
             if canLog { onLog() }
