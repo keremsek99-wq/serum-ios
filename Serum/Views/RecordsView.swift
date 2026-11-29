@@ -19,6 +19,8 @@ struct RecordsView: View {
     @Query private var medications: [Medication]
 
     @State private var csvURL: URL?
+    @State private var toast: String?
+    @State private var undoDelete: (() -> Void)?
 
     @State private var pendingDelete: (() -> Void)?
     @State private var confirmDelete = false
@@ -42,6 +44,37 @@ struct RecordsView: View {
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 6)
+                if doses.isEmpty && weights.isEmpty && symptoms.isEmpty && boxes.isEmpty {
+                    VStack(spacing: 8) {
+                        Image(systemName: "list.bullet.clipboard")
+                            .font(.system(size: 36))
+                            .foregroundStyle(Theme.accent)
+                            .accessibilityHidden(true)
+                        Text("Henüz kayıt yok. Bugün sekmesinden doz veya kilo ekle.")
+                            .serumText(14)
+                            .foregroundStyle(Theme.muted)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 24)
+                    .accessibilityElement(children: .combine)
+                }
+                if let toast {
+                    HStack {
+                        Text(toast)
+                        Spacer()
+                        Button("Geri al") {
+                            undoDelete?()
+                            undoDelete = nil
+                            self.toast = nil
+                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        }
+                        .font(.system(size: 14, weight: .semibold))
+                    }
+                    .padding(12)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+                    .accessibilityElement(children: .combine)
+                }
 
                 header("DOZLAR", count: doses.count)
                 ForEach(Array(doses.enumerated()), id: \.element.persistentModelID) { index, dose in
@@ -60,6 +93,13 @@ struct RecordsView: View {
                         editingDose = dose.persistentModelID
                     } onDelete: {
                         let loggedAt = dose.date
+                        let name = dose.medicationName
+                        let text = dose.doseText
+                        let mg = dose.doseMg
+                        undoDelete = {
+                            context.insert(DoseLog(date: loggedAt, medicationName: name, doseText: text, doseMg: mg))
+                            save()
+                        }
                         context.delete(dose)
                         for site in sites where abs(site.date.timeIntervalSince(loggedAt)) < 1 {
                             context.delete(site)
@@ -85,6 +125,12 @@ struct RecordsView: View {
                         editingDose = nil
                         editingWeight = entry.persistentModelID
                     } onDelete: {
+                        let date = entry.date
+                        let kg = entry.kg
+                        undoDelete = {
+                            context.insert(WeightEntry(date: date, kg: kg))
+                            save()
+                        }
                         context.delete(entry)
                     }
                     if editingWeight == entry.persistentModelID {
@@ -184,6 +230,8 @@ struct RecordsView: View {
                 pendingDelete?()
                 pendingDelete = nil
                 save()
+                toast = "Silindi"
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
             }
             Button("Vazgeç", role: .cancel) { pendingDelete = nil }
         }

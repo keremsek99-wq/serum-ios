@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import WidgetKit
 
 /// Kilit ve ana ekrandan doz kaydi. Uygulamayi acmaz; bekleyen doz anlik goruntuye yazilir.
 struct LogDoseIntent: AppIntent {
@@ -11,6 +12,7 @@ struct LogDoseIntent: AppIntent {
             return .result()
         }
         SnapshotStore.write(updated)
+        await MainActor.run { WidgetCenter.shared.reloadAllTimelines() }
         return .result()
     }
 }

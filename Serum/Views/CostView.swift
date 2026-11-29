@@ -137,7 +137,7 @@ struct CostView: View {
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                     Button("Kutuyu kaydet") {
                         guard let price = parsedPrice else { return }
-                        context.insert(SupplyBox(doseText: medication.doseText, vialCount: vialCount, pricePaid: price, dosesPerPen: dosesPerPen))
+                        context.insert(SupplyBox(doseText: medication.doseText, vialCount: vialCount, pricePaid: price, dosesPerPen: dosesPerPen, medicationName: medication.name))
                         if context.saveReporting() {
                             priceText = ""
                             Reminders.sync(context: context)

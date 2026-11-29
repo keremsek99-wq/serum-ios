@@ -5,10 +5,15 @@ import WidgetKit
 /// Bekleyen widget dozlarini depoya alir ve guncel goruntuyu App Group dosyasina yazar.
 @MainActor
 enum SnapshotSync {
-    static func sync(context: ModelContext, medication: Medication?, doses: [DoseLog], canLogFromWidget: Bool) {
-        let pending = SnapshotStore.read()?.pendingDoseDates ?? []
-        if let medication {
-            let existing = Set(doses.map { Int($0.date.timeIntervalSince1970) })
+    static func sync(context: ModelContext, medications: [Medication], doses: [DoseLog], canLogFromWidget: Bool) {
+        var pendingByName: [String: [Date]] = [:]
+        for drug in SnapshotStore.read()?.drugs ?? [] {
+            pendingByName[drug.name, default: []].append(contentsOf: drug.pendingDoseDates)
+        }
+        var inserted = false
+        for medication in medications {
+            let pending = pendingByName[medication.name] ?? []
+            let existing = Set(doses.filter { $0.medicationName == medication.name }.map { Int($0.date.timeIntervalSince1970) })
             for date in pending where !existing.contains(Int(date.timeIntervalSince1970)) {
                 let text = medication.doseText
                 context.insert(DoseLog(
@@ -17,35 +22,28 @@ enum SnapshotSync {
                     doseText: text,
                     doseMg: medication.doseMg ?? DoseAmount.milligrams(from: text)
                 ))
-            }
-            if !pending.isEmpty, !context.saveReporting() {
-                return
+                inserted = true
             }
         }
-        let freshDoses = (try? context.fetch(FetchDescriptor<DoseLog>())) ?? doses
-        let own = freshDoses.filter { dose in
-            guard let medication else { return true }
-            return dose.medicationName == medication.name
-        }
-        let snapshot = make(medication: medication, doses: own, canLogFromWidget: canLogFromWidget)
-        SnapshotStore.write(snapshot)
+        if inserted, !context.saveReporting() { return }
+        let fresh = (try? context.fetch(FetchDescriptor<DoseLog>())) ?? doses
+        SnapshotStore.write(make(medications: medications, doses: fresh, canLogFromWidget: canLogFromWidget))
         WidgetCenter.shared.reloadAllTimelines()
     }
 
-    static func make(medication: Medication?, doses: [DoseLog], canLogFromWidget: Bool, now: Date = .now) -> SerumSnapshot {
-        guard let medication else { return .empty }
-        let dates = doses.map(\.date).sorted().suffix(16)
-        let mg = medication.doseMg ?? DoseAmount.milligrams(from: medication.doseText) ?? 0
-        return SerumSnapshot(
-            medicationName: medication.name,
-            doseText: medication.doseText,
-            doseMilligrams: mg,
-            halfLifeDays: medication.halfLifeDays,
-            intervalDays: medication.intervalDays,
-            recentDoseDates: Array(dates),
-            pendingDoseDates: [],
-            canLogFromWidget: canLogFromWidget && !medication.name.isEmpty,
-            updatedAt: now
-        )
+    static func make(medications: [Medication], doses: [DoseLog], canLogFromWidget: Bool, now: Date = .now) -> SerumSnapshot {
+        let lines = medications.map { medication in
+            let own = doses.filter { $0.medicationName == medication.name }.map(\.date).sorted().suffix(16)
+            return DrugSnapshot(
+                name: medication.name,
+                doseText: medication.doseText,
+                doseMilligrams: medication.doseMg ?? DoseAmount.milligrams(from: medication.doseText) ?? 0,
+                halfLifeDays: medication.halfLifeDays,
+                intervalDays: medication.intervalDays,
+                recentDoseDates: Array(own),
+                pendingDoseDates: []
+            )
+        }
+        return SerumSnapshot(drugs: lines, canLogFromWidget: canLogFromWidget && !lines.isEmpty, updatedAt: now)
     }
 }

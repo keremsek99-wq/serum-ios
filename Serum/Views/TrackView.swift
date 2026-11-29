@@ -8,27 +8,9 @@ struct TrackView: View {
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @Query(sort: \DoseLog.date) private var doses: [DoseLog]
     @Query(sort: \SymptomNote.date) private var symptoms: [SymptomNote]
+    @Query private var medications: [Medication]
     @State private var showDossier = false
     @State private var showInsights = false
-
-    private var levelPoints: [WeightTrend.Point] {
-        guard let halfLife = medication.halfLifeDays else { return [] }
-        let reference = medication.doseMg ?? DoseAmount.milligrams(from: medication.doseText) ?? 1
-        let calendar = Calendar.current
-        let entries = doses.map { dose in
-            (date: dose.date, milligrams: dose.doseMg ?? DoseAmount.milligrams(from: dose.doseText) ?? reference)
-        }
-        return entries.map { entry in
-            let value = LevelEstimator.level(
-                entries: entries,
-                halfLifeDays: halfLife,
-                intervalDays: Double(max(1, medication.intervalDays)),
-                referenceMilligrams: reference,
-                at: entry.date
-            )
-            return WeightTrend.Point(day: calendar.startOfDay(for: entry.date), kg: value * 100)
-        }
-    }
 
     var body: some View {
         ScrollView {
@@ -49,25 +31,20 @@ struct TrackView: View {
                 if points.count >= 2 {
                     WeightTrendChart(points: points)
                 } else {
-                    Text(points.isEmpty ? "Henüz tartı yok. Bugün sekmesinden ekleyebilirsin." : "İkinci tartıdan sonra grafik görünür.")
+                    Label(points.isEmpty ? "Henüz tartı yok. Bugün sekmesinden ekleyebilirsin." : "İkinci tartıdan sonra grafik görünür.", systemImage: "scalemass")
                         .serumText(14)
                         .foregroundStyle(Theme.muted)
                 }
                 Text("SEVİYE")
                     .font(Theme.label(11))
                     .foregroundStyle(Theme.muted)
-                if medication.halfLifeDays == nil {
-                    Text("Bu ilaç için yayımlanmış yarılanma ömrü yok. Ayarlar’dan istersen gün girebilirsin.")
+                if medications.isEmpty {
+                    Label("Henüz ilaç yok", systemImage: "cross.case")
                         .serumText(14)
                         .foregroundStyle(Theme.muted)
-                } else if let latest = levelPoints.last {
-                    Text("~%\(Int(latest.kg.rounded()))")
-                        .font(Theme.display(32))
-                        .accessibilityLabel("Tahmini seviye yüzde \(Int(latest.kg.rounded()))")
-                } else {
-                    Text("Doz kaydından sonra tahmin görünür.")
-                        .serumText(14)
-                        .foregroundStyle(Theme.muted)
+                }
+                ForEach(medications, id: \.persistentModelID) { item in
+                    levelRow(item)
                 }
                 Text(MedicalDisclaimer.level)
                     .serumText(12)
@@ -111,6 +88,39 @@ struct TrackView: View {
         }
         .sheet(isPresented: $showInsights) {
             InsightsView(medication: medication)
+        }
+    }
+
+    private func levelRow(_ item: Medication) -> some View {
+        let own = doses.filter { $0.medicationName == item.name }
+        let reference = item.doseMg ?? DoseAmount.milligrams(from: item.doseText) ?? 1
+        let level: Double? = item.halfLifeDays.flatMap { half in
+            LevelEstimator.level(
+                entries: own.map { (date: $0.date, milligrams: $0.doseMg ?? DoseAmount.milligrams(from: $0.doseText) ?? reference) },
+                halfLifeDays: half,
+                intervalDays: Double(max(1, item.intervalDays)),
+                referenceMilligrams: reference,
+                at: .now
+            )
+        }
+        let text = level.map { "~\(Int(($0 * 100).rounded()))%" } ?? "Yok"
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(item.name).font(.system(size: 15, weight: .semibold))
+                Spacer()
+                Text(text).font(Theme.display(22))
+            }
+            GeometryReader { geo in
+                Capsule()
+                    .fill(Theme.line)
+                    .overlay(alignment: .leading) {
+                        Capsule()
+                            .fill(Theme.accent)
+                            .frame(width: geo.size.width * CGFloat(level ?? 0))
+                    }
+            }
+            .frame(height: 8)
+            .accessibilityLabel("\(item.name) tahmini seviye \(text)")
         }
     }
 }

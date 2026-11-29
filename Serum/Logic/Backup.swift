@@ -33,7 +33,33 @@ struct SerumBackup: Codable {
     struct WeightRecord: Codable { var date: Date; var kg: Double }
     struct SymptomRecord: Codable { var date: Date; var kind: String; var severity: String }
     struct HabitRecord: Codable { var date: Date; var waterGlasses: Int; var proteinMarked: Bool }
-    struct BoxRecord: Codable { var date: Date; var doseText: String; var vialCount: Int; var dosesPerPen: Int; var pricePaid: Double }
+    struct BoxRecord: Codable {
+        var date: Date
+        var doseText: String
+        var vialCount: Int
+        var dosesPerPen: Int
+        var pricePaid: Double
+        var medicationName: String
+
+        init(date: Date, doseText: String, vialCount: Int, dosesPerPen: Int, pricePaid: Double, medicationName: String = "") {
+            self.date = date
+            self.doseText = doseText
+            self.vialCount = vialCount
+            self.dosesPerPen = dosesPerPen
+            self.pricePaid = pricePaid
+            self.medicationName = medicationName
+        }
+
+        init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            date = try values.decode(Date.self, forKey: .date)
+            doseText = try values.decode(String.self, forKey: .doseText)
+            vialCount = try values.decode(Int.self, forKey: .vialCount)
+            dosesPerPen = try values.decodeIfPresent(Int.self, forKey: .dosesPerPen) ?? 1
+            pricePaid = try values.decode(Double.self, forKey: .pricePaid)
+            medicationName = try values.decodeIfPresent(String.self, forKey: .medicationName) ?? ""
+        }
+    }
     struct AnswerRecord: Codable { var date: Date; var questionID: String; var answer: String }
     struct SiteRecord: Codable { var date: Date; var site: String }
 }

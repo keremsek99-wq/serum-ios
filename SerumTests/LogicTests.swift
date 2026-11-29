@@ -293,6 +293,7 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(doses.first?.doseText, "4 mg")
         XCTAssertEqual(doses.first?.doseMg, 4)
         XCTAssertEqual(try context.fetch(FetchDescriptor<SupplyBox>()).first?.dosesPerPen, 1)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<SupplyBox>()).first?.medicationName, "Retatrutid")
         XCTAssertEqual(try context.fetch(FetchDescriptor<WeightEntry>()).count, 1)
         context.insert(DoseSite(date: when, site: "Karın"))
         context.insert(SymptomNote(date: when, kind: "Bulantı", severity: "Hafif"))
@@ -450,20 +451,57 @@ final class LogicTests: XCTestCase {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         SnapshotStore.directoryOverride = directory
         defer { SnapshotStore.directoryOverride = nil }
-        var snapshot = SerumSnapshot.empty
-        snapshot.medicationName = "Ozempic"
-        snapshot.doseText = "0,5 mg"
-        snapshot.doseMilligrams = 0.5
-        snapshot.halfLifeDays = 7
-        snapshot.intervalDays = 7
-        snapshot.canLogFromWidget = false
+        var snapshot = SerumSnapshot(
+            drugs: [
+                DrugSnapshot(name: "Ozempic", doseText: "0,5 mg", doseMilligrams: 0.5, halfLifeDays: 7, intervalDays: 7, recentDoseDates: [day(-7, from: now)], pendingDoseDates: []),
+                DrugSnapshot(name: "Metformin", doseText: "500 mg", doseMilligrams: 500, halfLifeDays: nil, intervalDays: 1, recentDoseDates: [], pendingDoseDates: [])
+            ],
+            canLogFromWidget: false,
+            updatedAt: now
+        )
         XCTAssertNil(snapshot.loggingDose(at: now))
         snapshot.canLogFromWidget = true
         let logged = snapshot.loggingDose(at: now)
-        XCTAssertEqual(logged?.pendingDoseDates.count, 1)
-        XCTAssertNotNil(logged?.nextDose())
+        XCTAssertEqual(logged?.drugs.first?.pendingDoseDates.count, 1)
+        XCTAssertEqual(logged?.drugs.count, 2)
+        XCTAssertNotNil(logged?.primary?.nextDose())
         XCTAssertTrue(SnapshotStore.write(logged!))
-        XCTAssertEqual(SnapshotStore.read()?.medicationName, "Ozempic")
+        XCTAssertEqual(SnapshotStore.read()?.primary?.name, "Ozempic")
+    }
+
+    func testStockAndLateDoseStayPerMedication() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let glp = SupplyBox(date: day(-10, from: now), doseText: "0,5 mg", vialCount: 1, pricePaid: 1, dosesPerPen: 4, medicationName: "Ozempic")
+        let oral = SupplyBox(date: day(-2, from: now), doseText: "500 mg", vialCount: 2, pricePaid: 1, dosesPerPen: 1, medicationName: "Metformin")
+        let doses = [
+            DoseLog(date: day(-7, from: now), medicationName: "Ozempic", doseText: "0,5 mg"),
+            DoseLog(date: day(-1, from: now), medicationName: "Ozempic", doseText: "0,5 mg"),
+            DoseLog(date: day(-1, from: now), medicationName: "Metformin", doseText: "500 mg")
+        ]
+        XCTAssertEqual(Stock.remaining(boxes: [glp, oral], doses: doses, medicationName: "Ozempic"), 2)
+        XCTAssertEqual(Stock.remaining(boxes: [glp, oral], doses: doses, medicationName: "Metformin"), 1)
+        XCTAssertTrue(Stock.isLow(1))
+        XCTAssertFalse(Stock.isLow(2))
+        let defaults = UserDefaults(suiteName: "serum-late-\(UUID().uuidString)")!
+        let due = day(-2, from: now)
+        XCTAssertFalse(LateDose.isSkipped(name: "Ozempic", due: due, defaults: defaults, calendar: calendar))
+        XCTAssertEqual(
+            calendar.startOfDay(for: LateDose.effectiveNext(lastDose: day(-9, from: now), intervalDays: 7, name: "Ozempic", defaults: defaults, calendar: calendar)!),
+            calendar.startOfDay(for: due)
+        )
+        LateDose.skip(name: "Ozempic", due: due, defaults: defaults, calendar: calendar)
+        XCTAssertTrue(LateDose.isSkipped(name: "Ozempic", due: due, defaults: defaults, calendar: calendar))
+        XCTAssertEqual(
+            calendar.startOfDay(for: LateDose.effectiveNext(lastDose: day(-9, from: now), intervalDays: 7, name: "Ozempic", defaults: defaults, calendar: calendar)!),
+            calendar.startOfDay(for: day(5, from: now))
+        )
+        LateDose.skip(name: "Ozempic", due: day(5, from: now), defaults: defaults, calendar: calendar)
+        XCTAssertEqual(
+            calendar.startOfDay(for: LateDose.effectiveNext(lastDose: day(-9, from: now), intervalDays: 7, name: "Ozempic", defaults: defaults, calendar: calendar)!),
+            calendar.startOfDay(for: day(12, from: now))
+        )
+        XCTAssertFalse(LateDose.isSkipped(name: "Metformin", due: due, defaults: defaults, calendar: calendar))
+        XCTAssertTrue(MissedDose.note(presetID: "ozempic", daysLate: 2).contains("tavsiye değildir"))
     }
 
     func testHabitDayKeepsOneIndexPerDay() {

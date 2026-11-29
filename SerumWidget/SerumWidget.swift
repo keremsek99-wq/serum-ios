@@ -48,15 +48,17 @@ struct SerumWidgetView: View {
 
     private var calendar: Calendar { .current }
 
+    private var drug: DrugSnapshot? { entry.snapshot.primary }
+
     private var countdown: String {
-        guard let next = entry.snapshot.nextDose(calendar: calendar) else { return "Doz yok" }
+        guard let next = drug?.nextDose(calendar: calendar) else { return String(localized: "Doz yok") }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: entry.date), to: next).day ?? 0
-        if days <= 0 { return "Bugün" }
-        return "\(days) gün"
+        if days <= 0 { return String(localized: "Bugün") }
+        return "\(days) " + String(localized: "gün")
     }
 
     private var levelText: String {
-        guard let level = entry.snapshot.estimatedLevel(at: entry.date) else { return "—" }
+        guard let level = drug?.estimatedLevel(at: entry.date) else { return "—" }
         return "%\(Int((level * 100).rounded()))"
     }
 
@@ -71,37 +73,47 @@ struct SerumWidgetView: View {
             }
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.snapshot.medicationName.isEmpty ? "Serum" : entry.snapshot.medicationName)
+                Text(drug?.name.isEmpty == false ? drug!.name : "Serum")
                     .font(.headline)
-                Text("Sonraki: \(countdown) · \(levelText)")
+                Text(String(localized: "Sonraki") + ": \(countdown) · \(levelText)")
                     .font(.caption)
+                if entry.snapshot.drugs.count > 1, let extra = entry.snapshot.drugs.dropFirst().first {
+                    Text("\(extra.name) \(extra.estimatedLevel(at: entry.date).map { "%\(Int(($0 * 100).rounded()))" } ?? "—")")
+                        .font(.caption2)
+                }
                 if entry.snapshot.canLogFromWidget {
-                    Button(intent: LogDoseIntent()) { Text("Dozu kaydet") }
+                    Button(intent: LogDoseIntent()) { Text(String(localized: "Dozu kaydet")) }
                         .font(.caption.bold())
                 }
             }
         default:
             VStack(alignment: .leading, spacing: 6) {
-                Text(entry.snapshot.medicationName.isEmpty ? "Serum" : entry.snapshot.medicationName)
+                Text(drug?.name.isEmpty == false ? (drug?.name ?? "Serum") : "Serum")
                     .font(.headline)
                     .lineLimit(1)
-                Text(entry.snapshot.doseText)
+                Text(drug?.doseText ?? "")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(countdown)
                     .font(.title2.bold())
-                Text("Tahmini \(levelText)")
+                Text(String(localized: "Tahmini") + " \(levelText)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if entry.snapshot.drugs.count > 1 {
+                    ForEach(Array(entry.snapshot.drugs.dropFirst().enumerated()), id: \.offset) { _, extra in
+                        Text("\(extra.name) · \(extra.estimatedLevel(at: entry.date).map { "%\(Int(($0 * 100).rounded()))" } ?? "—")")
+                            .font(.caption2)
+                    }
+                }
                 if entry.snapshot.canLogFromWidget {
                     Button(intent: LogDoseIntent()) {
-                        Text("Dozu kaydet")
+                        Text(String(localized: "Dozu kaydet"))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Color(red: 0.84, green: 1, blue: 0.23))
                 } else if family == .systemMedium {
-                    Text("Kayıt Serum+ ile")
+                    Text(String(localized: "Kayıt Serum+ ile"))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

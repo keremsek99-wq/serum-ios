@@ -1,28 +1,14 @@
 import Foundation
 
-/// Uygulama ile widget arasinda paylasilan hafif goruntu. SwiftData widget surecinde acilmaz.
-struct SerumSnapshot: Codable, Equatable {
-    var medicationName: String
+/// Bir ilacin widget satiri. Her ilacin kendi takvimi ve seviyesi vardir.
+struct DrugSnapshot: Codable, Equatable {
+    var name: String
     var doseText: String
     var doseMilligrams: Double
     var halfLifeDays: Double?
     var intervalDays: Int
     var recentDoseDates: [Date]
     var pendingDoseDates: [Date]
-    var canLogFromWidget: Bool
-    var updatedAt: Date
-
-    static let empty = SerumSnapshot(
-        medicationName: "",
-        doseText: "",
-        doseMilligrams: 0,
-        halfLifeDays: nil,
-        intervalDays: 7,
-        recentDoseDates: [],
-        pendingDoseDates: [],
-        canLogFromWidget: false,
-        updatedAt: .distantPast
-    )
 
     var allDoseDates: [Date] { (recentDoseDates + pendingDoseDates).sorted() }
 
@@ -33,7 +19,6 @@ struct SerumSnapshot: Codable, Equatable {
         return calendar.date(byAdding: .day, value: intervalDays, to: calendar.startOfDay(for: last))
     }
 
-    /// 0...1. Yarilanma omru yoksa nil.
     func estimatedLevel(at now: Date = .now) -> Double? {
         guard let halfLifeDays, halfLifeDays > 0, doseMilligrams > 0, intervalDays > 0 else { return nil }
         let entries = allDoseDates.map { (date: $0, milligrams: doseMilligrams) }
@@ -46,11 +31,27 @@ struct SerumSnapshot: Codable, Equatable {
         )
     }
 
-    /// Widget'tan doz kaydi. Premium degilse goruntu degismez.
-    func loggingDose(at now: Date = .now) -> SerumSnapshot? {
-        guard canLogFromWidget, !medicationName.isEmpty else { return nil }
+    func loggingDose(at now: Date = .now) -> DrugSnapshot {
         var copy = self
         copy.pendingDoseDates.append(now)
+        return copy
+    }
+}
+
+/// Uygulama ile widget arasinda paylasilan hafif goruntu. SwiftData widget surecinde acilmaz.
+struct SerumSnapshot: Codable, Equatable {
+    var drugs: [DrugSnapshot]
+    var canLogFromWidget: Bool
+    var updatedAt: Date
+
+    static let empty = SerumSnapshot(drugs: [], canLogFromWidget: false, updatedAt: .distantPast)
+
+    var primary: DrugSnapshot? { drugs.first }
+
+    func loggingDose(at now: Date = .now) -> SerumSnapshot? {
+        guard canLogFromWidget, !drugs.isEmpty else { return nil }
+        var copy = self
+        copy.drugs[0] = copy.drugs[0].loggingDose(at: now)
         copy.updatedAt = now
         return copy
     }

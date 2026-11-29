@@ -29,7 +29,7 @@ enum BackupStore {
             weights: weights.map { .init(date: $0.date, kg: $0.kg) },
             symptoms: symptoms.map { .init(date: $0.date, kind: $0.kind, severity: $0.severity) },
             habits: habits.map { .init(date: $0.date, waterGlasses: $0.waterGlasses, proteinMarked: $0.proteinMarked) },
-            boxes: boxes.map { .init(date: $0.date, doseText: $0.doseText, vialCount: $0.vialCount, dosesPerPen: $0.dosesPerPen, pricePaid: $0.pricePaid) },
+            boxes: boxes.map { .init(date: $0.date, doseText: $0.doseText, vialCount: $0.vialCount, dosesPerPen: $0.dosesPerPen, pricePaid: $0.pricePaid, medicationName: $0.medicationName) },
             answers: answers.map { .init(date: $0.date, questionID: $0.questionID, answer: $0.answer) },
             sites: sites.map { .init(date: $0.date, site: $0.site) }
         )
@@ -70,7 +70,7 @@ enum BackupStore {
             context.insert(DailyHabit(date: habit.date, waterGlasses: habit.waterGlasses, proteinMarked: habit.proteinMarked))
         }
         for box in backup.boxes {
-            context.insert(SupplyBox(date: box.date, doseText: box.doseText, vialCount: box.vialCount, pricePaid: box.pricePaid, dosesPerPen: box.dosesPerPen))
+            context.insert(SupplyBox(date: box.date, doseText: box.doseText, vialCount: box.vialCount, pricePaid: box.pricePaid, dosesPerPen: box.dosesPerPen, medicationName: box.medicationName))
         }
         for answer in backup.answers {
             context.insert(DailyAnswer(date: answer.date, questionID: answer.questionID, answer: answer.answer))

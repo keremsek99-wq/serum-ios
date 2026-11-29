@@ -90,15 +90,18 @@ final class DailyAnswer {
 final class SupplyBox {
     var date: Date
     var doseText: String
+    /// Bos ise eski kayit: tek ilac varsa ona baglanir. Dolu ise yalnizca o ilacin stoku.
+    var medicationName: String = ""
     var vialCount: Int
     /// Bir kalemdeki doz sayisi. Eski flakon kayitlari 1 doz kabul edilir.
     var dosesPerPen: Int = 1
     /// Odenen tutar, TL.
     var pricePaid: Double
 
-    init(date: Date = .now, doseText: String, vialCount: Int, pricePaid: Double, dosesPerPen: Int = 1) {
+    init(date: Date = .now, doseText: String, vialCount: Int, pricePaid: Double, dosesPerPen: Int = 1, medicationName: String = "") {
         self.date = date
         self.doseText = doseText
+        self.medicationName = medicationName
         self.vialCount = vialCount
         self.pricePaid = pricePaid
         self.dosesPerPen = max(1, dosesPerPen)
@@ -162,7 +165,7 @@ enum SerumSchemaV1: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
 
     static var models: [any PersistentModel.Type] {
-        [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self]
+        [SerumSchemaV1.Medication.self, SerumSchemaV4.DoseLog.self, DailyAnswer.self, SerumSchemaV4.SupplyBox.self, WeightEntry.self]
     }
 
     /// Surum 1'deki ilac kaydi. Doz gecmisi alanlari yoktur. Varlik adi guncel Medication ile ayni kalir.
@@ -189,7 +192,7 @@ enum SerumSchemaV2: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
 
     static var models: [any PersistentModel.Type] {
-        [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self]
+        [SerumSchemaV4.Medication.self, SerumSchemaV4.DoseLog.self, DailyAnswer.self, SerumSchemaV4.SupplyBox.self, WeightEntry.self]
     }
 }
 
@@ -198,7 +201,7 @@ enum SerumSchemaV3: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(3, 0, 0) }
 
     static var models: [any PersistentModel.Type] {
-        [Medication.self, DoseLog.self, DailyAnswer.self, SupplyBox.self, WeightEntry.self, DoseSite.self, SymptomNote.self]
+        [SerumSchemaV4.Medication.self, SerumSchemaV4.DoseLog.self, DailyAnswer.self, SerumSchemaV4.SupplyBox.self, WeightEntry.self, DoseSite.self, SymptomNote.self]
     }
 }
 

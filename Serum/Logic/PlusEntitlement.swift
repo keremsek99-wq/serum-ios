@@ -31,9 +31,10 @@ final class PlusEntitlement: ObservableObject {
             let result = try await product.purchase()
             switch result {
             case .success(let verification):
-                if case .verified = verification {
+                if case .verified(let transaction) = verification {
                     purchased = true
                     lastMessage = "Serum+ açıldı."
+                    await transaction.finish()
                 } else {
                     lastMessage = "Satın alma doğrulanamadı."
                 }

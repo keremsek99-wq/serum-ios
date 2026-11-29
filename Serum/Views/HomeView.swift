@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct HomeView: View {
     let medication: Medication
@@ -19,7 +20,6 @@ struct HomeView: View {
     @State private var showRecords = false
     @State private var showLevelInfo = false
     @State private var showSites = false
-    @State private var showMissedDose = false
     @State private var siteChoice = ""
     @State private var confirmYesterday = false
     @State private var saveFailed = false
@@ -44,7 +44,7 @@ struct HomeView: View {
     private var lastDose: Date? { ownDoses.first?.date }
 
     private var nextDose: Date? {
-        DoseSchedule.nextDate(afterLastDose: lastDose, intervalDays: medication.intervalDays, calendar: calendar)
+        LateDose.effectiveNext(lastDose: lastDose, intervalDays: medication.intervalDays, name: medication.name, calendar: calendar)
     }
 
     private var isDoseDay: Bool {
@@ -100,12 +100,24 @@ struct HomeView: View {
         isDoseDay && MedicationPreset.matching(name: medication.name)?.route != .oral
     }
 
-    private var stockLabel: String {
-        Stock.label(remaining: Stock.remaining(boxes: boxes, doses: doses), boxes: boxes)
+    private var ownBoxes: [SupplyBox] {
+        boxes.filter { $0.medicationName.isEmpty || $0.medicationName == medication.name }
     }
 
+    private var stockSlots: Int? {
+        Stock.remaining(boxes: ownBoxes, doses: ownDoses, medicationName: medication.name)
+    }
+
+    private var stockLabel: String {
+        Stock.label(remaining: stockSlots, boxes: ownBoxes)
+    }
+
+    private var showLateBanner: Bool { daysLate >= 1 }
+
     private var daysLate: Int {
-        MissedDose.daysLate(lastDose: lastDose, intervalDays: medication.intervalDays, now: now, calendar: calendar)
+        guard let due = nextDose else { return 0 }
+        let days = calendar.dateComponents([.day], from: due, to: calendar.startOfDay(for: now)).day ?? 0
+        return max(0, days)
     }
 
     private var headline: String {
@@ -172,7 +184,7 @@ struct HomeView: View {
         .onChange(of: scenePhase) {
             if scenePhase == .active {
                 now = .now
-                SnapshotSync.sync(context: context, medication: medication, doses: doses, canLogFromWidget: PlusEntitlement.shared.isPremium)
+                publishSnapshot()
             }
             if scenePhase == .background { lastLogged = nil }
         }
@@ -180,7 +192,7 @@ struct HomeView: View {
             now = .now
         }
         .onAppear {
-            SnapshotSync.sync(context: context, medication: medication, doses: doses, canLogFromWidget: PlusEntitlement.shared.isPremium)
+            publishSnapshot()
             // "-openSheet <ad>" baslatma argumani: ekran goruntusu icin.
             switch UserDefaults.standard.string(forKey: "openSheet") {
             case "question": showQuestion = true
@@ -236,17 +248,31 @@ struct HomeView: View {
                 .padding(.top, 6)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if daysLate >= 1 {
-                Button("Kaçırılan doz bilgisi") { showMissedDose = true }
-                    .serumText(14, weight: .semibold)
-                    .foregroundStyle(Theme.accent)
-                    .frame(minHeight: 44, alignment: .leading)
-                    .accessibilityLabel("Kaçırılan doz bilgisi")
-                    .alert("Kaçırılan doz", isPresented: $showMissedDose) {
-                        Button("Tamam", role: .cancel) {}
-                    } message: {
-                        Text(MissedDose.note(presetID: MedicationPreset.matching(name: medication.name)?.id, daysLate: daysLate))
+            if showLateBanner {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Planlanan gün geçti.")
+                        .font(.system(size: 15, weight: .semibold))
+                    Text(MissedDose.note(presetID: MedicationPreset.matching(name: medication.name)?.id, daysLate: daysLate))
+                        .serumText(12)
+                        .foregroundStyle(Theme.muted)
+                    HStack(spacing: 8) {
+                        Button("Kaydet (geç)") { logDose(daysAgo: 0) }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .accessibilityLabel("Geç dozu kaydet")
+                        Button("Atla") { skipLateDose() }
+                            .buttonStyle(SecondaryButtonStyle())
                     }
+                }
+                .padding(14)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                .padding(.top, 10)
+            }
+            if Stock.isLow(stockSlots) {
+                Label("Kalem bitiyor", systemImage: "syringe")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .padding(.top, 8)
+                    .accessibilityLabel("Kalem bitiyor")
             }
 
             Spacer(minLength: 12)
@@ -359,6 +385,25 @@ struct HomeView: View {
         Reminders.sync(context: context)
     }
 
+    private func publishSnapshot(extra: [DoseLog] = []) {
+        let all = (try? context.fetch(FetchDescriptor<Medication>())) ?? [medication]
+        let ordered = [medication] + all.filter { $0.persistentModelID != medication.persistentModelID }
+        SnapshotSync.sync(
+            context: context,
+            medications: ordered,
+            doses: doses + extra,
+            canLogFromWidget: PlusEntitlement.shared.isPremium
+        )
+    }
+
+    private func skipLateDose() {
+        guard let nextDose else { return }
+        LateDose.skip(name: medication.name, due: nextDose, calendar: calendar)
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        Reminders.sync(context: context)
+        now = .now
+    }
+
     private func logDose() {
         logDose(daysAgo: 0)
     }
@@ -380,7 +425,8 @@ struct HomeView: View {
         lastLogged = log
         now = .now
         Reminders.sync(context: context)
-        SnapshotSync.sync(context: context, medication: medication, doses: doses + [log], canLogFromWidget: PlusEntitlement.shared.isPremium)
+        publishSnapshot(extra: [log])
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 }
 

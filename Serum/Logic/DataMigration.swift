@@ -21,6 +21,12 @@ enum DataMigration {
         for dose in doses where dose.doseMg == nil {
             dose.doseMg = DoseAmount.milligrams(from: dose.doseText)
         }
+        if let owner = medications.min(by: { $0.createdAt < $1.createdAt }) {
+            let boxes = (try? context.fetch(FetchDescriptor<SupplyBox>())) ?? []
+            for box in boxes where box.medicationName.isEmpty {
+                box.medicationName = owner.name
+            }
+        }
         if context.hasChanges {
             _ = context.saveReporting()
         }

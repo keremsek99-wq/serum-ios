@@ -47,23 +47,65 @@ enum Reminders {
         UNUserNotificationCenter.current().setNotificationCategories([category])
     }
 
-    static func refresh(nextDose: Date?, remainingVials: Int?, stockUnit: String = "kalem") async {
+    struct Plan: Equatable {
+        var token: String
+        var nextDose: Date?
+        var remaining: Int?
+        var unit: String
+        var daysLate: Int
+        var skipped: Bool
+    }
+
+    static func token(for name: String) -> String {
+        let value = name.unicodeScalars.reduce(0) { ($0 &* 33 &+ Int($1.value)) & 0xFFFF }
+        return String(value, radix: 16)
+    }
+
+    static func refresh(plans: [Plan]) async {
         guard !isDisabled else { return }
         let center = UNUserNotificationCenter.current()
         registerCategories()
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
-        center.removePendingNotificationRequests(withIdentifiers: [doseDayID, lastVialID])
+        let pending = await center.pendingNotificationRequests()
+        let stale = pending.map(\.identifier).filter {
+            $0 == doseDayID || $0 == lastVialID || $0.hasPrefix("serum.dose.") || $0.hasPrefix("serum.stock.") || $0.hasPrefix("serum.late.")
+        }
+        center.removePendingNotificationRequests(withIdentifiers: stale)
         guard granted else { return }
 
         let calendar = Calendar.current
-        if let nextDose {
-            if let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: nextDose), fire > .now {
-                await schedule(id: doseDayID, title: "Doz günü.", body: "Hazırsın. Çekirdeğe basılı tutup kaydet.", at: fire, category: doseCategoryID)
+        for plan in plans {
+            if let nextDose = plan.nextDose,
+               let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: nextDose), fire > .now {
+                await schedule(
+                    id: "serum.dose.\(plan.token)",
+                    title: String(localized: "Doz günü."),
+                    body: String(localized: "Hazırsın. Çekirdeğe basılı tutup kaydet."),
+                    at: fire,
+                    category: doseCategoryID
+                )
             }
-            if remainingVials == 1,
-               let twoDaysBefore = calendar.date(byAdding: .day, value: -2, to: nextDose),
-               let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: twoDaysBefore), fire > .now {
-                await schedule(id: lastVialID, title: "Son \(stockUnit).", body: "Sonraki doz için elinde bir \(stockUnit) kaldı.", at: fire, category: nil)
+            if Stock.isLow(plan.remaining),
+               let evening = calendar.date(byAdding: .hour, value: 20, to: calendar.startOfDay(for: .now)) {
+                let fire = evening > .now ? evening : Date.now.addingTimeInterval(60)
+                await schedule(
+                    id: "serum.stock.\(plan.token)",
+                    title: String(localized: "Kalem bitiyor"),
+                    body: String(localized: "Kalan doz bir veya daha az. Bu bir hatırlatma, doz önermez."),
+                    at: fire,
+                    category: nil
+                )
+            }
+            if plan.daysLate >= 1, !plan.skipped,
+               let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)),
+               let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: tomorrow), fire > .now {
+                await schedule(
+                    id: "serum.late.\(plan.token)",
+                    title: String(localized: "Doz kaydı duruyor"),
+                    body: String(localized: "Bu bir hatırlatma. Serum doz önermez."),
+                    at: fire,
+                    category: nil
+                )
             }
         }
     }
@@ -73,17 +115,29 @@ enum Reminders {
     @MainActor
     static func sync(context: ModelContext) {
         guard !isDisabled else { return }
-        guard let medication = try? context.fetch(FetchDescriptor<Medication>()).first else {
+        let medications = (try? context.fetch(FetchDescriptor<Medication>())) ?? []
+        guard !medications.isEmpty else {
             cancelAll()
             return
         }
-        let doses = (try? context.fetch(FetchDescriptor<DoseLog>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
+        let doses = (try? context.fetch(FetchDescriptor<DoseLog>())) ?? []
         let boxes = (try? context.fetch(FetchDescriptor<SupplyBox>())) ?? []
         let calendar = Calendar.current
-        let next = DoseSchedule.nextDate(afterLastDose: doses.first?.date, intervalDays: medication.intervalDays, calendar: calendar)
-        let remaining = Stock.remaining(boxes: boxes, doses: doses)
-        let unit = MedicationPreset.matching(name: medication.name)?.stockUnit ?? "kalem"
-        Task { await refresh(nextDose: next, remainingVials: remaining, stockUnit: unit) }
+        let plans = medications.map { medication in
+            let own = doses.filter { $0.medicationName == medication.name }.sorted { $0.date > $1.date }
+            let next = LateDose.effectiveNext(lastDose: own.first?.date, intervalDays: medication.intervalDays, name: medication.name, calendar: calendar)
+            let late = next.map { max(0, calendar.dateComponents([.day], from: $0, to: calendar.startOfDay(for: .now)).day ?? 0) } ?? 0
+            let skipped = false
+            return Plan(
+                token: token(for: medication.name),
+                nextDose: next,
+                remaining: Stock.remaining(boxes: boxes, doses: doses, medicationName: medication.name),
+                unit: MedicationPreset.matching(name: medication.name)?.stockUnit ?? "kalem",
+                daysLate: late,
+                skipped: skipped
+            )
+        }
+        Task { await refresh(plans: plans) }
     }
 
     /// Planli bildirimlerin en yakini. Hic yoksa nil.
