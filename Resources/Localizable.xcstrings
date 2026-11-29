@@ -900,6 +900,16 @@
         }
       }
     },
+    "Diğer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
     "Doktor dosyası": {
       "localizations": {
         "en": {
@@ -1106,6 +1116,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dozu kaydet"
+          }
+        }
+      }
+    },
+    "Dulaglutid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dulaglutide"
           }
         }
       }
@@ -1946,6 +1966,16 @@
         }
       }
     },
+    "Liraglutid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liraglutide"
+          }
+        }
+      }
+    },
     "MALİYET VE STOK": {
       "localizations": {
         "en": {
@@ -2270,6 +2300,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ask for Health access"
+          }
+        }
+      }
+    },
+    "Semaglutid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaglutide"
           }
         }
       }
@@ -2886,6 +2926,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Typical doses. Tapping one updates today’s dose text. Serum does not recommend doses."
+          }
+        }
+      }
+    },
+    "Tirzepatid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirzepatide"
           }
         }
       }

@@ -45,7 +45,7 @@ struct ChapterCardView: View {
                 }
 
                 HStack(spacing: 10) {
-                    CardTile(title: String(localized: "DOZ"), value: medication.doseText, note: hideName ? String(localized: "İlaç adı gizli") : medication.name)
+                    CardTile(title: String(localized: "DOZ"), value: DoseAmount.display(medication.doseText), note: hideName ? String(localized: "İlaç adı gizli") : MedicationPreset.displayName(medication.name))
                     CardTile(title: String(localized: "BULANTI"), value: String(localized: "\(nauseaDays) gün"), note: String(localized: "\(weekAnswers.count) cevap"))
                 }
                 CardTile(title: String(localized: "KİLO"), value: weightLabel, note: String(localized: "İlk kayıttan beri · \(weights.count) tartı"))

@@ -353,6 +353,51 @@ final class LogicTests: XCTestCase {
         XCTAssertNil(DoseAmount.milligrams(from: ""))
     }
 
+    func testNumbersFollowLocale() {
+        let tr = Locale(identifier: "tr_TR"), en = Locale(identifier: "en_US")
+        XCTAssertEqual(DoseAmount.text(milligrams: 2.5, locale: tr), "2,5 mg")
+        XCTAssertEqual(DoseAmount.text(milligrams: 2.5, locale: en), "2.5 mg")
+        XCTAssertEqual(DoseAmount.display("2,5 mg", locale: en), "2.5 mg")
+        XCTAssertEqual(DoseAmount.display("0,25 mg", locale: tr), "0,25 mg")
+        XCTAssertEqual(DoseAmount.display("1 tablet", locale: en), "1 tablet")
+        XCTAssertEqual(DoseAmount.display("—", locale: en), "—")
+        XCTAssertEqual(Money.tl(16031.91, locale: tr), "16.031,91 TL")
+        XCTAssertEqual(Money.tl(16031.91, locale: en), "16,031.91 TL")
+        XCTAssertEqual(Weight.kg(-2.3, signed: true, locale: en), "\u{2212}2.3 kg")
+        XCTAssertEqual(Weight.kg(0, signed: true, locale: en), "0.0 kg")
+        XCTAssertEqual(Weight.kg(0, signed: true, locale: tr), "0,0 kg")
+    }
+
+    func testMoneyParseAcceptsBothNotations() {
+        let tr = Locale(identifier: "tr_TR"), en = Locale(identifier: "en_US")
+        for locale in [tr, en] {
+            XCTAssertEqual(Money.parse("16.031,91", locale: locale), 16031.91)
+            XCTAssertEqual(Money.parse("16,031.91", locale: locale), 16031.91)
+            XCTAssertEqual(Money.parse("16031,91", locale: locale), 16031.91)
+            XCTAssertEqual(Money.parse("16031.91", locale: locale), 16031.91)
+            XCTAssertEqual(Money.parse("16031", locale: locale), 16031)
+            XCTAssertEqual(Money.parse("1.234.567", locale: locale), 1234567)
+        }
+        XCTAssertEqual(Money.parse("1,500", locale: en), 1500)
+        XCTAssertEqual(Money.parse("1,500", locale: tr), 1.5)
+        XCTAssertEqual(Money.parse("1.500", locale: tr), 1500)
+        XCTAssertEqual(Weight.parse("90.4 kg", locale: en), 90.4)
+        XCTAssertEqual(Weight.parse("90,4", locale: tr), 90.4)
+    }
+
+    func testCSVKeepsTurkishNumbersRegardlessOfPhoneLocale() {
+        XCTAssertEqual(Money.tl(1200.5, locale: NumberLocale.csv), "1.200,50 TL")
+        XCTAssertEqual(Money.parse("1.200,50 TL", locale: NumberLocale.csv), 1200.5)
+        XCTAssertEqual(Weight.parse(Weight.kg(88.4, locale: NumberLocale.csv), locale: NumberLocale.csv), 88.4)
+    }
+
+    func testMoleculeNamesKeepStoredSpellingAndMatchEnglishSearch() {
+        XCTAssertEqual(MedicationPreset.displayName("Mounjaro"), "Mounjaro")
+        XCTAssertEqual(MedicationPreset.displayName("Özel ilaç"), "Özel ilaç")
+        XCTAssertFalse(MedicationPreset.filtered(query: "Tirzepatid").isEmpty)
+        XCTAssertEqual(MedicationPreset.matching(name: "tirzepatid")?.title, "Tirzepatid")
+    }
+
     func testLevelScalesByMilligrams() {
         let now = Date(timeIntervalSince1970: 1_764_201_600)
         let small = LevelEstimator.level(

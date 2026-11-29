@@ -46,26 +46,47 @@ enum Stock {
     }
 }
 
-enum Money {
-    private static let turkish = Locale(identifier: "tr_TR")
+/// Sayi bicimi. Ekranda telefonun bolgesi kullanilir; CSV yedegi `csvLocale` ile sabit kalir.
+enum NumberLocale {
+    /// CSV disa aktarma ve geri yukleme bu bicimi bekler.
+    static let csv = Locale(identifier: "tr_TR")
+}
 
-    static func tl(_ value: Double) -> String {
-        value.formatted(.number.locale(turkish).precision(.fractionLength(2))) + " TL"
+enum Money {
+    /// Para birimi Turk lirasi kalir; sayi bicimi bolgeye uyar: "16.031,91 TL" / "16,031.91 TL".
+    static func tl(_ value: Double, locale: Locale = .current) -> String {
+        value.formatted(.number.locale(locale).precision(.fractionLength(2))) + " TL"
     }
 
-    /// "16.031,91", "16031,91", "16031.91" ve "16031" girdilerini kabul eder.
-    static func parse(_ text: String) -> Double? {
+    /// "16.031,91", "16,031.91", "16031,91", "16031.91" ve "16031" kabul edilir.
+    /// Iki ayirici varsa sondaki ondaliktir. Tek ayirici ve tam uc hane belirsizdir:
+    /// o zaman bolgenin ondalik isareti karar verir ("1,500" TR'de 1,5, EN'de 1500).
+    static func parse(_ text: String, locale: Locale = .current) -> Double? {
         var t = text.trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: "TL", with: "")
             .replacingOccurrences(of: " ", with: "")
+            .replacingOccurrences(of: "\u{00A0}", with: "")
         guard !t.isEmpty else { return nil }
-        if t.contains(",") {
-            t = t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
-        } else if let dot = t.lastIndex(of: "."), t.filter({ $0 == "." }).count == 1,
-                  t.distance(from: dot, to: t.endIndex) - 1 <= 2 {
-            // Tek nokta ve en fazla iki hane: ondalik ayirici olarak yorumla.
-        } else {
-            t = t.replacingOccurrences(of: ".", with: "")
+        let localeDecimal = locale.decimalSeparator ?? ","
+        let commas = t.filter { $0 == "," }.count
+        let dots = t.filter { $0 == "." }.count
+        func decimal(_ separator: Character) {
+            let other: Character = separator == "," ? "." : ","
+            t = t.replacingOccurrences(of: String(other), with: "").replacingOccurrences(of: String(separator), with: ".")
+        }
+        if commas > 0 && dots > 0 {
+            decimal(t.lastIndex(of: ",")! > t.lastIndex(of: ".")! ? "," : ".")
+        } else if commas > 0 || dots > 0 {
+            let separator: Character = commas > 0 ? "," : "."
+            let count = max(commas, dots)
+            let digitsAfter = t.distance(from: t.lastIndex(of: separator)!, to: t.endIndex) - 1
+            if count > 1 {
+                t = t.replacingOccurrences(of: String(separator), with: "")
+            } else if digitsAfter == 3 && String(separator) != localeDecimal {
+                t = t.replacingOccurrences(of: String(separator), with: "")
+            } else {
+                decimal(separator)
+            }
         }
         guard let value = Double(t), value >= 0 else { return nil }
         return value
@@ -73,14 +94,12 @@ enum Money {
 }
 
 enum Weight {
-    private static let turkish = Locale(identifier: "tr_TR")
-
-    static func kg(_ value: Double, signed: Bool = false) -> String {
-        let number = abs(value).formatted(.number.locale(turkish).precision(.fractionLength(1)))
+    static func kg(_ value: Double, signed: Bool = false, locale: Locale = .current) -> String {
+        let number = abs(value).formatted(.number.locale(locale).precision(.fractionLength(1)))
         guard signed else { return number + " kg" }
         if value < -0.05 { return "\u{2212}" + number + " kg" }
         if value > 0.05 { return "+" + number + " kg" }
-        return "0,0 kg"
+        return 0.0.formatted(.number.locale(locale).precision(.fractionLength(1))) + " kg"
     }
 
     /// Ilk kayittan son kayda degisim. Iki kayittan az varsa nil.
@@ -90,8 +109,8 @@ enum Weight {
         return last.kg - first.kg
     }
 
-    static func parse(_ text: String) -> Double? {
-        guard let value = Money.parse(text.replacingOccurrences(of: "kg", with: "")), (20...400).contains(value) else { return nil }
+    static func parse(_ text: String, locale: Locale = .current) -> Double? {
+        guard let value = Money.parse(text.replacingOccurrences(of: "kg", with: ""), locale: locale), (20...400).contains(value) else { return nil }
         return value
     }
 }
