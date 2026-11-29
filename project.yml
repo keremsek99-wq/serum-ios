@@ -41,6 +41,19 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_TESTABILITY: YES
         ENABLE_DEBUG_DYLIB: NO
+    postBuildScripts:
+      - name: Restore embedded widget NSExtension
+        basedOnDependencyAnalysis: false
+        script: |
+          APPEX="${TARGET_BUILD_DIR}/${WRAPPER_NAME}/PlugIns/SerumWidget.appex"
+          PLIST="${APPEX}/Info.plist"
+          if [ -f "$PLIST" ]; then
+            /usr/libexec/PlistBuddy -c "Delete :NSExtension" "$PLIST" >/dev/null 2>&1 || true
+            /usr/libexec/PlistBuddy -c "Add :NSExtension dict" "$PLIST"
+            /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPointIdentifier string com.apple.widgetkit-extension" "$PLIST"
+            /usr/bin/codesign --force --sign - --preserve-metadata=entitlements --timestamp=none "$APPEX"
+            /usr/bin/codesign --force --sign - --preserve-metadata=entitlements --timestamp=none "${TARGET_BUILD_DIR}/${WRAPPER_NAME}"
+          fi
   SerumTests:
     type: bundle.unit-test
     platform: iOS
@@ -85,6 +98,14 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
         ENABLE_DEBUG_DYLIB: NO
+    postBuildScripts:
+      - name: Restore NSExtension
+        basedOnDependencyAnalysis: false
+        script: |
+          PLIST="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          /usr/libexec/PlistBuddy -c "Delete :NSExtension" "$PLIST" >/dev/null 2>&1 || true
+          /usr/libexec/PlistBuddy -c "Add :NSExtension dict" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSExtension:NSExtensionPointIdentifier string com.apple.widgetkit-extension" "$PLIST"
   SerumUITests:
     type: bundle.ui-testing
     platform: iOS
