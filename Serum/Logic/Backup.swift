@@ -41,6 +41,10 @@ struct SerumBackup: Codable {
         var pricePaid: Double
         var medicationName: String
 
+        private enum CodingKeys: String, CodingKey {
+            case date, doseText, vialCount, dosesPerPen, pricePaid, medicationName
+        }
+
         init(date: Date, doseText: String, vialCount: Int, dosesPerPen: Int, pricePaid: Double, medicationName: String = "") {
             self.date = date
             self.doseText = doseText
