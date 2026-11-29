@@ -89,11 +89,12 @@ targets:
       - path: Resources/Localizable.xcstrings
     info:
       path: SerumWidget/Info.plist
-    entitlements:
-      path: SerumWidget/SerumWidget.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.serum.widget
+        # Set here, not via `entitlements: path:`. XcodeGen rewrites that file from
+        # `properties` (empty), which silently dropped the widget's entitlements.
+        CODE_SIGN_ENTITLEMENTS: SerumWidget/SerumWidget.entitlements
         PRODUCT_BUNDLE_PACKAGE_TYPE: "XPC!"
         DEVELOPMENT_TEAM: Y2QMC43SDB
         CODE_SIGN_STYLE: Automatic
