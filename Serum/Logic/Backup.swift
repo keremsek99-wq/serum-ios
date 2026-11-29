@@ -2,8 +2,23 @@ import Foundation
 
 /// Yedek dosyasi. JSON birincil bicimdir; disa aktarilan CSV de geri yuklenebilir.
 struct SerumBackup {
-    var version: Int = 1
-    var medication: MedicationRecord?
+    /// 1: tek ilac (`medication`). 2: tum ilaclar (`medications`); `medication` eski
+    /// surumler okuyabilsin diye en eski ilacla yine yazilir.
+    static let currentVersion = 2
+
+    var version: Int = SerumBackup.currentVersion
+    var medications: [MedicationRecord] = []
+    /// Eski dosyalarla uyum: ilk (en eski) ilac.
+    var medication: MedicationRecord? {
+        get { medications.first }
+        set {
+            if let newValue {
+                if medications.isEmpty { medications = [newValue] } else { medications[0] = newValue }
+            } else {
+                medications.removeAll()
+            }
+        }
+    }
     var doses: [DoseRecord] = []
     var weights: [WeightRecord] = []
     var symptoms: [SymptomRecord] = []
@@ -21,6 +36,7 @@ struct SerumBackup {
         var isMaintenance: Bool
         var priorDoseText: String
         var createdAt: Date
+        var doseTextChangedAt: Date? = nil
     }
 
     struct DoseRecord: Codable {
@@ -80,13 +96,17 @@ struct SerumBackup {
 
 extension SerumBackup: Codable {
     private enum CodingKeys: String, CodingKey {
-        case version, medication, doses, weights, symptoms, habits, boxes, answers, sites
+        case version, medication, medications, doses, weights, symptoms, habits, boxes, answers, sites
     }
 
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         version = try values.decodeIfPresent(Int.self, forKey: .version) ?? 1
-        medication = try values.decodeIfPresent(MedicationRecord.self, forKey: .medication)
+        if let list = try values.decodeIfPresent([MedicationRecord].self, forKey: .medications), !list.isEmpty {
+            medications = list
+        } else if let single = try values.decodeIfPresent(MedicationRecord.self, forKey: .medication) {
+            medications = [single]
+        }
         doses = try values.decodeIfPresent([DoseRecord].self, forKey: .doses) ?? []
         weights = try values.decodeIfPresent([WeightRecord].self, forKey: .weights) ?? []
         symptoms = try values.decodeIfPresent([SymptomRecord].self, forKey: .symptoms) ?? []
@@ -100,6 +120,7 @@ extension SerumBackup: Codable {
         var values = encoder.container(keyedBy: CodingKeys.self)
         try values.encode(version, forKey: .version)
         try values.encodeIfPresent(medication, forKey: .medication)
+        try values.encode(medications, forKey: .medications)
         try values.encode(doses, forKey: .doses)
         try values.encode(weights, forKey: .weights)
         try values.encode(symptoms, forKey: .symptoms)
@@ -139,7 +160,7 @@ enum BackupCodec {
             switch kind {
             case "ilaç", "ilac":
                 let name = row[2]
-                backup.medication = SerumBackup.MedicationRecord(
+                backup.medications.append(SerumBackup.MedicationRecord(
                     name: name,
                     doseText: "",
                     doseMg: nil,
@@ -148,7 +169,7 @@ enum BackupCodec {
                     isMaintenance: false,
                     priorDoseText: "",
                     createdAt: date
-                )
+                ))
             case "doz":
                 backup.doses.append(.init(date: date, medicationName: row[2], doseText: row[3], doseMg: DoseAmount.milligrams(from: row[3])))
             case "kilo":
@@ -169,7 +190,7 @@ enum BackupCodec {
                 break
             }
         }
-        return backup.medication == nil && backup.doses.isEmpty && backup.weights.isEmpty ? nil : backup
+        return backup.medications.isEmpty && backup.doses.isEmpty && backup.weights.isEmpty ? nil : backup
     }
 
     private static func interval(from text: String) -> Int {
