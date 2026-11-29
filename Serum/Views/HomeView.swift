@@ -215,15 +215,18 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text("SERUM")
-                    .font(Theme.display(26))
+                    .serumDisplay(26)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .accessibilityAddTraits(.isHeader)
                     .kerning(3)
                 Spacer()
                 Button("İlaç") { showMedication = true }
-                    .font(.system(size: 16, weight: .semibold))
+                    .serumText(16, weight: .semibold)
                     .frame(minHeight: 44)
                     .accessibilityLabel("İlacı değiştir")
                 Text("BÖLÜM \(chapter)")
-                    .font(Theme.display(18))
+                    .serumDisplay(18)
                     .kerning(2)
                     .foregroundStyle(phase.label)
             }
@@ -233,11 +236,11 @@ struct HomeView: View {
             } label: {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(phase.kicker)
-                        .font(Theme.label())
+                        .serumLabel()
                         .kerning(2)
                         .foregroundStyle(phase.label)
                     Text("\(MedicationPreset.displayName(medication.name)) · \(DoseAmount.display(medication.doseText))")
-                        .font(.system(size: 13))
+                        .serumText(13)
                         .foregroundStyle(Theme.muted)
                 }
                 .lineLimit(1)
@@ -249,18 +252,18 @@ struct HomeView: View {
             .accessibilityValue(phaseLine)
 
             Text(headline)
-                .font(Theme.display(48))
+                .serumDisplay(48)
                 .padding(.top, 6)
                 .fixedSize(horizontal: false, vertical: true)
 
             if showLateBanner {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Planlanan gün geçti.")
-                        .font(.system(size: 15, weight: .semibold))
+                        .serumText(15, weight: .semibold)
                     Text(MissedDose.note(presetID: MedicationPreset.matching(name: medication.name)?.id, daysLate: daysLate))
                         .serumText(12)
                         .foregroundStyle(Theme.muted)
-                    HStack(spacing: 8) {
+                    AdaptiveStack(spacing: 8) {
                         Button("Kaydet (geç)") { logDose(daysAgo: 0) }
                             .buttonStyle(PrimaryButtonStyle())
                             .accessibilityLabel("Geç dozu kaydet")
@@ -274,7 +277,7 @@ struct HomeView: View {
             }
             if Stock.isLow(stockSlots) {
                 Label("Kalem bitiyor", systemImage: "syringe")
-                    .font(.system(size: 14, weight: .semibold))
+                    .serumText(14, weight: .semibold)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 8)
                     .accessibilityLabel("Kalem bitiyor")
@@ -296,7 +299,7 @@ struct HomeView: View {
 
             if lastLogged != nil {
                 Button("Kaydedildi · Geri al") { undoLastDose() }
-                    .font(.system(size: 14, weight: .semibold))
+                    .serumText(14, weight: .semibold)
                     .foregroundStyle(Theme.ink)
                     .underline()
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -305,7 +308,7 @@ struct HomeView: View {
                 Spacer(minLength: 12)
             }
 
-            HStack(spacing: 10) {
+            AdaptiveStack(spacing: 10) {
                 Button {
                     showLevelInfo = true
                 } label: {
@@ -326,7 +329,7 @@ struct HomeView: View {
             }
             HStack(spacing: 8) {
                 Text("tahmini, tıbbi ölçüm değildir")
-                    .font(.system(size: 11))
+                    .serumText(11)
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -334,7 +337,7 @@ struct HomeView: View {
                 Spacer(minLength: 4)
                 if showsSiteControl {
                     Button(siteChoice.isEmpty ? String(localized: "Bölge") : siteChoice) { showSites = true }
-                        .font(.system(size: 13, weight: .semibold))
+                        .serumText(13, weight: .semibold)
                         .foregroundStyle(Theme.accent)
                         .accessibilityLabel("Enjeksiyon bölgesi")
                         .confirmationDialog("Enjeksiyon bölgesi", isPresented: $showSites, titleVisibility: .visible) {
@@ -349,7 +352,7 @@ struct HomeView: View {
             }
             .padding(.top, 6)
 
-            HStack(spacing: 10) {
+            AdaptiveStack(spacing: 10) {
                 if isDoseDay {
                     Button("Dün yaptım") { confirmYesterday = true }
                         .buttonStyle(SecondaryButtonStyle())
@@ -362,7 +365,7 @@ struct HomeView: View {
                     .accessibilityLabel("Kilo ekle")
             }
             .padding(.top, 14)
-            HStack(spacing: 10) {
+            AdaptiveStack(spacing: 10) {
                 Button("Yan etki") { showSymptom = true }
                     .buttonStyle(SecondaryButtonStyle())
                 Button("Su") { showHabits = true }
@@ -442,12 +445,12 @@ struct StatTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(Theme.label(11))
+                .serumLabel(11)
                 .foregroundStyle(Theme.muted)
-                .lineLimit(1)
+                .lineLimit(2)
                 .minimumScaleFactor(0.8)
             Text(value)
-                .font(Theme.display(28))
+                .serumDisplay(28)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -455,15 +458,37 @@ struct StatTile: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 14)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Yan yana duran kutu ve dugmeler, erisilebilirlik yazi boyutlarinda alt alta dizilir.
+struct AdaptiveStack<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var spacing: CGFloat
+    @ViewBuilder var content: Content
+
+    init(spacing: CGFloat = 10, @ViewBuilder content: () -> Content) {
+        self.spacing = spacing
+        self.content = content()
+    }
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
+            : AnyLayout(HStackLayout(spacing: spacing))
+        layout { content }
     }
 }
 
 struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 16, weight: .semibold))
-            .lineLimit(1)
+            .serumText(16, weight: .semibold)
+            .lineLimit(3)
+            .multilineTextAlignment(.center)
             .minimumScaleFactor(0.75)
+            .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 16))
             .foregroundStyle(Theme.onAccent)
@@ -476,9 +501,11 @@ struct SecondaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 16, weight: .semibold))
-            .lineLimit(1)
+            .serumText(16, weight: .semibold)
+            .lineLimit(3)
+            .multilineTextAlignment(.center)
             .minimumScaleFactor(0.75)
+            .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
             .foregroundStyle(isEnabled ? Theme.ink : Theme.muted)

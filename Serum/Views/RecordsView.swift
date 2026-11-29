@@ -9,6 +9,7 @@ struct RecordsView: View {
     var showsDismiss = true
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \DoseLog.date, order: .reverse) private var doses: [DoseLog]
     @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
     @Query(sort: \SupplyBox.date, order: .reverse) private var boxes: [SupplyBox]
@@ -36,18 +37,18 @@ struct RecordsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("KAYITLAR")
-                    .font(Theme.label())
+                    .serumLabel()
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 32)
                 Text("Tarihi veya değeri düzelt, yanlış kaydı sil.")
-                    .font(.system(size: 13))
+                    .serumText(13)
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 6)
                 if doses.isEmpty && weights.isEmpty && symptoms.isEmpty && boxes.isEmpty {
                     VStack(spacing: 8) {
                         Image(systemName: "list.bullet.clipboard")
-                            .font(.system(size: 36))
+                            .serumText(36)
                             .foregroundStyle(Theme.accent)
                             .accessibilityHidden(true)
                         Text("Henüz kayıt yok. Bugün sekmesinden doz veya kilo ekle.")
@@ -69,7 +70,7 @@ struct RecordsView: View {
                             self.toast = nil
                             UINotificationFeedbackGenerator().notificationOccurred(.success)
                         }
-                        .font(.system(size: 14, weight: .semibold))
+                        .serumText(14, weight: .semibold)
                     }
                     .padding(12)
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
@@ -83,7 +84,7 @@ struct RecordsView: View {
                             datePicker(Binding(get: { dose.date }, set: { dose.date = $0; save() }))
                             if let site = siteName(for: dose.date) {
                                 Text(site)
-                                    .font(.system(size: 12))
+                                    .serumText(12)
                                     .foregroundStyle(Theme.muted)
                             }
                         }
@@ -147,7 +148,7 @@ struct RecordsView: View {
                 ForEach(Array(boxes.enumerated()), id: \.element.persistentModelID) { index, box in
                     row(id: "box-\(index)", value: Money.tl(box.pricePaid)) {
                         Text("\(box.date.formatted(Self.dayFormat)) · \(box.vialCount) kalem · \(box.dosesPerPen) doz")
-                            .font(.system(size: 14))
+                            .serumText(14)
                             .foregroundStyle(Theme.muted)
                     } onDelete: {
                         context.delete(box)
@@ -159,10 +160,10 @@ struct RecordsView: View {
                     row(id: "symptom-\(index)", value: note.severity) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(note.date.formatted(Self.dayFormat))
-                                .font(.system(size: 14))
+                                .serumText(14)
                                 .foregroundStyle(Theme.muted)
                             Text(note.kind)
-                                .font(.system(size: 12))
+                                .serumText(12)
                                 .foregroundStyle(Theme.muted)
                         }
                     } onDelete: {
@@ -174,7 +175,7 @@ struct RecordsView: View {
                 ForEach(Array(answers.enumerated()), id: \.element.persistentModelID) { index, answer in
                     row(id: "answer-\(index)", value: answer.answer) {
                         Text(answer.date.formatted(Self.dayFormat))
-                            .font(.system(size: 14))
+                            .serumText(14)
                             .foregroundStyle(Theme.muted)
                     } onDelete: {
                         context.delete(answer)
@@ -184,7 +185,7 @@ struct RecordsView: View {
                 if let csvURL {
                     ShareLink(item: CSVFile(url: csvURL), preview: SharePreview("Serum kayıtları")) {
                         Text("CSV paylaş")
-                            .font(.system(size: 16, weight: .semibold))
+                            .serumText(16, weight: .semibold)
                             .frame(maxWidth: .infinity, minHeight: 56)
                             .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 16))
                             .foregroundStyle(Theme.onAccent)
@@ -197,19 +198,19 @@ struct RecordsView: View {
                         .padding(.top, 28)
                 }
                 Text("Dosya bu telefonda üretilir. Bir yere göndermek senin paylaşımın.")
-                    .font(.system(size: 12))
+                    .serumText(12)
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 8)
 
                 Button("Tüm veriyi sil") { confirmEraseAll = true }
-                    .font(.system(size: 16, weight: .semibold))
+                    .serumText(16, weight: .semibold)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(hex: 0xFF6B5E), lineWidth: 2))
-                    .foregroundStyle(Color(hex: 0xFF6B5E))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.danger, lineWidth: 2))
+                    .foregroundStyle(Theme.danger)
                     .padding(.top, 28)
                 Text("Veri yalnızca bu telefonda. Silince geri getirilemez; önce doktor dosyasını PDF olarak alabilirsin.")
-                    .font(.system(size: 12))
+                    .serumText(12)
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 8)
 
@@ -248,11 +249,12 @@ struct RecordsView: View {
 
     private func header(_ title: String, count: Int) -> some View {
         Text("\(title) · \(count)")
-            .font(Theme.label(11))
+            .serumLabel(11)
             .kerning(1)
             .foregroundStyle(Theme.muted)
             .padding(.top, 24)
             .padding(.bottom, 8)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func row<Leading: View>(
@@ -263,15 +265,10 @@ struct RecordsView: View {
         onEdit: (() -> Void)? = nil,
         onDelete: @escaping () -> Void
     ) -> some View {
-        HStack(spacing: 10) {
-            leading()
-            Spacer(minLength: 4)
-            Text(value)
-                .font(.system(size: 14, weight: .semibold))
-                .lineLimit(1)
+        let actions = Group {
             if let editID, let onEdit {
                 Button("Düzelt", action: onEdit)
-                    .font(.system(size: 14, weight: .semibold))
+                    .serumText(14, weight: .semibold)
                     .foregroundStyle(Theme.accent)
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityIdentifier(editID)
@@ -280,10 +277,31 @@ struct RecordsView: View {
                 pendingDelete = onDelete
                 confirmDelete = true
             }
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(Color(hex: 0xFF6B5E))
+            .serumText(14, weight: .semibold)
+            .foregroundStyle(Theme.danger)
             .frame(minWidth: 44, minHeight: 44)
             .accessibilityIdentifier("delete-\(id)")
+        }
+        let valueText = Text(value)
+            .serumText(14, weight: .semibold)
+        return Group {
+            if typeSize.isAccessibilitySize {
+                // Buyuk yazida tarih, deger ve dugmeler alt alta; yan yana sigmaz.
+                VStack(alignment: .leading, spacing: 6) {
+                    leading()
+                    valueText
+                    HStack(spacing: 16) { actions }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 8)
+            } else {
+                HStack(spacing: 10) {
+                    leading()
+                    Spacer(minLength: 4)
+                    valueText.lineLimit(1)
+                    actions
+                }
+            }
         }
         .padding(.leading, 12)
         .padding(.trailing, 6)
@@ -296,13 +314,13 @@ struct RecordsView: View {
         HStack(spacing: 8) {
             TextField("Yeni değer", text: $editText)
                 .keyboardType(keyboard)
-                .font(.system(size: 16))
+                .serumText(16)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
                 .background(Theme.ground, in: RoundedRectangle(cornerRadius: 12))
                 .accessibilityIdentifier(fieldID)
             Button("Kaydet", action: saveEdit)
-                .font(.system(size: 14, weight: .semibold))
+                .serumText(14, weight: .semibold)
                 .foregroundStyle(Theme.onAccent)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)

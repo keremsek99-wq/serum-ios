@@ -1350,6 +1350,16 @@
         }
       }
     },
+    "Gizli": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        }
+      }
+    },
     "Gizlilik": {
       "localizations": {
         "en": {

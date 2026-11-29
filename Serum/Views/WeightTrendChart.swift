@@ -9,12 +9,12 @@ struct WeightTrendChart: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("KİLO")
-                    .font(Theme.label(11))
+                    .serumLabel(11)
                     .foregroundStyle(Theme.muted)
                 Spacer()
                 if let change {
                     Text(Weight.kg(change, signed: true))
-                        .font(.system(size: 14, weight: .semibold))
+                        .serumText(14, weight: .semibold)
                 }
             }
             chart

@@ -12,6 +12,8 @@ enum Theme {
     /// Dugme ve secili kart. Iki modda da limon; uzerindeki yazi onAccent.
     static let accentFill = Color(hex: 0xD7FF3A)
     static let onAccent = Color(hex: 0x14180A)
+    /// Silme ve uyari. Acik zeminde koyu kirmizi (5.9:1), koyu zeminde mercan (7.1:1).
+    static let danger = adaptive(dark: 0xFF6B5E, light: 0xB3261E)
     /// Cekirdek koyu kalir; parlak dolgu ustune koyu yazi biner.
     static let coreBase = Color(hex: 0x151A04)
     static let coreHighlight = Color(hex: 0xF6FFC2)
@@ -33,24 +35,41 @@ enum Theme {
     }
 }
 
-/// Govde metni Dynamic Type ile buyur. Varsayilan boyutta `size` ile ayni kalir.
+/// Metin Dynamic Type ile buyur. Varsayilan boyutta `size` ile ayni kalir.
+/// Basliklar `.title` egrisiyle daha yavas buyur; boylece buyuk boyutta tasma olmaz.
 struct SerumScaledFont: ViewModifier {
     @ScaledMetric private var size: CGFloat
     var weight: Font.Weight
+    var condensed: Bool
+    var design: Font.Design
 
-    init(size: CGFloat, weight: Font.Weight = .regular) {
-        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+    init(size: CGFloat, weight: Font.Weight = .regular, condensed: Bool = false,
+         design: Font.Design = .default, relativeTo style: Font.TextStyle = .body) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
         self.weight = weight
+        self.condensed = condensed
+        self.design = design
     }
 
     func body(content: Content) -> some View {
-        content.font(.system(size: size, weight: weight))
+        let font = Font.system(size: size, weight: weight, design: design)
+        content.font(condensed ? font.width(.condensed) : font)
     }
 }
 
 extension View {
-    func serumText(_ size: CGFloat, weight: Font.Weight = .regular) -> some View {
-        modifier(SerumScaledFont(size: size, weight: weight))
+    func serumText(_ size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
+        modifier(SerumScaledFont(size: size, weight: weight, design: design))
+    }
+
+    /// `Theme.display` karsiligi, Dynamic Type ile buyur.
+    func serumDisplay(_ size: CGFloat) -> some View {
+        modifier(SerumScaledFont(size: size, weight: .bold, condensed: true, relativeTo: size >= 34 ? .largeTitle : .title2))
+    }
+
+    /// `Theme.label` karsiligi, Dynamic Type ile buyur.
+    func serumLabel(_ size: CGFloat = 12) -> some View {
+        modifier(SerumScaledFont(size: size, weight: .semibold, relativeTo: .caption))
     }
 }
 

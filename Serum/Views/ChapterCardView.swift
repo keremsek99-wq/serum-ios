@@ -18,8 +18,8 @@ struct ChapterCardView: View {
     @State private var showRecords = false
 
     private var weightLabel: String {
-        guard let change = Weight.change(weights) else { return "Yok" }
-        return hideName ? "Gizli" : Weight.kg(change, signed: true)
+        guard let change = Weight.change(weights) else { return String(localized: "Yok") }
+        return hideName ? String(localized: "Gizli") : Weight.kg(change, signed: true)
     }
 
     private var weekAnswers: [DailyAnswer] {
@@ -36,12 +36,12 @@ struct ChapterCardView: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("SERUM")
-                        .font(Theme.label())
+                        .serumLabel()
                         .kerning(2)
                     Text("BÖLÜM \(doses.count)")
-                        .font(Theme.display(68))
+                        .serumDisplay(68)
                     Text("SÜRÜYOR.")
-                        .font(Theme.display(28))
+                        .serumDisplay(28)
                 }
 
                 HStack(spacing: 10) {
@@ -51,7 +51,7 @@ struct ChapterCardView: View {
                 CardTile(title: String(localized: "KİLO"), value: weightLabel, note: String(localized: "İlk kayıttan beri · \(weights.count) tartı"))
 
                 Text("\(doses.count) DOZ KAYDEDİLDİ")
-                    .font(Theme.display(22))
+                    .serumDisplay(22)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 14)
                     .overlay(alignment: .top) {
@@ -65,7 +65,7 @@ struct ChapterCardView: View {
             Spacer()
 
             Toggle("Kilo ve ilaç adını gizle", isOn: $hideName)
-                .font(.system(size: 14, weight: .semibold))
+                .serumText(14, weight: .semibold)
                 .tint(Theme.accent)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 56)
@@ -120,14 +120,14 @@ private struct CardTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(Theme.label(11))
+                .serumLabel(11)
                 .foregroundStyle(Theme.muted)
             Text(value)
-                .font(Theme.display(28))
+                .serumDisplay(28)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(note)
-                .font(.system(size: 12))
+                .serumText(12)
                 .foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

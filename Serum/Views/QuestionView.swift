@@ -18,16 +18,17 @@ struct QuestionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("BUGÜNÜN SORUSU")
-                .font(Theme.label())
+                .serumLabel()
                 .kerning(2)
                 .foregroundStyle(Theme.accent)
                 .padding(.top, 32)
             Text(question.kicker)
-                .font(.system(size: 13))
+                .serumText(13)
                 .foregroundStyle(Theme.muted)
                 .padding(.top, 6)
             Text(question.text)
-                .font(Theme.display(60))
+                .serumDisplay(60)
+                .accessibilityAddTraits(.isHeader)
                 .padding(.top, 20)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -39,7 +40,7 @@ struct QuestionView: View {
                     }
                     TextField("Kilo (örnek: 90,3)", text: $weightText)
                         .keyboardType(.decimalPad)
-                        .font(Theme.display(32))
+                        .serumDisplay(32)
                         .padding(.horizontal, 20)
                         .frame(minHeight: 72)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
@@ -91,7 +92,7 @@ struct QuestionView: View {
                             }
                         } label: {
                             Text(option.uppercased(with: .current))
-                                .font(Theme.display(26))
+                                .serumDisplay(26)
                                 .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
                                 .padding(.horizontal, 20)
                                 .background(isOn ? Theme.accentFill : Theme.surface, in: RoundedRectangle(cornerRadius: 16))
@@ -113,14 +114,14 @@ struct QuestionView: View {
 
             if picked != nil {
                 Text(recordsDailyAnswer ? String(localized: "Kaydedildi. Bugünlük bu kadar.") : String(localized: "Kaydedildi."))
-                    .font(Theme.display(28))
+                    .serumDisplay(28)
                 Button("Kapat") { dismiss() }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("questionClose")
                     .padding(.top, 14)
             } else {
                 Text(recordsDailyAnswer ? String(localized: "Günde tek soru. Soru, son dozdan geçen güne göre değişir.") : String(localized: "Günde tek tartı tutulur; bugün tekrar girersen öncekinin yerini alır."))
-                    .font(.system(size: 13))
+                    .serumText(13)
                     .foregroundStyle(Theme.muted)
             }
         }

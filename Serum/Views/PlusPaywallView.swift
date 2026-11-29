@@ -17,12 +17,13 @@ struct PlusPaywallView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("SERUM+")
-                    .font(Theme.label())
+                    .serumLabel()
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 28)
                 Text("Kayıt ücretsiz kalır.")
-                    .font(Theme.display(36))
+                    .serumDisplay(36)
+                    .accessibilityAddTraits(.isHeader)
                 Text("Doz, seviye tahmini, hatırlatma, kilo, uyarılar ve yedek ücretsiz. Serum+ doktor PDF’inde sınır kaldırır, widget’tan doz kaydeder, içgörü açar ve birden fazla ilaç tutar.")
                     .serumText(15)
                     .foregroundStyle(Theme.ink.opacity(0.85))
@@ -52,7 +53,7 @@ struct PlusPaywallView: View {
                     Button("Gizlilik") { showPrivacy = true }
                         .foregroundStyle(Theme.accent)
                 }
-                .font(.system(size: 14, weight: .semibold))
+                .serumText(14, weight: .semibold)
 
                 if let lastMessage = plus.lastMessage {
                     Text(lastMessage)
@@ -84,10 +85,10 @@ struct PlusPaywallView: View {
         Button(action: { action?() }) {
             HStack {
                 Text(title)
-                    .font(.system(size: 16, weight: .semibold))
+                    .serumText(16, weight: .semibold)
                 Spacer()
                 Text(price)
-                    .font(.system(size: 16, weight: .semibold))
+                    .serumText(16, weight: .semibold)
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 56)

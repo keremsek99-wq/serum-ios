@@ -13,15 +13,16 @@ struct HabitView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("SU VE PROTEİN")
-                .font(Theme.label())
+                .serumLabel()
                 .kerning(2)
                 .foregroundStyle(Theme.accent)
                 .padding(.top, 28)
             Text("Bugün")
-                .font(Theme.display(40))
+                .serumDisplay(40)
+                .accessibilityAddTraits(.isHeader)
 
             Stepper("Su: \(glasses) bardak", value: $glasses, in: 0...20)
-                .font(.system(size: 16, weight: .semibold))
+                .serumText(16, weight: .semibold)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 56)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
@@ -29,7 +30,7 @@ struct HabitView: View {
                 .accessibilityValue("\(glasses)")
 
             Toggle("Protein alındı", isOn: $protein)
-                .font(.system(size: 16, weight: .semibold))
+                .serumText(16, weight: .semibold)
                 .tint(Theme.accent)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 56)
