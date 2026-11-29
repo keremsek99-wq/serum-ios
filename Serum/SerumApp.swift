@@ -37,7 +37,6 @@ struct SerumApp: App {
                     }
                 }
             }
-            .preferredColorScheme(.dark)
         }
     }
 }
@@ -150,7 +149,7 @@ struct RecoveryView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text("Kayıtların telefonda duruyor olabilir, ama uygulama şu an okuyamıyor. Önce dosyayı dışa aktar, sonra sıfırla.")
                 .font(.system(size: 15))
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(Theme.ink.opacity(0.85))
                 .padding(.top, 12)
             Text(message)
                 .font(.system(size: 12, design: .monospaced))
@@ -165,7 +164,7 @@ struct RecoveryView: View {
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.ink)
                 }
                 .padding(.bottom, 10)
             }
@@ -176,7 +175,7 @@ struct RecoveryView: View {
         .padding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .confirmationDialog("Tüm kayıtlar silinir ve geri alınamaz.", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("Sıfırla ve baştan başla", role: .destructive) { onReset() }
             Button("Vazgeç", role: .cancel) {}

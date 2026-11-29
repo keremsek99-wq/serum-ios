@@ -25,7 +25,7 @@ struct PlusPaywallView: View {
                     .font(Theme.display(36))
                 Text("Doz, seviye tahmini, hatırlatma, kilo, uyarılar ve yedek ücretsiz. Serum+ doktor PDF’inde sınır kaldırır, widget’tan doz kaydeder, içgörü açar ve birden fazla ilaç tutar.")
                     .serumText(15)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(Theme.ink.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
 
                 if plus.products.isEmpty {
@@ -67,7 +67,7 @@ struct PlusPaywallView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .task { await plus.refresh() }
         .sheet(isPresented: $showPrivacy) {
             ScrollView {
@@ -76,7 +76,7 @@ struct PlusPaywallView: View {
                     .padding(24)
             }
             .background(Theme.ground.ignoresSafeArea())
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.ink)
         }
     }
 

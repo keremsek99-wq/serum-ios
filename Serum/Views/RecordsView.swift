@@ -186,8 +186,8 @@ struct RecordsView: View {
                         Text("CSV paylaş")
                             .font(.system(size: 16, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 56)
-                            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
-                            .foregroundStyle(Theme.ground)
+                            .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 16))
+                            .foregroundStyle(Theme.onAccent)
                     }
                     .padding(.top, 28)
                 } else {
@@ -223,7 +223,7 @@ struct RecordsView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
         .confirmationDialog("Bu kayıt silinsin mi?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Kaydı sil", role: .destructive) {
@@ -303,10 +303,10 @@ struct RecordsView: View {
                 .accessibilityIdentifier(fieldID)
             Button("Kaydet", action: saveEdit)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Theme.ground)
+                .foregroundStyle(Theme.onAccent)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
-                .background(Theme.accent, in: RoundedRectangle(cornerRadius: 12))
+                .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 12))
                 .accessibilityIdentifier(buttonID)
         }
         .padding(.bottom, 8)

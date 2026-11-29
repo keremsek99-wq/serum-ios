@@ -32,6 +32,16 @@ enum Phase: Int, CaseIterable, Identifiable {
 
     var kicker: String { "EVRE \(rawValue) · \(title)" }
 
+    /// Sayfa uzerindeki evre yazisi. Kure ayni parlak renkleri kullanir.
+    var label: Color {
+        switch self {
+        case .start: return Theme.adaptive(dark: 0xF2F2F2, light: 0x3A3A3A)
+        case .rise: return Theme.accent
+        case .plateau: return Theme.adaptive(dark: 0xFFB020, light: 0x8A4E00)
+        case .balance: return Theme.adaptive(dark: 0x3DE0C8, light: 0x0C5C50)
+        }
+    }
+
     var summary: String {
         switch self {
         case .start:

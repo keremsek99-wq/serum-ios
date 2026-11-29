@@ -368,6 +368,38 @@
           }
         }
       }
+    },
+    "Serum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum"
+          }
+        }
+      }
+    },
+    "Sonraki doz, son doz ve tahmini seviye.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next dose, last dose, and estimated level."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki doz, son doz ve tahmini seviye."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

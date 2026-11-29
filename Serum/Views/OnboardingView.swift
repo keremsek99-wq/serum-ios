@@ -64,7 +64,7 @@ struct OnboardingView: View {
         .padding(.horizontal, 24)
         .padding(.vertical, 16)
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .alert("Kaydedilemedi", isPresented: $saveFailed) {
             Button("Tamam", role: .cancel) {}
         } message: {
@@ -142,7 +142,7 @@ struct OnboardingView: View {
                 .padding(.top, 12)
             Text("Doz günü sabah 09:00’da haber verilir. İstersen Apple Sağlık’tan kilonu da okuruz. İkisi de sonra Ayarlar’dan kapatılır.")
                 .serumText(15)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(Theme.ink.opacity(0.85))
             Toggle("Apple Sağlık’tan kilo", isOn: $wantHealth)
                 .font(.system(size: 14, weight: .semibold))
                 .accessibilityLabel("Apple Sağlık")

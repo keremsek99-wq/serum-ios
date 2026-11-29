@@ -34,14 +34,14 @@ struct PhaseView: View {
                 Text(phase.kicker)
                     .font(Theme.label())
                     .kerning(2)
-                    .foregroundStyle(phase.colors.main)
+                    .foregroundStyle(phase.label)
                     .padding(.top, 28)
                 Text(phase.title)
                     .font(Theme.display(56))
                     .padding(.top, 4)
                 Text(phase.summary)
                     .font(.system(size: 15))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(Theme.ink.opacity(0.85))
                     .padding(.top, 10)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -125,7 +125,7 @@ struct PhaseView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
         .sheet(isPresented: $showMedication) {
             MedicationChangeView(medication: medication)

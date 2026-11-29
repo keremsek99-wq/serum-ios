@@ -1,5 +1,5 @@
 import Foundation
-import UserNotifications
+@preconcurrency import UserNotifications
 import SwiftData
 
 /// Yerel bildirimler: doz gunu ve son flakon. Sunucu yok; bildirimler cihazda planlanir.
@@ -42,7 +42,7 @@ enum Reminders {
     /// Kayitlardan sonra cagrilir: izin yoksa ister, sonra bildirimleri bastan planlar.
     /// titrationAt urun bilgisindeki tipik beklemenin bittigi gundur; doz onerisi degildir.
     static func registerCategories() {
-        let log = UNNotificationAction(identifier: logDoseActionID, title: "Dozu kaydet", options: [])
+        let log = UNNotificationAction(identifier: logDoseActionID, title: String(localized: "Dozu kaydet"), options: [])
         let category = UNNotificationCategory(identifier: doseCategoryID, actions: [log], intentIdentifiers: [], options: [])
         UNUserNotificationCenter.current().setNotificationCategories([category])
     }
@@ -122,22 +122,38 @@ enum Reminders {
         }
         let doses = (try? context.fetch(FetchDescriptor<DoseLog>())) ?? []
         let boxes = (try? context.fetch(FetchDescriptor<SupplyBox>())) ?? []
-        let calendar = Calendar.current
-        let plans = medications.map { medication in
+        Task { await refresh(plans: plans(medications: medications, doses: doses, boxes: boxes)) }
+    }
+
+    /// Bildirim metnine gitmeden, ilac basina sonraki gun, gecikme ve stok.
+    @MainActor
+    static func plans(
+        medications: [Medication],
+        doses: [DoseLog],
+        boxes: [SupplyBox],
+        now: Date = .now,
+        defaults: UserDefaults = .standard,
+        calendar: Calendar = .current
+    ) -> [Plan] {
+        medications.map { medication in
             let own = doses.filter { $0.medicationName == medication.name }.sorted { $0.date > $1.date }
-            let next = LateDose.effectiveNext(lastDose: own.first?.date, intervalDays: medication.intervalDays, name: medication.name, calendar: calendar)
-            let late = next.map { max(0, calendar.dateComponents([.day], from: $0, to: calendar.startOfDay(for: .now)).day ?? 0) } ?? 0
-            let skipped = false
+            let next = LateDose.effectiveNext(
+                lastDose: own.first?.date,
+                intervalDays: medication.intervalDays,
+                name: medication.name,
+                defaults: defaults,
+                calendar: calendar
+            )
+            let late = next.map { max(0, calendar.dateComponents([.day], from: $0, to: calendar.startOfDay(for: now)).day ?? 0) } ?? 0
             return Plan(
                 token: token(for: medication.name),
                 nextDose: next,
                 remaining: Stock.remaining(boxes: boxes, doses: doses, medicationName: medication.name),
                 unit: MedicationPreset.matching(name: medication.name)?.stockUnit ?? "kalem",
                 daysLate: late,
-                skipped: skipped
+                skipped: false
             )
         }
-        Task { await refresh(plans: plans) }
     }
 
     /// Planli bildirimlerin en yakini. Hic yoksa nil.

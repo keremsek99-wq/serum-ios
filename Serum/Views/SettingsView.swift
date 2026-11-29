@@ -93,8 +93,8 @@ struct SettingsView: View {
                         Text("JSON paylaş")
                             .font(.system(size: 16, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 56)
-                            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
-                            .foregroundStyle(Theme.ground)
+                            .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 16))
+                            .foregroundStyle(Theme.onAccent)
                     }
                 }
                 Button("Yedeği geri yükle") { importFile = true }
@@ -124,7 +124,7 @@ struct SettingsView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .onAppear { phase = currentPhase() }
         .onChange(of: healthOn) {
             if healthOn {
@@ -265,7 +265,7 @@ struct HealthPermissionView: View {
         }
         .padding(.horizontal, 24)
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
     }
 }
 
@@ -305,7 +305,7 @@ struct AddDrugView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .alert("Kaydedilemedi", isPresented: $failed) {
             Button("Tamam", role: .cancel) {}
         } message: {

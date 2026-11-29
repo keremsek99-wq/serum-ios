@@ -59,6 +59,16 @@ struct SerumBackup: Codable {
             pricePaid = try values.decode(Double.self, forKey: .pricePaid)
             medicationName = try values.decodeIfPresent(String.self, forKey: .medicationName) ?? ""
         }
+
+        func encode(to encoder: Encoder) throws {
+            var values = encoder.container(keyedBy: CodingKeys.self)
+            try values.encode(date, forKey: .date)
+            try values.encode(doseText, forKey: .doseText)
+            try values.encode(vialCount, forKey: .vialCount)
+            try values.encode(dosesPerPen, forKey: .dosesPerPen)
+            try values.encode(pricePaid, forKey: .pricePaid)
+            try values.encode(medicationName, forKey: .medicationName)
+        }
     }
     struct AnswerRecord: Codable { var date: Date; var questionID: String; var answer: String }
     struct SiteRecord: Codable { var date: Date; var site: String }

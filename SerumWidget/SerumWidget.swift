@@ -34,10 +34,9 @@ struct SerumDoseWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "com.keremsekerci.serum.dose", provider: SerumProvider()) { entry in
             SerumWidgetView(entry: entry)
-                .containerBackground(Color(red: 0.04, green: 0.04, blue: 0.04), for: .widget)
         }
-        .configurationDisplayName("Serum")
-        .description("Sonraki doz, son doz ve tahmini seviye.")
+        .configurationDisplayName(String(localized: "Serum"))
+        .description(String(localized: "Sonraki doz, son doz ve tahmini seviye."))
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
@@ -63,6 +62,18 @@ struct SerumWidgetView: View {
     }
 
     var body: some View {
+        content
+            .containerBackground(for: .widget) {
+                switch family {
+                case .accessoryInline, .accessoryCircular, .accessoryRectangular:
+                    AccessoryWidgetBackground()
+                default:
+                    Theme.ground
+                }
+            }
+    }
+
+    private var content: some View {
         switch family {
         case .accessoryInline:
             Text("Serum · \(countdown)")
@@ -111,7 +122,7 @@ struct SerumWidgetView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(Color(red: 0.84, green: 1, blue: 0.23))
+                    .tint(Theme.accentFill)
                 } else if family == .systemMedium {
                     Text(String(localized: "Kayıt Serum+ ile"))
                         .font(.caption2)
@@ -119,6 +130,7 @@ struct SerumWidgetView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .foregroundStyle(Theme.ink)
         }
     }
 }

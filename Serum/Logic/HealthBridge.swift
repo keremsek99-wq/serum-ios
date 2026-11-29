@@ -1,5 +1,5 @@
 import Foundation
-import HealthKit
+@preconcurrency import HealthKit
 
 /// Kilo okuma ve yazma. Tahmini seviye veya baska turetilmis veri yazilmaz. iCloud kullanilmaz.
 enum HealthBridge {

@@ -1,14 +1,27 @@
 import SwiftUI
+import UIKit
 
 enum Theme {
-    static let ground = Color(hex: 0x0A0A0A)
-    static let surface = Color(hex: 0x161616)
-    static let line = Color(hex: 0x2E2E2E)
-    static let muted = Color(hex: 0xA3A3A3)
-    static let accent = Color(hex: 0xD7FF3A)
+    static let ground = adaptive(dark: 0x0A0A0A, light: 0xF4F4EF)
+    static let surface = adaptive(dark: 0x161616, light: 0xFFFFFF)
+    static let line = adaptive(dark: 0x2E2E2E, light: 0xD5D5CE)
+    static let ink = adaptive(dark: 0xFFFFFF, light: 0x141414)
+    static let muted = adaptive(dark: 0xA3A3A3, light: 0x5C5C56)
+    /// Kucuk etiket ve tint. Acik zeminde koyu zeytin, koyu zeminde limon.
+    static let accent = adaptive(dark: 0xD7FF3A, light: 0x3F5600)
+    /// Dugme ve secili kart. Iki modda da limon; uzerindeki yazi onAccent.
+    static let accentFill = Color(hex: 0xD7FF3A)
+    static let onAccent = Color(hex: 0x14180A)
+    /// Cekirdek koyu kalir; parlak dolgu ustune koyu yazi biner.
     static let coreBase = Color(hex: 0x151A04)
     static let coreHighlight = Color(hex: 0xF6FFC2)
     static let coreShade = Color(hex: 0x7E9A0C)
+
+    static func adaptive(dark: UInt32, light: UInt32) -> Color {
+        Color(uiColor: UIColor { traits in
+            UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
+        })
+    }
 
     /// Baslik fontu: sistem fontunun dar ve kalin kesimi.
     static func display(_ size: CGFloat) -> Font {
@@ -47,6 +60,17 @@ extension Color {
             red: Double((hex >> 16) & 0xFF) / 255,
             green: Double((hex >> 8) & 0xFF) / 255,
             blue: Double(hex & 0xFF) / 255
+        )
+    }
+}
+
+extension UIColor {
+    convenience init(hex: UInt32) {
+        self.init(
+            red: CGFloat((hex >> 16) & 0xFF) / 255,
+            green: CGFloat((hex >> 8) & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255,
+            alpha: 1
         )
     }
 }

@@ -55,12 +55,12 @@ struct ChapterCardView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 14)
                     .overlay(alignment: .top) {
-                        Rectangle().fill(Theme.ground).frame(height: 2)
+                        Rectangle().fill(Theme.onAccent).frame(height: 2)
                     }
             }
             .padding(24)
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 28))
-            .foregroundStyle(Theme.ground)
+            .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 28))
+            .foregroundStyle(Theme.onAccent)
 
             Spacer()
 
@@ -93,7 +93,7 @@ struct ChapterCardView: View {
         .padding(.horizontal, 24)
         .padding(.vertical, 24)
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .sheet(isPresented: $showDossier) {
             DossierView(medication: medication)
         }
@@ -133,6 +133,6 @@ private struct CardTile: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Theme.ground, in: RoundedRectangle(cornerRadius: 16))
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
     }
 }

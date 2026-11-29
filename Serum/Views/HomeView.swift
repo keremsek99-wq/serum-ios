@@ -140,7 +140,7 @@ struct HomeView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .sheet(isPresented: $showQuestion) {
             QuestionView(question: QuestionPicker.question(daysSinceDose: daysSinceDose))
         }
@@ -220,7 +220,7 @@ struct HomeView: View {
                 Text("BÖLÜM \(chapter)")
                     .font(Theme.display(18))
                     .kerning(2)
-                    .foregroundStyle(phase.colors.main)
+                    .foregroundStyle(phase.label)
             }
 
             Button {
@@ -230,7 +230,7 @@ struct HomeView: View {
                     Text(phase.kicker)
                         .font(Theme.label())
                         .kerning(2)
-                        .foregroundStyle(phase.colors.main)
+                        .foregroundStyle(phase.label)
                     Text("\(medication.name) · \(medication.doseText)")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
@@ -292,7 +292,7 @@ struct HomeView: View {
             if lastLogged != nil {
                 Button("Kaydedildi · Geri al") { undoLastDose() }
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.ink)
                     .underline()
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .accessibilityLabel("Geri al")
@@ -460,8 +460,8 @@ struct PrimaryButtonStyle: ButtonStyle {
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
-            .foregroundStyle(Theme.ground)
+            .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 16))
+            .foregroundStyle(Theme.onAccent)
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -476,7 +476,7 @@ struct SecondaryButtonStyle: ButtonStyle {
             .minimumScaleFactor(0.75)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-            .foregroundStyle(isEnabled ? Color.white : Theme.muted)
+            .foregroundStyle(isEnabled ? Theme.ink : Theme.muted)
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

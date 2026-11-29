@@ -58,14 +58,14 @@ struct MedicationPresetList: View {
                     .font(Theme.display(22))
                 Text(item.detail)
                     .font(.system(size: 12))
-                    .foregroundStyle(isOn ? Theme.ground.opacity(0.75) : Theme.muted)
+                    .foregroundStyle(isOn ? Theme.onAccent.opacity(0.75) : Theme.muted)
                     .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .background(isOn ? Theme.accent : Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-            .foregroundStyle(isOn ? Theme.ground : Color.white)
+            .background(isOn ? Theme.accentFill : Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+            .foregroundStyle(isOn ? Theme.onAccent : Theme.ink)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -88,9 +88,9 @@ struct StrengthChips: View {
                             .font(.system(size: 14, weight: .semibold))
                             .padding(.horizontal, 12)
                             .frame(minHeight: 36)
-                            .background(isOn ? Theme.accent : Theme.surface, in: Capsule())
-                            .overlay(Capsule().stroke(isOn ? Theme.accent : Theme.line, lineWidth: 1))
-                            .foregroundStyle(isOn ? Theme.ground : Color.white)
+                            .background(isOn ? Theme.accentFill : Theme.surface, in: Capsule())
+                            .overlay(Capsule().stroke(isOn ? Theme.accentFill : Theme.line, lineWidth: 1))
+                            .foregroundStyle(isOn ? Theme.onAccent : Theme.ink)
                             .accessibilityAddTraits(isOn ? .isSelected : [])
                     }
                 }
@@ -181,7 +181,7 @@ struct MedicationChangeView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
         .onAppear {
             let draft = MedicationEdit.resolved(storedName: medication.name, intervalDays: medication.intervalDays)

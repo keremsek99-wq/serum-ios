@@ -29,7 +29,6 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "8"
-        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSHealthShareUsageDescription: "Serum, kilo kayıtlarını Apple Sağlık'tan okuyup kilo grafiğini günceller. Veri yalnızca bu telefonda kalır; reklam veya analiz için kullanılmaz."
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: "İstersen Serum'a girdiğin kiloyu Apple Sağlık'a yazar. Başka hiçbir veri yazılmaz."

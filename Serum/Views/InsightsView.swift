@@ -46,7 +46,7 @@ struct InsightsView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .sheet(isPresented: $showPaywall) {
             PlusPaywallView(plus: plus)
         }

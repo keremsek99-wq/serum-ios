@@ -69,7 +69,7 @@ struct SymptomView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
         .alert("Kaydedilemedi", isPresented: $saveFailed) {
             Button("Tamam", role: .cancel) {}
@@ -89,8 +89,8 @@ struct SymptomView: View {
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                         .padding(.horizontal, 16)
-                        .background(isOn ? Theme.accent : Theme.surface, in: RoundedRectangle(cornerRadius: 14))
-                        .foregroundStyle(isOn ? Theme.ground : Color.white)
+                        .background(isOn ? Theme.accentFill : Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+                        .foregroundStyle(isOn ? Theme.onAccent : Theme.ink)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isOn ? .isSelected : [])

@@ -66,8 +66,8 @@ struct DossierView: View {
                         Text("PDF olarak paylaş")
                             .font(.system(size: 16, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 56)
-                            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
-                            .foregroundStyle(Theme.ground)
+                            .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 16))
+                            .foregroundStyle(Theme.onAccent)
                     }
                 } else {
                     Button("PDF hazırla") {
@@ -89,7 +89,7 @@ struct DossierView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
         .onChange(of: includeCost) {
             pdfURL = nil

@@ -76,10 +76,10 @@ struct CostView: View {
                         HStack(spacing: 8) {
                             ForEach(0..<min(max(remaining, 4), 8), id: \.self) { index in
                                 RoundedRectangle(cornerRadius: 10)
-                                    .fill(index < remaining ? Theme.accent : Theme.ground)
+                                    .fill(index < remaining ? Theme.accentFill : Theme.line)
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 10)
-                                            .stroke(index < remaining ? Theme.accent : Theme.line, lineWidth: 2)
+                                            .stroke(index < remaining ? Theme.accentFill : Theme.line, lineWidth: 2)
                                     )
                                     .frame(height: 52)
                             }
@@ -87,7 +87,7 @@ struct CostView: View {
                         .accessibilityHidden(true)
                         Text(Stock.reminder(remaining: remaining, intervalDays: medication.intervalDays, unit: stockUnit))
                             .font(.system(size: 13))
-                            .foregroundStyle(.white.opacity(0.85))
+                            .foregroundStyle(Theme.ink.opacity(0.85))
                     }
                     .padding(16)
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
@@ -171,7 +171,7 @@ struct CostView: View {
             .padding(.bottom, 24)
         }
         .background(Theme.ground.ignoresSafeArea())
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
         .task {
             reminderStatus = await Reminders.status()
