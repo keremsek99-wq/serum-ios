@@ -8,6 +8,8 @@ enum Reminders {
     private static let lastVialID = "serum.lastVial"
     static let doseCategoryID = "serum.doseDay"
     static let logDoseActionID = "serum.logDose"
+    /// Doz bildirimi hangi ilac icin: "Dozu kaydet" eylemi o ilaca yazar, secili ilaca degil.
+    static let medicationNameKey = "medicationName"
 
     /// Ekran goruntusu ve arayuz testlerinde izin penceresi akisi kesmesin diye kapali.
     static var isDisabled: Bool {
@@ -49,6 +51,7 @@ enum Reminders {
 
     struct Plan: Equatable {
         var token: String
+        var name: String = ""
         var nextDose: Date?
         var remaining: Int?
         var unit: String
@@ -79,18 +82,17 @@ enum Reminders {
                let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: nextDose), fire > .now {
                 await schedule(
                     id: "serum.dose.\(plan.token)",
-                    title: String(localized: "Doz günü."),
+                    title: doseDayTitle(name: plan.name, multipleDrugs: plans.count > 1),
                     body: String(localized: "Hazırsın. Çekirdeğe basılı tutup kaydet."),
                     at: fire,
-                    category: doseCategoryID
+                    category: doseCategoryID,
+                    userInfo: [medicationNameKey: plan.name]
                 )
             }
-            if Stock.isLow(plan.remaining),
-               let evening = calendar.date(byAdding: .hour, value: 20, to: calendar.startOfDay(for: .now)) {
-                let fire = evening > .now ? evening : Date.now.addingTimeInterval(60)
+            if Stock.isLow(plan.remaining), let fire = stockFireDate(now: .now, calendar: calendar) {
                 await schedule(
                     id: "serum.stock.\(plan.token)",
-                    title: String(localized: "Kalem bitiyor"),
+                    title: stockTitle(unit: plan.unit),
                     body: String(localized: "Kalan doz bir veya daha az. Bu bir hatırlatma, doz önermez."),
                     at: fire,
                     category: nil
@@ -147,6 +149,7 @@ enum Reminders {
             let late = next.map { max(0, calendar.dateComponents([.day], from: $0, to: calendar.startOfDay(for: now)).day ?? 0) } ?? 0
             return Plan(
                 token: token(for: medication.name),
+                name: medication.name,
                 nextDose: next,
                 remaining: Stock.remaining(boxes: boxes, doses: doses, medicationName: medication.name),
                 unit: MedicationPreset.matching(name: medication.name)?.stockUnit ?? "kalem",
@@ -168,11 +171,34 @@ enum Reminders {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
     }
 
-    private static func schedule(id: String, title: String, body: String, at date: Date, category: String?) async {
+    /// Bugun 20:00; o saat gectiyse yarin 20:00. Eskiden saat gecince "1 dakika sonra" kuruluyordu:
+    /// aksam her acilista ve her kayitta yeni bir "bitiyor" bildirimi geliyordu.
+    static func stockFireDate(now: Date, calendar: Calendar = .current) -> Date? {
+        guard let today = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: now) else { return nil }
+        if today > now { return today }
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) else { return nil }
+        return calendar.date(bySettingHour: 20, minute: 0, second: 0, of: tomorrow)
+    }
+
+    /// Tablet ilaclarda "kalem" denmez.
+    static func stockTitle(unit: String) -> String {
+        unit == "tablet" ? String(localized: "Tabletler bitiyor") : String(localized: "Kalem bitiyor")
+    }
+
+    /// Birden fazla ilac varsa bildirim hangi ilac icin oldugunu soyler.
+    static func doseDayTitle(name: String, multipleDrugs: Bool) -> String {
+        guard multipleDrugs, !name.isEmpty else { return String(localized: "Doz günü.") }
+        return String(localized: "Doz günü: \(MedicationPreset.displayName(name))")
+    }
+
+    private static func schedule(
+        id: String, title: String, body: String, at date: Date, category: String?, userInfo: [String: String] = [:]
+    ) async {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
+        content.userInfo = userInfo
         if let category { content.categoryIdentifier = category }
         let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)

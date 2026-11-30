@@ -1160,6 +1160,16 @@
         }
       }
     },
+    "Doz günü: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose day: %@"
+          }
+        }
+      }
+    },
     "Doz kaydı duruyor": {
       "localizations": {
         "en": {
@@ -3008,6 +3018,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "TREATMENT SUMMARY"
+          }
+        }
+      }
+    },
+    "Tabletler bitiyor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tablets are running low"
           }
         }
       }
