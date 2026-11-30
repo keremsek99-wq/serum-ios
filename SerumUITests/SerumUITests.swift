@@ -261,6 +261,33 @@ final class SerumUITests: XCTestCase {
         XCTAssertTrue(app.buttons["TİRZEPATİD"].waitForExistence(timeout: 15), "Tum veri silinince kurulum ekrani gelmeli")
     }
 
+    /// Sade ana ekran: ilac degistirme ve bolum basliktan kalkti, ikincil eylemler tek dugmede.
+    /// Bolum karti Takip'ten acilir ve yalnizca Paylas ile Kapat tasir.
+    func testTodayIsLeanAndChapterCardSharesFromTrack() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "midweek"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["addMenu"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["İlacı değiştir"].exists, "Ilac degistirme yalnizca Ayarlar'da")
+        XCTAssertFalse(app.buttons["Yan etki"].exists, "Yan etki Ekle menusunun icinde")
+        XCTAssertFalse(app.buttons["Su ve protein"].exists, "Su Ekle menusunun icinde")
+
+        app.tabBars.buttons["Takip"].tap()
+        let card = app.buttons["Bölüm kartı"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        card.tap()
+        XCTAssertTrue(app.staticTexts["3 DOZ KAYDEDİLDİ"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["shareChapter"].exists || app.links["shareChapter"].exists, "Kart paylasilabilmeli")
+        XCTAssertFalse(app.buttons["Kayıtlar"].exists, "Kartin altinda yalnizca Paylas ve Kapat")
+        app.buttons["Kapat"].tap()
+
+        app.tabBars.buttons["Ayarlar"].tap()
+        XCTAssertTrue(app.buttons["İlacı değiştir"].waitForExistence(timeout: 10), "Ilac degistirme Ayarlar'da")
+        XCTAssertFalse(app.buttons["Stok ve maliyet"].exists, "Stok Bugun'deki kutudan acilir")
+        XCTAssertFalse(app.buttons["Evre ayrıntısı"].exists, "Evre Bugun'deki satirdan acilir")
+    }
+
     /// App Store 3.1.2: paywall'da yenileme bilgisi, kullanim kosullari ve gizlilik politikasi baglantisi var.
     func testPaywallShowsSubscriptionDisclosureAndLegalLinks() {
         let app = XCUIApplication()
@@ -348,6 +375,10 @@ final class SerumUITests: XCTestCase {
         app.launch()
 
         for value in ["90,0", "89,5"] {
+            // Kilo, yan etki ve su ana ekranda tek "Ekle" dugmesinin arkasinda.
+            let menu = app.buttons["addMenu"]
+            XCTAssertTrue(menu.waitForExistence(timeout: 10))
+            menu.tap()
             let add = app.buttons["Kilo ekle"]
             XCTAssertTrue(add.waitForExistence(timeout: 10))
             add.tap()

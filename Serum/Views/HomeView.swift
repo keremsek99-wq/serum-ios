@@ -35,7 +35,6 @@ struct HomeView: View {
         Phase.current(doseCount: ownDoses.count, weights: weights, isMaintenance: medication.isMaintenance, now: now)
     }
     @State private var showChapter = false
-    @State private var showMedication = false
     @State private var showWeight = false
     @State private var showSymptom = false
     @State private var showHabits = false
@@ -86,10 +85,6 @@ struct HomeView: View {
         return Double(daysLeft) / Double(medication.intervalDays)
     }
 
-    private var chapter: Int {
-        max(1, ownDoses.count + (isDoseDay ? 1 : 0))
-    }
-
     private var answeredToday: Bool {
         guard let last = answers.first else { return false }
         return calendar.isDate(last.date, inSameDayAs: now)
@@ -136,10 +131,13 @@ struct HomeView: View {
     }
 
     var body: some View {
-        ScrollView {
-            layout(coreSize: 300)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 20)
+        // Ekrana sigan en buyuk cekirdek secilir; hicbiri sigmazsa (buyuk yazi, gec doz seridi) kaydirilir.
+        ViewThatFits(in: .vertical) {
+            padded(coreSize: 300)
+            padded(coreSize: 260)
+            padded(coreSize: 220)
+            ScrollView { padded(coreSize: 220) }
+                .scrollBounceBehavior(.basedOnSize)
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(Theme.ground.ignoresSafeArea())
@@ -150,9 +148,6 @@ struct HomeView: View {
         }
         .sheet(isPresented: $showChapter) {
             ChapterCardView(medication: medication)
-        }
-        .sheet(isPresented: $showMedication) {
-            MedicationChangeView(medication: medication)
         }
         .sheet(isPresented: $showWeight) {
             QuestionView(question: QuestionPicker.weight, recordsDailyAnswer: false)
@@ -211,25 +206,22 @@ struct HomeView: View {
         }
     }
 
+    private func padded(coreSize: CGFloat) -> some View {
+        layout(coreSize: coreSize)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+    }
+
     private func layout(coreSize: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("SERUM")
-                    .serumDisplay(26)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .accessibilityAddTraits(.isHeader)
-                    .kerning(3)
-                Spacer()
-                Button("İlaç") { showMedication = true }
-                    .serumText(16, weight: .semibold)
-                    .frame(minHeight: 44)
-                    .accessibilityLabel("İlacı değiştir")
-                Text("BÖLÜM \(chapter)")
-                    .serumDisplay(18)
-                    .kerning(2)
-                    .foregroundStyle(phase.label)
-            }
+            // Ilac degistirme Ayarlar'da, bolum karti Takip'te; baslikta yalnizca ad kalir.
+            Text("SERUM")
+                .serumDisplay(26)
+                .lineLimit(1)
+                .fixedSize()
+                .accessibilityAddTraits(.isHeader)
+                .kerning(3)
+                .frame(minHeight: 44)
 
             Button {
                 showPhase = true
@@ -275,14 +267,6 @@ struct HomeView: View {
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                 .padding(.top, 10)
             }
-            if Stock.isLow(stockSlots) {
-                Label("Kalem bitiyor", systemImage: "syringe")
-                    .serumText(14, weight: .semibold)
-                    .foregroundStyle(Theme.accent)
-                    .padding(.top, 8)
-                    .accessibilityLabel("Kalem bitiyor")
-            }
-
             Spacer(minLength: 12)
 
             CoreView(
@@ -321,11 +305,13 @@ struct HomeView: View {
                 Button {
                     showCost = true
                 } label: {
-                    StatTile(title: String(localized: "STOK"), value: stockLabel)
+                    // Stok azaldiginda ayri serit yerine kutunun kendisi uyarir.
+                    StatTile(title: String(localized: "STOK"), value: stockLabel, alert: Stock.isLow(stockSlots))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Stok")
                 .accessibilityValue(stockLabel)
+                .accessibilityHint(Stock.isLow(stockSlots) ? String(localized: "Kalem bitiyor") : "")
             }
             HStack(spacing: 8) {
                 Text("tahmini, tıbbi ölçüm değildir")
@@ -360,19 +346,22 @@ struct HomeView: View {
                     Button("Bugünün sorusu") { showQuestion = true }
                         .buttonStyle(PrimaryButtonStyle())
                 }
-                Button("Kilo ekle") { showWeight = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityLabel("Kilo ekle")
+                // Kilo, yan etki ve su tek dugmenin arkasinda: ana ekranda tek satir eylem kalir.
+                Menu {
+                    Button("Kilo ekle") { showWeight = true }
+                    Button("Yan etki") { showSymptom = true }
+                    Button("Su ve protein") { showHabits = true }
+                } label: {
+                    Label("Ekle", systemImage: "plus")
+                        .serumText(16, weight: .semibold)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                        .foregroundStyle(Theme.ink)
+                }
+                .accessibilityLabel("Ekle")
+                .accessibilityIdentifier("addMenu")
             }
             .padding(.top, 14)
-            AdaptiveStack(spacing: 10) {
-                Button("Yan etki") { showSymptom = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                Button("Su") { showHabits = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityLabel("Su ve protein")
-            }
-            .padding(.top, 8)
         }
     }
 
@@ -441,6 +430,8 @@ struct HomeView: View {
 struct StatTile: View {
     let title: String
     let value: String
+    /// Dikkat isteyen deger (ornegin biten stok) uyari rengiyle yazilir.
+    var alert = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -453,6 +444,7 @@ struct StatTile: View {
                 .serumDisplay(28)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .foregroundStyle(alert ? Theme.danger : Theme.ink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)
