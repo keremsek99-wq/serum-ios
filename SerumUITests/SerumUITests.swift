@@ -317,7 +317,9 @@ final class SerumUITests: XCTestCase {
         XCTAssertTrue(app.buttons["plan.serum.plus.lifetime"].exists)
 
         let cta = app.buttons["plusCTA"]
-        XCTAssertEqual(cta.label, "Yıllık planla devam et")
+        // StoreKit yillik plan icin deneme teklifi bildirirse (App Store Connect'te 1 hafta deneme var)
+        // dugme denemeyi soyler; bildirmezse plan adini.
+        XCTAssertTrue(["Yıllık planla devam et", "1 hafta ücretsiz dene"].contains(cta.label), "Yillik CTA: \(cta.label)")
         selectPlan(app.buttons["plan.serum.plus.monthly"], in: app)
         XCTAssertTrue(waitForLabel(cta, "Aylık planla devam et"), "CTA aylik plani gostermeli, \(cta.label)")
         selectPlan(app.buttons["plan.serum.plus.lifetime"], in: app)
