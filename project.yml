@@ -15,7 +15,13 @@ targets:
     type: application
     platform: iOS
     sources:
-      - Serum
+      - path: Serum
+        excludes:
+          - Products.storekit
+      # Also bundled: DEBUG screenshots and UI tests launched outside Xcode read the
+      # paywall prices from it (PaywallCatalog). Release builds never read it.
+      - path: Serum/Products.storekit
+        buildPhase: resources
       - Shared
       - path: Resources/Localizable.xcstrings
       - path: Resources/InfoPlist.xcstrings
