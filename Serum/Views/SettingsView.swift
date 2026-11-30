@@ -146,7 +146,7 @@ struct SettingsView: View {
                 Link("Gizlilik politikası", destination: LegalLinks.privacy())
                     .serumText(13, weight: .semibold)
                     .foregroundStyle(Theme.accent)
-                Text("Serum \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
+                Text("Serum \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
                     .serumText(12)
                     .foregroundStyle(Theme.muted)
                 if let notice {
