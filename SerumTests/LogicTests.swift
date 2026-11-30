@@ -252,6 +252,58 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(SerumCSV.escape("duz"), "duz")
     }
 
+    func testCSVRoundTripKeepsDrugSiteAndBoxCounts() {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let text = SerumCSV.text(
+            drugs: [
+                SerumCSV.Drug(name: "Ozempic", doseText: "0,5 mg", intervalDays: 7),
+                SerumCSV.Drug(name: "Mounjaro", doseText: "5 mg", intervalDays: 7)
+            ],
+            rows: [
+                SerumCSV.Row(kind: "doz", date: now, detail: "Mounjaro", value: "5 mg"),
+                SerumCSV.Row(kind: "bölge", date: now, detail: "Karın", value: ""),
+                SerumCSV.Row(kind: "kutu", date: now, detail: "4 · 5 mg · 4 doz", value: "1.200,50 TL")
+            ],
+            exportedAt: now
+        )
+        let backup = BackupCodec.csv(text)
+        XCTAssertEqual(backup?.medications.map(\.name), ["Ozempic", "Mounjaro"])
+        XCTAssertEqual(backup?.medications.first?.doseText, "0,5 mg")
+        XCTAssertEqual(backup?.medications.first?.doseMg, 0.5)
+        XCTAssertNotNil(backup?.medications.first?.halfLifeDays, "Hazir ilacin yarilanma omru urun bilgisinden gelmeli")
+        XCTAssertEqual(backup?.doses.first?.medicationName, "Mounjaro", "Doz, bolge yuzunden baska ilaca yazilmamali")
+        XCTAssertEqual(backup?.sites.first?.site, "Karın")
+        XCTAssertEqual(backup?.boxes.first?.vialCount, 4)
+        XCTAssertEqual(backup?.boxes.first?.dosesPerPen, 4)
+        XCTAssertEqual(backup?.boxes.first?.doseText, "5 mg")
+        XCTAssertEqual(backup?.boxes.first?.pricePaid, 1200.5)
+    }
+
+    func testCSVLegacySiteInDoseRowAndRetatrutideStayUnestimated() {
+        // Eski cikti: doz satirinda ilac yerine bolge.
+        let legacy = "tür;tarih;ayrıntı;değer\nilaç;2026-01-01;Ozempic;aralık 7 gün · 0,5 mg\ndoz;2026-01-02;Karın;0,5 mg\nkutu;2026-01-01;3 · 0,5 mg;900,00 TL\n"
+        let backup = BackupCodec.csv(legacy)
+        XCTAssertEqual(backup?.doses.first?.medicationName, "Ozempic")
+        XCTAssertEqual(backup?.sites.first?.site, "Karın")
+        XCTAssertEqual(backup?.boxes.first?.vialCount, 3)
+        XCTAssertEqual(backup?.boxes.first?.dosesPerPen, 1)
+        let reta = BackupCodec.csv("tür;tarih;ayrıntı;değer\nilaç;2026-01-01;Retatrutid;aralık 7 gün · 4 mg\n")
+        XCTAssertEqual(reta?.medications.first?.name, "Retatrutid")
+        XCTAssertNil(reta?.medications.first?.halfLifeDays, "Retatrutid icin seviye tahmini olmamali")
+    }
+
+    func testCSVNeutralizesSpreadsheetFormulas() {
+        XCTAssertEqual(SerumCSV.escape("=HYPERLINK(\"x\")"), "\"'=HYPERLINK(\"\"x\"\")\"")
+        XCTAssertEqual(SerumCSV.escape("+90"), "'+90")
+        XCTAssertEqual(SerumCSV.escape("@ilac"), "'@ilac")
+        XCTAssertEqual(SerumCSV.escape("0,5 mg"), "0,5 mg")
+        XCTAssertEqual(SerumCSV.escape("a\rb"), "\"a\rb\"")
+        XCTAssertEqual(SerumCSV.unescapeFormula("'=1+1"), "=1+1")
+        XCTAssertEqual(SerumCSV.unescapeFormula("'normal"), "'normal")
+        let text = SerumCSV.text(drugs: [SerumCSV.Drug(name: "=Kendi ilacım", doseText: "1 mg", intervalDays: 7)], rows: [])
+        XCTAssertEqual(BackupCodec.csv(text)?.medications.first?.name, "=Kendi ilacım")
+    }
+
     func testStockReminderUsesTheMedicationUnit() {
         XCTAssertEqual(Stock.reminder(remaining: 1, intervalDays: 7), "Son kalem. Yeni kutuyu bu hafta al.")
         XCTAssertEqual(Stock.reminder(remaining: 1, intervalDays: 1, unit: "tablet"), "Son tablet. Yeni kutuyu bu hafta al.")
