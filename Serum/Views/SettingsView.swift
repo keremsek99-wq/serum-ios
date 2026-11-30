@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
@@ -19,6 +20,7 @@ struct SettingsView: View {
     @State private var notice: String?
     @State private var phase = Phase.start
     @State private var showPaywall = false
+    @State private var showManageSubscriptions = false
     @State private var showAddDrug = false
     @State private var plusNote: String?
     @Query private var medications: [Medication]
@@ -59,6 +61,11 @@ struct SettingsView: View {
                 Button(plus.isPremium ? String(localized: "Serum+ açık") : String(localized: "Serum+")) { openPlus() }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityLabel("Serum artı")
+                if plus.purchased {
+                    // Abonelik veya omur boyu: iptal ve plan degisikligi App Store'un kendi ekraninda.
+                    Button("Aboneliği yönet") { showManageSubscriptions = true }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
                 #if DEBUG
                 Toggle("Serum+ deneme", isOn: Binding(
                     get: { UserDefaults.standard.bool(forKey: PlusEntitlement.debugKey) },
@@ -133,9 +140,12 @@ struct SettingsView: View {
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                     .accessibilityLabel("Tıbbi uyarı")
 
-                Text("Gizlilik: hesap yok, izleme yok. Kayıtlar bu telefonda durur. Tam metin PRIVACY.md dosyasındadır.")
+                Text("Gizlilik: hesap yok, izleme yok. Kayıtlar bu telefonda durur.")
                     .serumText(13)
                     .foregroundStyle(Theme.muted)
+                Link("Gizlilik politikası", destination: LegalLinks.privacy())
+                    .serumText(13, weight: .semibold)
+                    .foregroundStyle(Theme.accent)
                 Text("Serum \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
                     .serumText(12)
                     .foregroundStyle(Theme.muted)
@@ -160,6 +170,7 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showDrug) { MedicationChangeView(medication: medication) }
         .sheet(isPresented: $showPaywall) { PlusPaywallView(plus: plus) }
+        .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
         .sheet(isPresented: $showAddDrug) {
             AddDrugView { created in
                 activeStamp = created.timeIntervalSince1970
