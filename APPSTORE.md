@@ -29,13 +29,16 @@ Prices are not written in the store description. Apple shows the price on the pr
 - The description mentions auto-renewal, the 24-hour cancel window, the privacy policy and the Terms of Use (guideline 3.1.2).
 - Nothing claims to recommend, calculate or adjust a dose (guideline 1.4.2). Only negations like “doz önermez” / “does not recommend” are allowed.
 
-## Version page (draft, not in App Store Connect)
+## Version page (version 1.0)
+
+The store name stays **Serum: Doz Takibi** in both languages (the name already registered in App Store Connect). An English name would be a separate decision.
+
 
 @@name-tr
-Serum - GLP-1 Günlüğü
+Serum: Doz Takibi
 @@
 @@name-en
-Serum - GLP-1 Log
+Serum: Doz Takibi
 @@
 @@subtitle-tr
 Doz, kilo ve stok telefonda
