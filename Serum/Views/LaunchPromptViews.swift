@@ -63,7 +63,8 @@ struct LaunchPromptHost: ViewModifier {
         }
         // Acilis animasyonu ve baska bir sayfanin acilmasi icin kisa bir bekleme.
         try? await Task.sleep(for: .seconds(1.5))
-        guard scenePhase == .active, sheet == nil, !Self.somethingPresented() else {
+        // Ortam degeri bu kopyada eski kalabilir; uygulamanin guncel durumu UIKit'ten okunur.
+        guard UIApplication.shared.applicationState == .active, sheet == nil, !Self.somethingPresented() else {
             // Baska bir sayfa aciksa bu sefer gosterme; bir sonraki one geliste yeniden bakilir.
             evaluatedDay = nil
             return
