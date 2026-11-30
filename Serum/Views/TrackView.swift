@@ -11,6 +11,7 @@ struct TrackView: View {
     @Query private var medications: [Medication]
     @State private var showDossier = false
     @State private var showInsights = false
+    @State private var showChapter = false
 
     var body: some View {
         ScrollView {
@@ -75,9 +76,13 @@ struct TrackView: View {
                 Button("Doktor dosyası") { showDossier = true }
                     .buttonStyle(PrimaryButtonStyle())
                     .padding(.top, 8)
-                Button("İçgörüler") { showInsights = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityLabel("İçgörüler")
+                AdaptiveStack(spacing: 10) {
+                    Button("İçgörüler") { showInsights = true }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .accessibilityLabel("İçgörüler")
+                    Button("Bölüm kartı") { showChapter = true }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
@@ -89,6 +94,9 @@ struct TrackView: View {
         }
         .sheet(isPresented: $showInsights) {
             InsightsView(medication: medication)
+        }
+        .sheet(isPresented: $showChapter) {
+            ChapterCardView(medication: medication)
         }
     }
 

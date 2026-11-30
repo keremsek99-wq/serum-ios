@@ -8,7 +8,6 @@ struct PhaseView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var newDose = ""
-    @State private var showMedication = false
     @State private var saveFailed = false
 
     private var trimmedDose: String { newDose.trimmingCharacters(in: .whitespaces) }
@@ -114,10 +113,6 @@ struct PhaseView: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.top, 8)
 
-                Button("İlacı değiştir") { showMedication = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .padding(.top, 14)
-
                 Button("Kapat") { dismiss() }
                     .buttonStyle(SecondaryButtonStyle())
                     .padding(.top, 18)
@@ -128,9 +123,6 @@ struct PhaseView: View {
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
-        .sheet(isPresented: $showMedication) {
-            MedicationChangeView(medication: medication)
-        }
         .onChange(of: medication.isMaintenance) {
             if context.hasChanges, !context.saveReporting() {
                 saveFailed = true

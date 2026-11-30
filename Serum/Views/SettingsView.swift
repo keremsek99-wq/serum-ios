@@ -11,14 +11,11 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @State private var showDrug = false
-    @State private var showStock = false
-    @State private var showPhase = false
     @State private var showHealthPrompt = false
     @State private var healthOn = HealthBridge.isEnabled
     @State private var importFile = false
     @State private var exportURL: URL?
     @State private var notice: String?
-    @State private var phase = Phase.start
     @State private var showPaywall = false
     @State private var showManageSubscriptions = false
     @State private var showAddDrug = false
@@ -42,25 +39,47 @@ struct SettingsView: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityLabel("Seçili ilaç \(medication.name)")
 
-                Button("İlacı değiştir") { showDrug = true }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .accessibilityHint("İlaç listesini açar")
-
+                // Dort grup: Ilac, Serum+, Veri, Hakkinda. Evre Bugun'deki evre satirindan,
+                // stok Bugun'deki stok kutusundan acilir; burada tekrar edilmez.
+                Text("İLAÇ")
+                    .settingsHeader()
                 ForEach(medications, id: \.persistentModelID) { item in
-                    Button(item.name) {
+                    let isActive = item.persistentModelID == medication.persistentModelID
+                    Button {
                         activeStamp = item.createdAt.timeIntervalSince1970
+                    } label: {
+                        HStack(spacing: 12) {
+                            Text(item.name)
+                                .serumText(16, weight: .semibold)
+                            Spacer(minLength: 8)
+                            Image(systemName: isActive ? "checkmark.circle.fill" : "circle")
+                                .font(.system(size: 20, weight: .semibold))
+                                .foregroundStyle(isActive ? Theme.accent : Theme.muted)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.horizontal, 16)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                        .contentShape(RoundedRectangle(cornerRadius: 16))
                     }
-                    .buttonStyle(SecondaryButtonStyle())
+                    .buttonStyle(.plain)
                     .accessibilityLabel("İlaç \(item.name)")
+                    .accessibilityAddTraits(isActive ? .isSelected : [])
                 }
+                Button("İlacı değiştir") { showDrug = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityHint("İlaç listesini açar")
                 Button("Başka ilaç ekle") { addDrug() }
                     .buttonStyle(SecondaryButtonStyle())
-                if let plusNote {
-                    Text(plusNote).serumText(13).foregroundStyle(Theme.muted)
-                }
+
+                Text("SERUM+")
+                    .settingsHeader()
                 Button(plus.isPremium ? String(localized: "Serum+ açık") : String(localized: "Serum+")) { openPlus() }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityLabel("Serum artı")
+                if let plusNote {
+                    Text(plusNote).serumText(13).foregroundStyle(Theme.muted)
+                }
                 if plus.purchased {
                     // Abonelik veya omur boyu: iptal ve plan degisikligi App Store'un kendi ekraninda.
                     Button("Aboneliği yönet") { showManageSubscriptions = true }
@@ -75,15 +94,8 @@ struct SettingsView: View {
                 .tint(Theme.accent)
                 #endif
 
-                Button("Evre ayrıntısı") { showPhase = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityLabel("Evre ayrıntısı")
-                    .accessibilityValue(phase.kicker)
-
-                Button("Stok ve maliyet") { showStock = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityLabel("Stok ve maliyet")
-
+                Text("VERİ")
+                    .settingsHeader()
                 HStack {
                     Text("Para birimi")
                         .serumText(16, weight: .semibold)
@@ -133,6 +145,8 @@ struct SettingsView: View {
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityLabel("Yedeği geri yükle")
 
+                Text("HAKKINDA")
+                    .settingsHeader()
                 Text(MedicalDisclaimer.banner)
                     .serumText(15)
                     .fixedSize(horizontal: false, vertical: true)
@@ -160,7 +174,6 @@ struct SettingsView: View {
         }
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
-        .onAppear { phase = currentPhase() }
         .onChange(of: healthOn) {
             if healthOn {
                 showHealthPrompt = true
@@ -176,8 +189,6 @@ struct SettingsView: View {
                 activeStamp = created.timeIntervalSince1970
             }
         }
-        .sheet(isPresented: $showStock) { CostView(medication: medication) }
-        .sheet(isPresented: $showPhase) { PhaseView(medication: medication, phase: phase) }
         .sheet(isPresented: $showHealthPrompt) {
             HealthPermissionView(enabled: $healthOn) {
                 Task { await pullHealth() }
@@ -225,11 +236,6 @@ struct SettingsView: View {
         }
     }
 
-    private func currentPhase() -> Phase {
-        let doses = (try? context.fetch(FetchDescriptor<DoseLog>()))?.count ?? 0
-        return Phase.current(doseCount: doses, weights: weights, isMaintenance: medication.isMaintenance)
-    }
-
     private func writeExport() -> URL? {
         guard let data = BackupCodec.json(from: BackupStore.make(context: context)) else { return nil }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("serum-yedek.json")
@@ -251,6 +257,18 @@ struct SettingsView: View {
         if !fresh.isEmpty {
             _ = context.saveReporting()
         }
+    }
+}
+
+private extension View {
+    /// Ayarlar grup basligi.
+    func settingsHeader() -> some View {
+        self
+            .serumLabel(11)
+            .kerning(2)
+            .foregroundStyle(Theme.muted)
+            .padding(.top, 14)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
