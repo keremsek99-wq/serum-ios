@@ -252,6 +252,58 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(SerumCSV.escape("duz"), "duz")
     }
 
+    func testCSVRoundTripKeepsDrugSiteAndBoxCounts() {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let text = SerumCSV.text(
+            drugs: [
+                SerumCSV.Drug(name: "Ozempic", doseText: "0,5 mg", intervalDays: 7),
+                SerumCSV.Drug(name: "Mounjaro", doseText: "5 mg", intervalDays: 7)
+            ],
+            rows: [
+                SerumCSV.Row(kind: "doz", date: now, detail: "Mounjaro", value: "5 mg"),
+                SerumCSV.Row(kind: "bölge", date: now, detail: "Karın", value: ""),
+                SerumCSV.Row(kind: "kutu", date: now, detail: "4 · 5 mg · 4 doz", value: "1.200,50 TL")
+            ],
+            exportedAt: now
+        )
+        let backup = BackupCodec.csv(text)
+        XCTAssertEqual(backup?.medications.map(\.name), ["Ozempic", "Mounjaro"])
+        XCTAssertEqual(backup?.medications.first?.doseText, "0,5 mg")
+        XCTAssertEqual(backup?.medications.first?.doseMg, 0.5)
+        XCTAssertNotNil(backup?.medications.first?.halfLifeDays, "Hazir ilacin yarilanma omru urun bilgisinden gelmeli")
+        XCTAssertEqual(backup?.doses.first?.medicationName, "Mounjaro", "Doz, bolge yuzunden baska ilaca yazilmamali")
+        XCTAssertEqual(backup?.sites.first?.site, "Karın")
+        XCTAssertEqual(backup?.boxes.first?.vialCount, 4)
+        XCTAssertEqual(backup?.boxes.first?.dosesPerPen, 4)
+        XCTAssertEqual(backup?.boxes.first?.doseText, "5 mg")
+        XCTAssertEqual(backup?.boxes.first?.pricePaid, 1200.5)
+    }
+
+    func testCSVLegacySiteInDoseRowAndRetatrutideStayUnestimated() {
+        // Eski cikti: doz satirinda ilac yerine bolge.
+        let legacy = "tür;tarih;ayrıntı;değer\nilaç;2026-01-01;Ozempic;aralık 7 gün · 0,5 mg\ndoz;2026-01-02;Karın;0,5 mg\nkutu;2026-01-01;3 · 0,5 mg;900,00 TL\n"
+        let backup = BackupCodec.csv(legacy)
+        XCTAssertEqual(backup?.doses.first?.medicationName, "Ozempic")
+        XCTAssertEqual(backup?.sites.first?.site, "Karın")
+        XCTAssertEqual(backup?.boxes.first?.vialCount, 3)
+        XCTAssertEqual(backup?.boxes.first?.dosesPerPen, 1)
+        let reta = BackupCodec.csv("tür;tarih;ayrıntı;değer\nilaç;2026-01-01;Retatrutid;aralık 7 gün · 4 mg\n")
+        XCTAssertEqual(reta?.medications.first?.name, "Retatrutid")
+        XCTAssertNil(reta?.medications.first?.halfLifeDays, "Retatrutid icin seviye tahmini olmamali")
+    }
+
+    func testCSVNeutralizesSpreadsheetFormulas() {
+        XCTAssertEqual(SerumCSV.escape("=HYPERLINK(\"x\")"), "\"'=HYPERLINK(\"\"x\"\")\"")
+        XCTAssertEqual(SerumCSV.escape("+90"), "'+90")
+        XCTAssertEqual(SerumCSV.escape("@ilac"), "'@ilac")
+        XCTAssertEqual(SerumCSV.escape("0,5 mg"), "0,5 mg")
+        XCTAssertEqual(SerumCSV.escape("a\rb"), "\"a\rb\"")
+        XCTAssertEqual(SerumCSV.unescapeFormula("'=1+1"), "=1+1")
+        XCTAssertEqual(SerumCSV.unescapeFormula("'normal"), "'normal")
+        let text = SerumCSV.text(drugs: [SerumCSV.Drug(name: "=Kendi ilacım", doseText: "1 mg", intervalDays: 7)], rows: [])
+        XCTAssertEqual(BackupCodec.csv(text)?.medications.first?.name, "=Kendi ilacım")
+    }
+
     func testStockReminderUsesTheMedicationUnit() {
         XCTAssertEqual(Stock.reminder(remaining: 1, intervalDays: 7), "Son kalem. Yeni kutuyu bu hafta al.")
         XCTAssertEqual(Stock.reminder(remaining: 1, intervalDays: 1, unit: "tablet"), "Son tablet. Yeni kutuyu bu hafta al.")
@@ -462,6 +514,41 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(SymptomTrend.recent(notes: notes, withinDays: 0, now: now, calendar: calendar).isEmpty)
     }
 
+    func testPlusEntitlementIgnoresRefundedExpiredAndForeignTransactions() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let later = now.addingTimeInterval(86_400)
+        let earlier = now.addingTimeInterval(-86_400)
+        // Omur boyu: suresi yok, iade yoksa acik.
+        XCTAssertTrue(PlusEntitlement.grants(productID: "serum.plus.lifetime", revocationDate: nil, expirationDate: nil, now: now))
+        // Abonelik: donem bitmediyse acik, bittiyse kapali.
+        XCTAssertTrue(PlusEntitlement.grants(productID: "serum.plus.monthly", revocationDate: nil, expirationDate: later, now: now))
+        XCTAssertFalse(PlusEntitlement.grants(productID: "serum.plus.yearly", revocationDate: nil, expirationDate: earlier, now: now))
+        // Iade edilen islem hak vermez.
+        XCTAssertFalse(PlusEntitlement.grants(productID: "serum.plus.lifetime", revocationDate: earlier, expirationDate: nil, now: now))
+        // Baska urun kimligi hak vermez.
+        XCTAssertFalse(PlusEntitlement.grants(productID: "com.example.other", revocationDate: nil, expirationDate: nil, now: now))
+    }
+
+    func testPaywallKeepsMonthlyYearlyLifetimeOrder() {
+        let shuffled = ["serum.plus.lifetime", "unknown", "serum.plus.monthly", "serum.plus.yearly"]
+        XCTAssertEqual(
+            PlusEntitlement.ordered(shuffled, by: \.self),
+            ["serum.plus.monthly", "serum.plus.yearly", "serum.plus.lifetime", "unknown"]
+        )
+    }
+
+    func testPaywallShowsBillingPeriodAndLocalizedPrivacyLink() {
+        // Testler Turkce calisir (project.yml: language tr).
+        XCTAssertEqual(PlusPeriod.month(1).suffix, "/ ay")
+        XCTAssertEqual(PlusPeriod.year(1).suffix, "/ yıl")
+        XCTAssertEqual(PlusPeriod.oneTime.suffix, "tek seferlik")
+        XCTAssertTrue(PlusPeriod.month(1).isSubscription)
+        XCTAssertFalse(PlusPeriod.oneTime.isSubscription)
+        XCTAssertEqual(LegalLinks.privacy(languageCode: "tr").absoluteString, "https://serum-app-murex.vercel.app/privacy.html")
+        XCTAssertEqual(LegalLinks.privacy(languageCode: "en").absoluteString, "https://serum-app-murex.vercel.app/en/privacy.html")
+        XCTAssertEqual(LegalLinks.privacy(languageCode: "de").absoluteString, "https://serum-app-murex.vercel.app/en/privacy.html")
+    }
+
     func testPlusGatesStayClosedUntilADoseExists() {
         XCTAssertEqual(PlusGate.offer(hasLoggedDose: false, isPremium: false), .waitForFirstDose)
         XCTAssertEqual(PlusGate.offer(hasLoggedDose: true, isPremium: false), .paywall)
@@ -596,6 +683,52 @@ final class LogicTests: XCTestCase {
         }
         let after = Reminders.plans(medications: [ozempic], doses: doses, boxes: boxes, now: now, defaults: defaults, calendar: calendar)
         XCTAssertEqual(after.first?.daysLate, 0)
+    }
+
+    func testLowStockReminderFiresAtMostOncePerEvening() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let morning = day(0, hour: 9, from: now)
+        let night = day(0, hour: 22, from: now)
+        let todayEight = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: morning)!
+        XCTAssertEqual(Reminders.stockFireDate(now: morning, calendar: calendar), todayEight)
+        // 20:00 gectiyse "hemen" degil, yarin 20:00.
+        let tomorrowEight = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: day(1, from: now))!
+        XCTAssertEqual(Reminders.stockFireDate(now: night, calendar: calendar), tomorrowEight)
+        XCTAssertEqual(Reminders.stockTitle(unit: "tablet"), "Tabletler bitiyor")
+        XCTAssertEqual(Reminders.stockTitle(unit: "kalem"), "Kalem bitiyor")
+    }
+
+    func testDoseReminderNamesTheDrugOnlyWhenThereAreSeveral() {
+        XCTAssertEqual(Reminders.doseDayTitle(name: "Ozempic", multipleDrugs: false), "Doz günü.")
+        XCTAssertEqual(Reminders.doseDayTitle(name: "Ozempic", multipleDrugs: true), "Doz günü: Ozempic")
+        XCTAssertEqual(Reminders.doseDayTitle(name: "", multipleDrugs: true), "Doz günü.")
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let ozempic = Medication(name: "Ozempic", doseText: "0,5 mg", intervalDays: 7, halfLifeDays: 7, createdAt: day(-40, from: now))
+        let rows = Reminders.plans(medications: [ozempic], doses: [], boxes: [], now: now,
+                                   defaults: UserDefaults(suiteName: "serum-name-\(UUID().uuidString)")!, calendar: calendar)
+        XCTAssertEqual(rows.first?.name, "Ozempic")
+    }
+
+    func testNotificationLogsTheNotifiedDrugAndNotTwiceADay() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let ozempic = Medication(name: "Ozempic", doseText: "0,5 mg", intervalDays: 7, halfLifeDays: 7, createdAt: day(-40, from: now))
+        let mounjaro = Medication(name: "Mounjaro", doseText: "5 mg", intervalDays: 7, halfLifeDays: 5, createdAt: day(-20, from: now))
+        let meds = [ozempic, mounjaro]
+        let activeStamp = ozempic.createdAt.timeIntervalSince1970
+        // Bildirim Mounjaro icinse secili ilac Ozempic olsa da Mounjaro yazilir.
+        XCTAssertEqual(DoseAction.target(medications: meds, medicationName: "Mounjaro", stamp: activeStamp)?.name, "Mounjaro")
+        // Eski bildirimde ad yok veya ilac silinmis: secili ilac.
+        XCTAssertEqual(DoseAction.target(medications: meds, medicationName: nil, stamp: activeStamp)?.name, "Ozempic")
+        XCTAssertEqual(DoseAction.target(medications: meds, medicationName: "Silindi", stamp: activeStamp)?.name, "Ozempic")
+        XCTAssertNil(DoseAction.target(medications: [], medicationName: "Ozempic", stamp: 0))
+
+        let doses = [
+            DoseLog(date: day(0, hour: 8, from: now), medicationName: "Ozempic", doseText: "0,5 mg"),
+            DoseLog(date: day(-7, from: now), medicationName: "Mounjaro", doseText: "5 mg")
+        ]
+        XCTAssertTrue(DoseAction.alreadyLogged(doses: doses, medicationName: "Ozempic", now: now, calendar: calendar))
+        XCTAssertFalse(DoseAction.alreadyLogged(doses: doses, medicationName: "Mounjaro", now: now, calendar: calendar))
+        XCTAssertFalse(DoseAction.alreadyLogged(doses: doses, medicationName: "Ozempic", now: day(1, from: now), calendar: calendar))
     }
 
     func testInsightsRejectsThinDataAndClampsAdherence() {

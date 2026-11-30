@@ -125,12 +125,27 @@ enum Store {
 struct RootView: View {
     @Query private var medications: [Medication]
     @AppStorage(ActiveMedication.stampKey) private var activeStamp: Double = 0
+    @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
+    @EnvironmentObject private var plus: PlusEntitlement
 
     var body: some View {
-        if let medication = ActiveMedication.pick(medications, stamp: activeStamp) {
-            RootTabs(medication: medication)
-        } else {
-            OnboardingView()
+        Group {
+            if let medication = ActiveMedication.pick(medications, stamp: activeStamp) {
+                RootTabs(medication: medication)
+            } else {
+                OnboardingView()
+            }
+        }
+        // Serum+ hakki her acilista yuklenir; yalnizca paywall acilinca degil.
+        .task { await plus.start() }
+        .onChange(of: scenePhase) {
+            // Arka planda biten veya iade edilen abonelik one gelince fark edilsin.
+            if scenePhase == .active { Task { await plus.refreshEntitlement() } }
+        }
+        .onChange(of: plus.purchased) {
+            // Widget'tan doz kaydi Serum+'a bagli; widget goruntusu yeni hakla yeniden yazilir.
+            SnapshotSync.republish(context: context, activeStamp: activeStamp, canLogFromWidget: plus.isPremium)
         }
     }
 }

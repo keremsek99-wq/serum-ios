@@ -340,13 +340,11 @@ struct RecordsView: View {
     }
 
     private func writeCSV() -> URL? {
-        let medication = medications.first
-        let text = SerumCSV.text(
-            medicationName: medication?.name ?? "",
-            doseText: medication?.doseText ?? "",
-            intervalDays: medication?.intervalDays ?? 0,
-            rows: csvRows()
-        )
+        let ordered = medications.sorted { $0.createdAt < $1.createdAt }
+        let drugs = ordered.isEmpty
+            ? [SerumCSV.Drug(name: "", doseText: "", intervalDays: 0)]
+            : ordered.map { SerumCSV.Drug(name: $0.name, doseText: $0.doseText, intervalDays: $0.intervalDays) }
+        let text = SerumCSV.text(drugs: drugs, rows: csvRows())
         var data = Data([0xEF, 0xBB, 0xBF])
         guard let body = text.data(using: .utf8) else { return nil }
         data.append(body)
@@ -362,14 +360,19 @@ struct RecordsView: View {
 
     private func csvRows() -> [SerumCSV.Row] {
         let doseRows = doses.map { dose in
-            SerumCSV.Row(kind: "doz", date: dose.date, detail: siteName(for: dose.date) ?? dose.medicationName, value: dose.doseText)
+            SerumCSV.Row(kind: "doz", date: dose.date, detail: dose.medicationName, value: dose.doseText)
         }
+        // Bolge ayri satirda: doz satirinda ilac adinin yerini almasin.
+        let siteRows = sites.map { SerumCSV.Row(kind: "bölge", date: $0.date, detail: $0.site, value: "") }
         let weightRows = weights.map { SerumCSV.Row(kind: "kilo", date: $0.date, detail: "", value: Weight.kg($0.kg, locale: NumberLocale.csv)) }
         let answerRows = answers.map { SerumCSV.Row(kind: "cevap", date: $0.date, detail: $0.questionID, value: $0.answer) }
         let symptomRows = symptoms.map { SerumCSV.Row(kind: "belirti", date: $0.date, detail: $0.kind, value: $0.severity) }
         let habitRows = habits.map { SerumCSV.Row(kind: "alışkanlık", date: $0.date, detail: "su \($0.waterGlasses) bardak", value: $0.proteinMarked ? "protein var" : "protein yok") }
-        let boxRows = boxes.map { SerumCSV.Row(kind: "kutu", date: $0.date, detail: "\($0.vialCount) · \($0.doseText)", value: Money.csv($0.pricePaid)) }
-        return doseRows + weightRows + answerRows + symptomRows + habitRows + boxRows
+        let boxRows = boxes.map { box in
+            let perPen = box.dosesPerPen > 1 ? " · \(box.dosesPerPen) doz" : ""
+            return SerumCSV.Row(kind: "kutu", date: box.date, detail: "\(box.vialCount) · \(box.doseText)\(perPen)", value: Money.csv(box.pricePaid))
+        }
+        return doseRows + siteRows + weightRows + answerRows + symptomRows + habitRows + boxRows
     }
 
     private func save() {

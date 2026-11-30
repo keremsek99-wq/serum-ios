@@ -6,6 +6,7 @@ final class NotificationBridge: NSObject, UNUserNotificationCenterDelegate {
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         guard response.actionIdentifier == Reminders.logDoseActionID else { return }
-        await MainActor.run { DoseAction.logFromNotification() }
+        let name = response.notification.request.content.userInfo[Reminders.medicationNameKey] as? String
+        await MainActor.run { DoseAction.logFromNotification(medicationName: name) }
     }
 }

@@ -53,7 +53,8 @@ enum BackupStore {
                 name: medication.name,
                 doseText: medication.doseText,
                 intervalDays: medication.intervalDays,
-                halfLifeDays: medication.halfLifeDays,
+                // Eski bir yedek retatrutid icin yarilanma omru tasiyabilir; seviye tahmini geri gelmesin.
+                halfLifeDays: DataMigration.isRetatrutide(medication.name) ? nil : medication.halfLifeDays,
                 createdAt: medication.createdAt
             )
             item.doseMg = medication.doseMg ?? DoseAmount.milligrams(from: medication.doseText)
