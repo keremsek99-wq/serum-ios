@@ -267,12 +267,61 @@ final class SerumUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "midweek", "-openSheet", "paywall"]
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Kayıt ücretsiz kalır."].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts["paywallHeadline"].waitForExistence(timeout: 30))
         let disclosure = app.staticTexts["plusDisclosure"]
         XCTAssertTrue(disclosure.waitForExistence(timeout: 10), "Otomatik yenileme bilgisi gorunmeli")
         XCTAssertTrue(disclosure.label.contains("24 saat"))
         XCTAssertTrue(app.links["Kullanım koşulları"].exists || app.buttons["Kullanım koşulları"].exists)
         XCTAssertTrue(app.links["Gizlilik politikası"].exists || app.buttons["Gizlilik politikası"].exists)
+        XCTAssertTrue(app.buttons["Satın almaları geri yükle"].exists)
+        XCTAssertTrue(app.buttons["paywallClose"].exists, "Kapat dugmesi her zaman gorunur")
+    }
+
+    /// Paywall: yillik plan secili gelir, ana dugme secilen plana gore degisir, kapat calisir.
+    func testPaywallPlanSelectionDrivesCTA() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "midweek", "-openSheet", "paywall"]
+        app.launch()
+
+        let yearly = app.buttons["plan.serum.plus.yearly"]
+        XCTAssertTrue(yearly.waitForExistence(timeout: 30), "Planlar yuklenmeli")
+        XCTAssertTrue(yearly.isSelected, "Yillik plan secili gelmeli")
+        XCTAssertTrue(app.buttons["plan.serum.plus.monthly"].exists)
+        XCTAssertTrue(app.buttons["plan.serum.plus.lifetime"].exists)
+
+        let cta = app.buttons["plusCTA"]
+        XCTAssertEqual(cta.label, "Yıllık planla devam et")
+        selectPlan(app.buttons["plan.serum.plus.monthly"], in: app)
+        XCTAssertTrue(waitForLabel(cta, "Aylık planla devam et"), "CTA aylik plani gostermeli, \(cta.label)")
+        selectPlan(app.buttons["plan.serum.plus.lifetime"], in: app)
+        XCTAssertTrue(waitForLabel(cta, "Ömür boyu satın al"), "CTA omur boyu plani gostermeli, \(cta.label)")
+        XCTAssertFalse(app.staticTexts["introLine"].exists, "StoreKit teklif bildirmiyorsa deneme yazisi yok")
+
+        app.buttons["paywallClose"].tap()
+        XCTAssertFalse(app.staticTexts["paywallHeadline"].waitForExistence(timeout: 3), "Kapat paywall'u kapatir")
+    }
+
+    /// Plan karti alttaki sabit dugme cubugunun altinda kalmasin diye once kaydirilir.
+    private func selectPlan(_ plan: XCUIElement, in app: XCUIApplication) {
+        let cta = app.buttons["plusCTA"]
+        for _ in 0..<4 where plan.frame.maxY > cta.frame.minY - 24 {
+            app.swipeUp()
+        }
+        plan.tap()
+    }
+
+    private func waitForLabel(_ element: XCUIElement, _ label: String, timeout: TimeInterval = 5) -> Bool {
+        let predicate = NSPredicate(format: "label == %@", label)
+        return XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)], timeout: timeout) == .completed
+    }
+
+    /// Fiyatlar yuklenemezse "tekrar dene" gosterilir; ham hata metni yok.
+    func testPaywallFailedStateOffersRetry() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "midweek", "-openSheet", "paywall", "-paywallState", "failed"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["plansRetry"].waitForExistence(timeout: 30))
         XCTAssertTrue(app.buttons["Satın almaları geri yükle"].exists)
     }
 

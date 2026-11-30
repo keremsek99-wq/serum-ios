@@ -56,6 +56,16 @@
         }
       }
     },
+    "%@ tasarruf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save %@"
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "localizations": {
         "en": {
@@ -116,6 +126,32 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ · %2$lld kalem · %3$lld doz"
+          }
+        }
+      }
+    },
+    "%@ ücretsiz dene": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try %@ free"
+          }
+        }
+      }
+    },
+    "%@ ücretsiz, sonra %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ free, then %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ücretsiz, sonra %2$@"
           }
         }
       }
@@ -526,16 +562,6 @@
         }
       }
     },
-    "App Store ürünleri bu oturumda yüklenemedi. Fiyatlar planlanan liste fiyatıdır.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App Store products could not be loaded this session. Prices shown are the planned list prices."
-          }
-        }
-      }
-    },
     "Apple Sağlık": {
       "localizations": {
         "en": {
@@ -598,6 +624,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Monthly"
+          }
+        }
+      }
+    },
+    "Aylık karşılığı %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works out to %@ a month"
+          }
+        }
+      }
+    },
+    "Aylık planla devam et": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue with Monthly"
           }
         }
       }
@@ -728,6 +774,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notifications are off. You can turn them on for Serum in iPhone Settings."
+          }
+        }
+      }
+    },
+    "Birden fazla ilaç": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than one medication"
           }
         }
       }
@@ -1034,6 +1090,16 @@
         }
       }
     },
+    "Devam et": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
     "Değişiklik diske yazılamadı. Tekrar dene.": {
       "localizations": {
         "en": {
@@ -1186,6 +1252,16 @@
         }
       }
     },
+    "Doz kaydı, hatırlatma ve yedek her zaman ücretsiz kalır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose logging, reminders and backup always stay free."
+          }
+        }
+      }
+    },
     "Doz ve başlangıç": {
       "localizations": {
         "en": {
@@ -1218,22 +1294,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Before the dose"
-          }
-        }
-      }
-    },
-    "Doz, seviye tahmini, hatırlatma, kilo, uyarılar ve yedek ücretsiz. Serum+ doktor PDF’inde sınır kaldırır, widget’tan doz kaydeder, içgörü açar ve birden fazla ilaç tutar.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dose logging, the level estimate, reminders, weight, warnings, and backup stay free. Serum+ removes the doctor PDF limit, logs a dose from the widget, unlocks insights, and keeps more than one drug."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doz, seviye tahmini, hatırlatma, kilo, uyarılar ve yedek ücretsiz. Serum+ doktor PDF’inde sınır kaldırır, widget’tan doz kaydeder, içgörü açar ve birden fazla ilaç tutar."
           }
         }
       }
@@ -1334,6 +1394,16 @@
         }
       }
     },
+    "EN AVANTAJLI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BEST VALUE"
+          }
+        }
+      }
+    },
     "EVRE %lld · %@": {
       "localizations": {
         "en": {
@@ -1354,12 +1424,32 @@
         }
       }
     },
+    "En avantajlı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best value"
+          }
+        }
+      }
+    },
     "Enjeksiyon bölgesi": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Injection site"
+          }
+        }
+      }
+    },
+    "Esnek, istediğin zaman iptal et": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flexible, cancel anytime"
           }
         }
       }
@@ -1556,6 +1646,16 @@
         }
       }
     },
+    "Haftalık ortalama, düzen ve belirtiler.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly average, consistency and symptoms."
+          }
+        }
+      }
+    },
     "Harcamayı dosyaya ekle": {
       "localizations": {
         "en": {
@@ -1678,6 +1778,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No weigh-ins yet. You can add one from the Today tab."
+          }
+        }
+      }
+    },
+    "Her ilacı ayrı ayrı takip et.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track each one separately."
           }
         }
       }
@@ -1958,22 +2068,6 @@
         }
       }
     },
-    "Kayıt ücretsiz kalır.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Logging stays free."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kayıt ücretsiz kalır."
-          }
-        }
-      }
-    },
     "Kayıtlar": {
       "localizations": {
         "en": {
@@ -1990,6 +2084,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your records may still be on the phone, but the app can’t read them right now. Export the file first, then reset."
+          }
+        }
+      }
+    },
+    "Kayıtlarından daha fazlasını al": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get more from your logs"
           }
         }
       }
@@ -2286,6 +2390,26 @@
         }
       }
     },
+    "Planlar yükleniyor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading plans"
+          }
+        }
+      }
+    },
+    "Planlar şu an gösterilemiyor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plans can’t be shown right now"
+          }
+        }
+      }
+    },
     "Plato": {
       "localizations": {
         "en": {
@@ -2432,6 +2556,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The purchase couldn’t be completed."
+          }
+        }
+      }
+    },
+    "Satın alma şu an yapılamıyor. Biraz sonra tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases aren’t available right now. Try again in a moment."
           }
         }
       }
@@ -2982,6 +3116,16 @@
         }
       }
     },
+    "Sınırsız doktor PDF’i": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited doctor PDFs"
+          }
+        }
+      }
+    },
     "TAHMİNİ": {
       "localizations": {
         "en": {
@@ -3118,6 +3262,36 @@
         }
       }
     },
+    "Tek seferlik ödeme, yenilenmez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time payment, never renews."
+          }
+        }
+      }
+    },
+    "Tek ödeme, abonelik yok": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay once, no subscription"
+          }
+        }
+      }
+    },
+    "Tekrar dene": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
     "Tipik dozlar. Dokunursan bugünkü doz metni güncellenir. Serum doz önermez.": {
       "localizations": {
         "en": {
@@ -3218,6 +3392,16 @@
         }
       }
     },
+    "Uygulamayı açmadan ana ekrandan kaydet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log right from your Home Screen."
+          }
+        }
+      }
+    },
     "Vazgeç": {
       "localizations": {
         "en": {
@@ -3294,6 +3478,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wegovy prescribing information: 0.25 → 0.5 → 1 → 1.7 → 2.4 mg, once weekly, each step usually 4 weeks. Serum does not recommend doses."
+          }
+        }
+      }
+    },
+    "Widget’tan doz kaydı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log doses from the widget"
           }
         }
       }
@@ -3520,6 +3714,16 @@
         }
       }
     },
+    "Yıllık planla devam et": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue with Yearly"
+          }
+        }
+      }
+    },
     "Zepbound, Mounjaro ile aynı molekül. Tipik basamaklar 2,5 → 15 mg, haftada bir, genellikle en az 4 hafta. Serum doz önermez.": {
       "localizations": {
         "en": {
@@ -3728,6 +3932,26 @@
         }
       }
     },
+    "Ömür boyu satın al": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy Lifetime"
+          }
+        }
+      }
+    },
+    "Ücretsiz planda ayda bir, Serum+ ile sınırsız.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free plan: one a month. Serum+: unlimited."
+          }
+        }
+      }
+    },
     "İLAÇ": {
       "localizations": {
         "en": {
@@ -3848,6 +4072,22 @@
         }
       }
     },
+    "İlk %@: %@, sonra %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First %1$@: %2$@, then %3$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk %1$@: %2$@, sonra %3$@"
+          }
+        }
+      }
+    },
     "İlk doz kaydından sonra bildirim izni sorulur.": {
       "localizations": {
         "en": {
@@ -3896,6 +4136,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "İnternet bağlantını kontrol edip tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your internet connection and try again."
+          }
+        }
+      }
+    },
+    "İstediğin zaman App Store’dan iptal edebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel anytime in the App Store."
           }
         }
       }
