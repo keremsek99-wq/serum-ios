@@ -43,4 +43,4 @@ Telefon Ayarlar → Serum → Dil ve Bölge ve Görünüm’ü testten önce not
 
 1. Doz gününü boş geç. Ertesi gün Bugün’de “Kaydet (geç)” ve “Atla” görünsün. Metin doz önermesin.
 2. “Atla” sonraki aralığı başlatsın. “Kaydet (geç)” bugünün dozunu yazsın.
-3. Kalan doz 1 veya 0 olunca “Kalem bitiyor” şeridi ve bildirim gelsin.
+3. Kalan doz 1 veya 0 olunca Bugün’deki Stok kutusunun değeri kırmızı yazılsın ve “Kalem bitiyor” bildirimi gelsin.

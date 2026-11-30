@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 /// Son dozla baslayan haftanin ozeti. Ilk surumde yalnizca doz ve gunluk cevaplari gosterir;
 /// kilo ve harcama modulleri eklendiginde kart genisler.
@@ -11,11 +12,6 @@ struct ChapterCardView: View {
     @Query(sort: \DailyAnswer.date, order: .reverse) private var answers: [DailyAnswer]
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @State private var hideName = true
-    @State private var showDossier = false
-    @State private var showWeight = false
-    @State private var showSymptom = false
-    @State private var showHabits = false
-    @State private var showRecords = false
 
     private var weightLabel: String {
         guard let change = Weight.change(weights) else { return String(localized: "Yok") }
@@ -33,34 +29,7 @@ struct ChapterCardView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("SERUM")
-                        .serumLabel()
-                        .kerning(2)
-                    Text("BÖLÜM \(doses.count)")
-                        .serumDisplay(68)
-                    Text("SÜRÜYOR.")
-                        .serumDisplay(28)
-                }
-
-                HStack(spacing: 10) {
-                    CardTile(title: String(localized: "DOZ"), value: DoseAmount.display(medication.doseText), note: hideName ? String(localized: "İlaç adı gizli") : MedicationPreset.displayName(medication.name))
-                    CardTile(title: String(localized: "BULANTI"), value: String(localized: "\(nauseaDays) gün"), note: String(localized: "\(weekAnswers.count) cevap"))
-                }
-                CardTile(title: String(localized: "KİLO"), value: weightLabel, note: String(localized: "İlk kayıttan beri · \(weights.count) tartı"))
-
-                Text("\(doses.count) DOZ KAYDEDİLDİ")
-                    .serumDisplay(22)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 14)
-                    .overlay(alignment: .top) {
-                        Rectangle().fill(Theme.onAccent).frame(height: 2)
-                    }
-            }
-            .padding(24)
-            .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 28))
-            .foregroundStyle(Theme.onAccent)
+            card
 
             Spacer()
 
@@ -71,44 +40,64 @@ struct ChapterCardView: View {
                 .frame(minHeight: 56)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
 
-            HStack(spacing: 10) {
-                Button("Kilo ekle") { showWeight = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                Button("Yan etki") { showSymptom = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                Button("Doktor dosyası") { showDossier = true }
-                    .buttonStyle(PrimaryButtonStyle())
+            // Kart paylasilacak bir sey: altinda yalnizca Paylas ve Kapat durur.
+            // Kilo, yan etki, kayitlar ve doktor dosyasi kendi sekmelerinde.
+            if let image = shareImage {
+                ShareLink(item: image, preview: SharePreview(Text(verbatim: "Serum"), image: image)) {
+                    Text("Paylaş")
+                        .serumText(16, weight: .semibold)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 16))
+                        .foregroundStyle(Theme.onAccent)
+                }
+                .accessibilityIdentifier("shareChapter")
             }
-
-            HStack(spacing: 10) {
-                Button("Kayıtlar") { showRecords = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                Button("Su") { showHabits = true }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityLabel("Su ve protein")
-                Button("Kapat") { dismiss() }
-                    .buttonStyle(SecondaryButtonStyle())
-            }
+            Button("Kapat") { dismiss() }
+                .buttonStyle(SecondaryButtonStyle())
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 24)
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
-        .sheet(isPresented: $showDossier) {
-            DossierView(medication: medication)
+    }
+
+    /// Paylasilan gorsel: kartin kendisi, sabit genislikte. Gizleme anahtari gorsele de yansir.
+    private var shareImage: Image? {
+        let renderer = ImageRenderer(content: card.frame(width: 360).padding(20).background(Theme.accentFill))
+        renderer.scale = 3
+        guard let rendered = renderer.uiImage else { return nil }
+        return Image(uiImage: rendered)
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("SERUM")
+                    .serumLabel()
+                    .kerning(2)
+                Text("BÖLÜM \(doses.count)")
+                    .serumDisplay(68)
+                Text("SÜRÜYOR.")
+                    .serumDisplay(28)
+            }
+
+            HStack(spacing: 10) {
+                CardTile(title: String(localized: "DOZ"), value: DoseAmount.display(medication.doseText), note: hideName ? String(localized: "İlaç adı gizli") : MedicationPreset.displayName(medication.name))
+                CardTile(title: String(localized: "BULANTI"), value: String(localized: "\(nauseaDays) gün"), note: String(localized: "\(weekAnswers.count) cevap"))
+            }
+            CardTile(title: String(localized: "KİLO"), value: weightLabel, note: String(localized: "İlk kayıttan beri · \(weights.count) tartı"))
+
+            Text("\(doses.count) DOZ KAYDEDİLDİ")
+                .serumDisplay(22)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 14)
+                .overlay(alignment: .top) {
+                    Rectangle().fill(Theme.onAccent).frame(height: 2)
+                }
         }
-        .sheet(isPresented: $showRecords) {
-            RecordsView()
-        }
-        .sheet(isPresented: $showWeight) {
-            QuestionView(question: QuestionPicker.weight, recordsDailyAnswer: false)
-        }
-        .sheet(isPresented: $showSymptom) {
-            SymptomView()
-        }
-        .sheet(isPresented: $showHabits) {
-            HabitView()
-        }
+        .padding(24)
+        .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 28))
+        .foregroundStyle(Theme.onAccent)
     }
 }
 

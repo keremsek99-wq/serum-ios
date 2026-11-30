@@ -58,7 +58,8 @@ enum Phase: Int, CaseIterable, Identifiable {
     var colors: PhaseColors {
         switch self {
         case .start:
-            return PhaseColors(highlight: Color(hex: 0xFFFFFF), main: Color(hex: 0xF2F2F2), shade: Color(hex: 0x8A8A8A))
+            // Acik limon: gri kure "kapali" gorunuyordu. Yukselis ile ayni aile, daha soluk.
+            return PhaseColors(highlight: Color(hex: 0xFFFFFF), main: Color(hex: 0xE6FF86), shade: Color(hex: 0x93AD1F))
         case .rise:
             return PhaseColors(highlight: Color(hex: 0xF6FFC2), main: Color(hex: 0xD7FF3A), shade: Color(hex: 0x7E9A0C))
         case .plateau:
