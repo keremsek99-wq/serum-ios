@@ -27,7 +27,7 @@ enum WhatsNewCatalog {
                     id: "plus",
                     symbol: "sparkles",
                     title: String(localized: "Serum+ geldi"),
-                    detail: String(localized: "Sınırsız doktor PDF’i, widget’tan kayıt, birden fazla ilaç ve içgörüler. Doz kaydı, hatırlatma ve yedek ücretsiz kalır.")
+                    detail: String(localized: "Sınırsız doktor PDF’i, widget’tan kayıt, birden fazla ilaç ve içgörüler. Yıllık planda 1 hafta ücretsiz deneme. Doz kaydı, hatırlatma ve yedek ücretsiz kalır.")
                 ),
                 WhatsNewItem(
                     id: "reminders",

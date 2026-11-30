@@ -1020,6 +1020,16 @@
         }
       }
     },
+    "Bölüm kartı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chapter card"
+          }
+        }
+      }
+    },
     "CSV olarak dışa aktar": {
       "localizations": {
         "en": {
@@ -1712,6 +1722,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "One weigh-in per day is kept; entering another today replaces the earlier one."
+          }
+        }
+      }
+    },
+    "HAKKINDA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ABOUT"
           }
         }
       }
@@ -2454,6 +2474,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Currency only changes the symbol shown. No exchange-rate conversion is applied: amounts you already entered keep the same number (for example, 1,200 entered in TL shows as 1,200)."
+          }
+        }
+      }
+    },
+    "Paylaş": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
           }
         }
       }
@@ -3266,12 +3296,12 @@
         }
       }
     },
-    "Sınırsız doktor PDF’i, widget’tan kayıt, birden fazla ilaç ve içgörüler. Doz kaydı, hatırlatma ve yedek ücretsiz kalır.": {
+    "Sınırsız doktor PDF’i, widget’tan kayıt, birden fazla ilaç ve içgörüler. Yıllık planda 1 hafta ücretsiz deneme. Doz kaydı, hatırlatma ve yedek ücretsiz kalır.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited doctor PDFs, logging from the widget, more than one medicine, and insights. Dose logging, reminders and backup stay free."
+            "value": "Unlimited doctor PDFs, logging from the widget, more than one medicine, and insights. The yearly plan comes with a 1-week free trial. Dose logging, reminders and backup stay free."
           }
         }
       }
@@ -3568,6 +3598,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log right from your Home Screen."
+          }
+        }
+      }
+    },
+    "VERİ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DATA"
           }
         }
       }
@@ -4456,46 +4496,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "SEVERITY"
-          }
-        }
-      }
-    },
-    "Bölüm kartı": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chapter card"
-          }
-        }
-      }
-    },
-    "HAKKINDA": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ABOUT"
-          }
-        }
-      }
-    },
-    "Paylaş": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share"
-          }
-        }
-      }
-    },
-    "VERİ": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DATA"
           }
         }
       }
