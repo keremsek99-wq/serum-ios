@@ -562,6 +562,36 @@
         }
       }
     },
+    "Ana ekran widget’ı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Screen widget"
+          }
+        }
+      }
+    },
+    "App Store puanlama penceresini açar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the App Store rating window."
+          }
+        }
+      }
+    },
+    "App Store’da yorum sayfasını açar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the review page on the App Store."
+          }
+        }
+      }
+    },
     "Apple Sağlık": {
       "localizations": {
         "en": {
@@ -768,12 +798,32 @@
         }
       }
     },
+    "Bildirimden girilen kayıt doğru ilaca yazılır, aynı gün çift kayıt olmaz, kalem azalınca akşam bir kez haber verilir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A log from a notification goes to the right medicine, the same day is never logged twice, and a low pen alert comes once in the evening."
+          }
+        }
+      }
+    },
     "Bildirimler kapalı. iPhone Ayarlar'dan Serum için açabilirsin.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Notifications are off. You can turn them on for Serum in iPhone Settings."
+          }
+        }
+      }
+    },
+    "Bir sorun ya da eksik görürsen geri bildirim de gönderebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If something is wrong or missing, you can also send feedback."
           }
         }
       }
@@ -800,6 +850,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu bir hatırlatma. Serum doz önermez."
+          }
+        }
+      }
+    },
+    "Bu ekran en fazla dört ayda bir gelir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This screen appears at most once every four months."
           }
         }
       }
@@ -960,6 +1020,16 @@
         }
       }
     },
+    "Bölüm kartı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chapter card"
+          }
+        }
+      }
+    },
     "CSV olarak dışa aktar": {
       "localizations": {
         "en": {
@@ -976,6 +1046,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Share CSV"
+          }
+        }
+      }
+    },
+    "CSV yedeği her ilacı, bölgeleri ve stoku olduğu gibi geri getirir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A CSV backup brings back every medicine, the injection sites and the stock as they were."
           }
         }
       }
@@ -1036,6 +1116,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "DOSES"
+          }
+        }
+      }
+    },
+    "Daha güvenilir hatırlatmalar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More reliable reminders"
           }
         }
       }
@@ -1510,6 +1600,16 @@
         }
       }
     },
+    "Geri bildirim gönder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send feedback"
+          }
+        }
+      }
+    },
     "Geri yükleme başarısız.": {
       "localizations": {
         "en": {
@@ -1622,6 +1722,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "One weigh-in per day is kept; entering another today replaces the earlier one."
+          }
+        }
+      }
+    },
+    "HAKKINDA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ABOUT"
           }
         }
       }
@@ -1848,6 +1958,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "RECORDS"
+          }
+        }
+      }
+    },
+    "KULLANICILAR NE DİYOR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHAT PEOPLE SAY"
           }
         }
       }
@@ -2358,6 +2478,16 @@
         }
       }
     },
+    "Paylaş": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        }
+      }
+    },
     "Planlanan gün geçti.": {
       "localizations": {
         "en": {
@@ -2426,6 +2556,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Protein done"
+          }
+        }
+      }
+    },
+    "Puan ver": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rate Serum"
           }
         }
       }
@@ -2738,6 +2878,16 @@
         }
       }
     },
+    "Serum küçük, bağımsız bir uygulama. App Store’daki puanın, aynı yoldan geçen başka insanların onu bulmasına yardım eder.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum is a small, independent app. Your App Store rating helps other people on the same path find it."
+          }
+        }
+      }
+    },
     "Serum tedavi özeti": {
       "localizations": {
         "en": {
@@ -2824,6 +2974,16 @@
         }
       }
     },
+    "Serum+ geldi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum+ is here"
+          }
+        }
+      }
+    },
     "Serum+ ilk doz kaydından sonra açılır.": {
       "localizations": {
         "en": {
@@ -2840,6 +3000,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serum can read your weight from Apple Health for the chart and write the weight you enter in Serum to Health. The estimated level is never written. Data is not used for ads or analytics and is not sent to iCloud. If you decline, the app works fully."
+          }
+        }
+      }
+    },
+    "Serum’u puanlar mısın?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Would you rate Serum?"
           }
         }
       }
@@ -3126,6 +3296,26 @@
         }
       }
     },
+    "Sınırsız doktor PDF’i, widget’tan kayıt, birden fazla ilaç ve içgörüler. Yıllık planda 1 hafta ücretsiz deneme. Doz kaydı, hatırlatma ve yedek ücretsiz kalır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited doctor PDFs, logging from the widget, more than one medicine, and insights. The yearly plan comes with a 1-week free trial. Dose logging, reminders and backup stay free."
+          }
+        }
+      }
+    },
+    "Sıradaki doza kalan süre ana ekranında. Serum+ ile widget’tan tek dokunuşla kayıt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time to your next dose on your Home Screen. With Serum+, log from the widget in one tap."
+          }
+        }
+      }
+    },
     "TAHMİNİ": {
       "localizations": {
         "en": {
@@ -3292,6 +3482,16 @@
         }
       }
     },
+    "Teşekkürler. İstersen App Store’da birkaç cümle de yazabilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you. If you like, you can also write a few lines on the App Store."
+          }
+        }
+      }
+    },
     "Tipik dozlar. Dokunursan bugünkü doz metni güncellenir. Serum doz önermez.": {
       "localizations": {
         "en": {
@@ -3398,6 +3598,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log right from your Home Screen."
+          }
+        }
+      }
+    },
+    "VERİ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DATA"
           }
         }
       }
@@ -3512,6 +3722,16 @@
         }
       }
     },
+    "YENİLİKLER": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHAT'S NEW"
+          }
+        }
+      }
+    },
     "Yalnızca kilo": {
       "localizations": {
         "en": {
@@ -3612,6 +3832,16 @@
         }
       }
     },
+    "Yedekten eksiksiz geri yükleme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete restore from backup"
+          }
+        }
+      }
+    },
     "Yedeği dışa aktar": {
       "localizations": {
         "en": {
@@ -3680,6 +3910,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Yorum yaz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a review"
           }
         }
       }
@@ -4256,46 +4496,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "SEVERITY"
-          }
-        }
-      }
-    },
-    "Bölüm kartı": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chapter card"
-          }
-        }
-      }
-    },
-    "HAKKINDA": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ABOUT"
-          }
-        }
-      }
-    },
-    "Paylaş": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share"
-          }
-        }
-      }
-    },
-    "VERİ": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DATA"
           }
         }
       }
