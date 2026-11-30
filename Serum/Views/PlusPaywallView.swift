@@ -113,7 +113,7 @@ struct PlusPaywallView: View {
             benefitRow(
                 icon: "doc.text.fill",
                 title: String(localized: "Sınırsız doktor PDF’i"),
-                detail: String(localized: "Ücretsiz planda ayda bir; Serum+ ile istediğin kadar.")
+                detail: String(localized: "Ücretsiz planda ayda bir, Serum+ ile sınırsız.")
             )
             benefitRow(
                 icon: "apps.iphone",
@@ -123,12 +123,12 @@ struct PlusPaywallView: View {
             benefitRow(
                 icon: "pills.fill",
                 title: String(localized: "Birden fazla ilaç"),
-                detail: String(localized: "Her ilacı ayrı takip et, aralarında geçiş yap.")
+                detail: String(localized: "Her ilacı ayrı ayrı takip et.")
             )
             benefitRow(
                 icon: "chart.line.uptrend.xyaxis",
                 title: String(localized: "İçgörüler"),
-                detail: String(localized: "Haftalık ortalama, düzen ve belirtiler, kendi kayıtlarından.")
+                detail: String(localized: "Haftalık ortalama, düzen ve belirtiler.")
             )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -330,7 +330,7 @@ struct PlusPaywallView: View {
                     .serumText(13)
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
-            } else {
+            } else if selected != nil {
                 Label(PaywallCopy.reassurance(for: selected), systemImage: "checkmark.shield")
                     .serumText(12)
                     .foregroundStyle(Theme.muted)
