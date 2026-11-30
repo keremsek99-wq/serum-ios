@@ -15,8 +15,16 @@ final class PlusEntitlement: ObservableObject {
     @Published private(set) var purchased = false
     @Published private(set) var products: [Product] = []
     @Published private(set) var isPurchasing = false
-    /// Urun listesi en az bir kez istendi mi; paywall "yukleniyor" ile "yuklenemedi"yi ayirir.
+    /// Urun listesi en az bir kez istendi mi.
     @Published private(set) var didLoadProducts = false
+    /// Paywall'da gosterilen planlar; fiyatlar StoreKit'ten gelir.
+    @Published private(set) var plans: [PaywallPlan] = []
+    /// Paywall plan alaninin durumu: yukleniyor, hazir veya yuklenemedi (tekrar dene).
+    @Published private(set) var planLoad: PlanLoad = .idle
+
+    enum PlanLoad: Equatable {
+        case idle, loading, loaded, failed
+    }
     @Published var lastMessage: String?
 
     private var updates: Task<Void, Never>?
@@ -46,10 +54,57 @@ final class PlusEntitlement: ObservableObject {
     }
 
     func refresh() async {
-        let loaded = (try? await Product.products(for: Self.productIDs)) ?? []
-        products = Self.ordered(loaded, by: \.id)
+        #if DEBUG
+        // Yalnizca ekran goruntusu ve test: "-paywallState loading|failed" bu durumlari sabitler.
+        switch UserDefaults.standard.string(forKey: "paywallState") {
+        case "loading":
+            planLoad = .loading
+            return
+        case "failed":
+            planLoad = .failed
+            return
+        default:
+            break
+        }
+        #endif
+        if plans.isEmpty { planLoad = .loading }
+        do {
+            let loaded = try await Product.products(for: Self.productIDs)
+            products = Self.ordered(loaded, by: \.id)
+            var built: [PaywallPlan] = []
+            for product in products {
+                built.append(await PaywallPlan(product: product))
+            }
+            if !built.isEmpty { plans = built }
+        } catch {
+            // Eldeki planlar kalir; hic yoksa "tekrar dene" gosterilir.
+        }
+        #if DEBUG
+        if plans.isEmpty, Self.usesBundledCatalog {
+            plans = PaywallCatalog.bundled()
+        }
+        #endif
+        planLoad = plans.isEmpty ? .failed : .loaded
         didLoadProducts = true
         await refreshEntitlement()
+    }
+
+    #if DEBUG
+    /// `simctl` ile acilan ekran goruntusu ve UI testlerinde StoreKit yapilandirmasi devrede degildir;
+    /// fiyatlar Products.storekit dosyasindan okunur.
+    private static var usesBundledCatalog: Bool {
+        let defaults = UserDefaults.standard
+        return defaults.string(forKey: "seedState") != nil || defaults.bool(forKey: "uiTesting") || defaults.bool(forKey: "paywallPreview")
+    }
+    #endif
+
+    /// Paywall'daki secili plan. StoreKit urunu yoksa (yalnizca DEBUG onizleme) satin alma yapilmaz.
+    func purchase(_ plan: PaywallPlan) async {
+        if let product = products.first(where: { $0.id == plan.id }) {
+            await purchase(product)
+        } else {
+            lastMessage = String(localized: "Satın alma şu an yapılamıyor. Biraz sonra tekrar dene.")
+        }
     }
 
     func refreshEntitlement() async {

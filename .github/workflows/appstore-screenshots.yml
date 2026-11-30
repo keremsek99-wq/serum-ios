@@ -96,6 +96,22 @@ jobs:
               shot 06-cost-usd -seedState midweek -openSheet cost -currencyCode USD
               shot 01-home -seedState midweek
             fi
+            # Serum+ paywall in light and dark, both languages, plus loading/error states
+            # (not for upload; design review).
+            if [ "$size" = "6.9" ]; then
+              for lang in tr en; do
+                case $lang in tr) locale=tr_TR ;; en) locale=en_US ;; esac
+                out="shots/paywall/$lang"
+                mkdir -p "$out"
+                for mode in light dark; do
+                  xcrun simctl ui "$UDID" appearance "$mode"
+                  shot "paywall-$mode" -seedState midweek -openSheet paywall
+                done
+                xcrun simctl ui "$UDID" appearance light
+                shot paywall-loading -seedState midweek -openSheet paywall -paywallState loading
+                shot paywall-error -seedState midweek -openSheet paywall -paywallState failed
+              done
+            fi
             # Largest accessibility text size (AX5), English, for the Dynamic Type review.
             if [ "$size" = "6.9" ]; then
               lang=en locale=en_US out="shots/large-text/en"
