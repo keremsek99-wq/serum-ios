@@ -24,7 +24,7 @@ struct PlusPaywallView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 28) {
+            VStack(spacing: 22) {
                 hero
                 benefits
                 planSection
@@ -32,10 +32,11 @@ struct PlusPaywallView: View {
                 footer
             }
             .padding(.horizontal, 24)
+            .padding(.top, 20)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .top, spacing: 0) { closeBar }
+        .overlay(alignment: .topTrailing) { closeButton }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !inlineCTA {
                 ctaBlock
@@ -57,45 +58,41 @@ struct PlusPaywallView: View {
 
     // MARK: - Kapat
 
-    private var closeBar: some View {
-        HStack {
-            Spacer()
-            Button { dismiss() } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(Theme.ink)
-                    .frame(width: 34, height: 34)
-                    .background(Theme.surface, in: Circle())
-                    .overlay(Circle().strokeBorder(Theme.line, lineWidth: 1))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Kapat"))
-            .accessibilityIdentifier("paywallClose")
+    private var closeButton: some View {
+        Button { dismiss() } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(Theme.ink)
+                .frame(width: 34, height: 34)
+                .background(Theme.surface, in: Circle())
+                .overlay(Circle().strokeBorder(Theme.line, lineWidth: 1))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 4)
-        .background(Theme.ground)
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Kapat"))
+        .accessibilityIdentifier("paywallClose")
+        .padding(.top, 8)
+        .padding(.trailing, 12)
     }
 
     // MARK: - Baslik
 
     private var hero: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             Image("BrandMark")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 84, height: 84)
-                .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
+                .frame(width: 64, height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
                 .accessibilityHidden(true)
             Text("SERUM+")
                 .serumLabel(13)
                 .kerning(2)
                 .foregroundStyle(Theme.accent)
             Text("Kayıtlarından daha fazlasını al")
-                .serumDisplay(36)
+                .serumDisplay(34)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -112,7 +109,7 @@ struct PlusPaywallView: View {
     // MARK: - Faydalar (yalnizca gercekten var olan Serum+ ozellikleri)
 
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             benefitRow(
                 icon: "doc.text.fill",
                 title: String(localized: "Sınırsız doktor PDF’i"),
@@ -172,7 +169,7 @@ struct PlusPaywallView: View {
     }
 
     private var planList: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
             ForEach(plans) { plan in
                 planCard(plan)
             }
@@ -221,9 +218,9 @@ struct PlusPaywallView: View {
                 .padding(.leading, inlineCTA ? 34 : 0)
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.vertical, 12)
             .padding(.top, badge ? 6 : 0)
-            .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -264,7 +261,7 @@ struct PlusPaywallView: View {
             ForEach(0..<3, id: \.self) { _ in
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(Theme.surface)
-                    .frame(height: 76)
+                    .frame(height: 68)
                     .overlay(
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .strokeBorder(Theme.line, lineWidth: 1)

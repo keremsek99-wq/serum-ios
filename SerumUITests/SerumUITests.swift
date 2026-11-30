@@ -291,14 +291,28 @@ final class SerumUITests: XCTestCase {
 
         let cta = app.buttons["plusCTA"]
         XCTAssertEqual(cta.label, "Yıllık planla devam et")
-        app.buttons["plan.serum.plus.monthly"].tap()
-        XCTAssertEqual(cta.label, "Aylık planla devam et")
-        app.buttons["plan.serum.plus.lifetime"].tap()
-        XCTAssertEqual(cta.label, "Ömür boyu satın al")
+        selectPlan(app.buttons["plan.serum.plus.monthly"], in: app)
+        XCTAssertTrue(waitForLabel(cta, "Aylık planla devam et"), "CTA aylik plani gostermeli, \(cta.label)")
+        selectPlan(app.buttons["plan.serum.plus.lifetime"], in: app)
+        XCTAssertTrue(waitForLabel(cta, "Ömür boyu satın al"), "CTA omur boyu plani gostermeli, \(cta.label)")
         XCTAssertFalse(app.staticTexts["introLine"].exists, "StoreKit teklif bildirmiyorsa deneme yazisi yok")
 
         app.buttons["paywallClose"].tap()
         XCTAssertFalse(app.staticTexts["paywallHeadline"].waitForExistence(timeout: 3), "Kapat paywall'u kapatir")
+    }
+
+    /// Plan karti alttaki sabit dugme cubugunun altinda kalmasin diye once kaydirilir.
+    private func selectPlan(_ plan: XCUIElement, in app: XCUIApplication) {
+        let cta = app.buttons["plusCTA"]
+        for _ in 0..<4 where plan.frame.maxY > cta.frame.minY - 24 {
+            app.swipeUp()
+        }
+        plan.tap()
+    }
+
+    private func waitForLabel(_ element: XCUIElement, _ label: String, timeout: TimeInterval = 5) -> Bool {
+        let predicate = NSPredicate(format: "label == %@", label)
+        return XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)], timeout: timeout) == .completed
     }
 
     /// Fiyatlar yuklenemezse "tekrar dene" gosterilir; ham hata metni yok.
