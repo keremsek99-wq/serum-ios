@@ -462,6 +462,41 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(SymptomTrend.recent(notes: notes, withinDays: 0, now: now, calendar: calendar).isEmpty)
     }
 
+    func testPlusEntitlementIgnoresRefundedExpiredAndForeignTransactions() {
+        let now = Date(timeIntervalSince1970: 1_764_201_600)
+        let later = now.addingTimeInterval(86_400)
+        let earlier = now.addingTimeInterval(-86_400)
+        // Omur boyu: suresi yok, iade yoksa acik.
+        XCTAssertTrue(PlusEntitlement.grants(productID: "serum.plus.lifetime", revocationDate: nil, expirationDate: nil, now: now))
+        // Abonelik: donem bitmediyse acik, bittiyse kapali.
+        XCTAssertTrue(PlusEntitlement.grants(productID: "serum.plus.monthly", revocationDate: nil, expirationDate: later, now: now))
+        XCTAssertFalse(PlusEntitlement.grants(productID: "serum.plus.yearly", revocationDate: nil, expirationDate: earlier, now: now))
+        // Iade edilen islem hak vermez.
+        XCTAssertFalse(PlusEntitlement.grants(productID: "serum.plus.lifetime", revocationDate: earlier, expirationDate: nil, now: now))
+        // Baska urun kimligi hak vermez.
+        XCTAssertFalse(PlusEntitlement.grants(productID: "com.example.other", revocationDate: nil, expirationDate: nil, now: now))
+    }
+
+    func testPaywallKeepsMonthlyYearlyLifetimeOrder() {
+        let shuffled = ["serum.plus.lifetime", "unknown", "serum.plus.monthly", "serum.plus.yearly"]
+        XCTAssertEqual(
+            PlusEntitlement.ordered(shuffled, by: \.self),
+            ["serum.plus.monthly", "serum.plus.yearly", "serum.plus.lifetime", "unknown"]
+        )
+    }
+
+    func testPaywallShowsBillingPeriodAndLocalizedPrivacyLink() {
+        // Testler Turkce calisir (project.yml: language tr).
+        XCTAssertEqual(PlusPeriod.month(1).suffix, "/ ay")
+        XCTAssertEqual(PlusPeriod.year(1).suffix, "/ yıl")
+        XCTAssertEqual(PlusPeriod.oneTime.suffix, "tek seferlik")
+        XCTAssertTrue(PlusPeriod.month(1).isSubscription)
+        XCTAssertFalse(PlusPeriod.oneTime.isSubscription)
+        XCTAssertEqual(LegalLinks.privacy(languageCode: "tr").absoluteString, "https://serum-app-murex.vercel.app/privacy.html")
+        XCTAssertEqual(LegalLinks.privacy(languageCode: "en").absoluteString, "https://serum-app-murex.vercel.app/en/privacy.html")
+        XCTAssertEqual(LegalLinks.privacy(languageCode: "de").absoluteString, "https://serum-app-murex.vercel.app/en/privacy.html")
+    }
+
     func testPlusGatesStayClosedUntilADoseExists() {
         XCTAssertEqual(PlusGate.offer(hasLoggedDose: false, isPremium: false), .waitForFirstDose)
         XCTAssertEqual(PlusGate.offer(hasLoggedDose: true, isPremium: false), .paywall)

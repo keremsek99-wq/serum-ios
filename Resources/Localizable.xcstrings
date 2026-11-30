@@ -4,16 +4,6 @@
     "": {
       "shouldTranslate": false
     },
-    "\n\nKayıtlar bu telefonda kalır. Apple Sağlık isteğe bağlıdır ve yalnızca kilo içindir. Ayrıntı PRIVACY.md dosyasındadır.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\n\nYour records stay on this phone. Apple Health is optional and only used for weight. Details are in PRIVACY.md."
-          }
-        }
-      }
-    },
     "%@ %@": {
       "localizations": {
         "en": {
@@ -26,6 +16,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ %@"
           }
         }
       }
@@ -406,6 +406,86 @@
         }
       }
     },
+    "/ %lld ay": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ %lld months"
+          }
+        }
+      }
+    },
+    "/ %lld gün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ %lld days"
+          }
+        }
+      }
+    },
+    "/ %lld hafta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ %lld weeks"
+          }
+        }
+      }
+    },
+    "/ %lld yıl": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ %lld years"
+          }
+        }
+      }
+    },
+    "/ ay": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ month"
+          }
+        }
+      }
+    },
+    "/ gün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ day"
+          }
+        }
+      }
+    },
+    "/ hafta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ week"
+          }
+        }
+      }
+    },
+    "/ yıl": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ year"
+          }
+        }
+      }
+    },
     "APPLE SAĞLIK": {
       "localizations": {
         "en": {
@@ -422,6 +502,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "SETTINGS"
+          }
+        }
+      }
+    },
+    "Aboneliği yönet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage subscription"
           }
         }
       }
@@ -508,6 +598,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Monthly"
+          }
+        }
+      }
+    },
+    "Aylık ve yıllık Serum+ otomatik yenilenen aboneliktir. Ödeme, satın almayı onayladığında Apple Kimliği hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla yenilenir. Aboneliği App Store hesap ayarlarından yönetebilir veya iptal edebilirsin. Ömür boyu tek seferlik satın almadır, yenilenmez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum+ Monthly and Yearly are auto-renewable subscriptions. Payment is charged to your Apple Account when you confirm the purchase. A subscription renews for the same period and price unless it is canceled at least 24 hours before the period ends. You can manage or cancel it in your App Store account settings. Lifetime is a one-time purchase and does not renew."
           }
         }
       }
@@ -1386,12 +1486,22 @@
         }
       }
     },
-    "Gizlilik: hesap yok, izleme yok. Kayıtlar bu telefonda durur. Tam metin PRIVACY.md dosyasındadır.": {
+    "Gizlilik politikası": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privacy: no account, no tracking. Your records stay on this phone. The full text is in PRIVACY.md."
+            "value": "Privacy Policy"
+          }
+        }
+      }
+    },
+    "Gizlilik: hesap yok, izleme yok. Kayıtlar bu telefonda durur.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy: no account, no tracking. Your records stay on this phone."
           }
         }
       }
@@ -1964,18 +2074,12 @@
         }
       }
     },
-    "Koşullar": {
+    "Kullanım koşulları": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terms"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koşullar"
+            "value": "Terms of Use"
           }
         }
       }
@@ -3560,6 +3664,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "an estimate, not a medical measurement"
+          }
+        }
+      }
+    },
+    "tek seferlik": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "one-time"
           }
         }
       }

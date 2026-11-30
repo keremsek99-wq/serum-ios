@@ -31,6 +31,15 @@ enum SnapshotSync {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    /// Kayit olmadan, yalnizca widget goruntusunu guncel hakla yeniden yazar (or. Serum+ acildi veya bitti).
+    static func republish(context: ModelContext, activeStamp: Double, canLogFromWidget: Bool) {
+        let medications = (try? context.fetch(FetchDescriptor<Medication>())) ?? []
+        guard let active = ActiveMedication.pick(medications, stamp: activeStamp) else { return }
+        let ordered = [active] + medications.filter { $0.persistentModelID != active.persistentModelID }
+        let doses = (try? context.fetch(FetchDescriptor<DoseLog>())) ?? []
+        sync(context: context, medications: ordered, doses: doses, canLogFromWidget: canLogFromWidget)
+    }
+
     static func make(medications: [Medication], doses: [DoseLog], canLogFromWidget: Bool, now: Date = .now) -> SerumSnapshot {
         let lines = medications.map { medication in
             let own = doses.filter { $0.medicationName == medication.name }.map(\.date).sorted().suffix(16)
