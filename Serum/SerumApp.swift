@@ -139,6 +139,8 @@ struct RootView: View {
         }
         // Serum+ hakki her acilista yuklenir; yalnizca paywall acilinca degil.
         .task { await plus.start() }
+        // Buyuk surumden sonra Yenilikler, uygun zamanda degerlendirme ekrani (LaunchPromptPolicy).
+        .launchPrompts()
         .onChange(of: scenePhase) {
             // Arka planda biten veya iade edilen abonelik one gelince fark edilsin.
             if scenePhase == .active { Task { await plus.refreshEntitlement() } }
