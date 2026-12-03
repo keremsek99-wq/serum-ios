@@ -220,10 +220,11 @@ struct HomeView: View {
                 Button {
                     showProfile = true
                 } label: {
+                    // Simge yaziyla birlikte buyur; sabit cerceve yok (buyuk yazida kirpilmasin).
                     Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 20, weight: .semibold))
+                        .serumText(20, weight: .semibold)
                         .foregroundStyle(Theme.muted)
-                        .frame(width: 44, height: 44, alignment: .trailing)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

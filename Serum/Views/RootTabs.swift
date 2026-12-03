@@ -57,9 +57,10 @@ struct RootTabs: View {
                 showAdd = true
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 24, weight: .bold))
+                    .serumText(24, weight: .bold)
                     .foregroundStyle(Theme.onAccent)
-                    .frame(width: 56, height: 56)
+                    .padding(12)
+                    .frame(minWidth: 56, minHeight: 56)
                     .background(Theme.accentFill, in: Circle())
             }
             .buttonStyle(.plain)
@@ -82,9 +83,9 @@ struct RootTabs: View {
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: symbol)
-                    .font(.system(size: 20, weight: .semibold))
+                    .serumText(20, weight: .semibold)
                 Text(verbatim: title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .serumText(12, weight: .semibold)
                     .lineLimit(1)
                     .fixedSize()
             }
