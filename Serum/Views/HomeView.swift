@@ -362,6 +362,8 @@ struct HomeView: View {
                     Text(verbatim: Percent.text(level, approximate: true))
                         .serumDisplay(32)
                         .foregroundStyle(Theme.accent)
+                        .fixedSize()
+                        .layoutPriority(1)
                 }
                 LevelCurveView(samples: samples, nowIndex: HomeView.curveHalfSpan, color: phase.colors.main)
                     .frame(height: compact ? 70 : 96)
@@ -453,6 +455,8 @@ struct HomeView: View {
                 VStack(spacing: 4) {
                     Text(verbatim: calendar.veryShortWeekdaySymbols[(calendar.component(.weekday, from: day) - 1) % 7])
                         .font(.system(size: 14, weight: .semibold))
+                        .lineLimit(1)
+                        .fixedSize()
                         .foregroundStyle(dosed ? Theme.onAccent : (offset > 0 ? Theme.muted : Theme.ink))
                         .frame(width: 36, height: 36)
                         .background(dosed ? Theme.accentFill : Theme.surface, in: Circle())

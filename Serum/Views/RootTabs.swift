@@ -85,6 +85,8 @@ struct RootTabs: View {
                     .font(.system(size: 20, weight: .semibold))
                 Text(verbatim: title)
                     .font(.system(size: 12, weight: .semibold))
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .foregroundStyle(isOn ? Theme.ink : Theme.muted)
             .frame(minWidth: 76, minHeight: 48)
