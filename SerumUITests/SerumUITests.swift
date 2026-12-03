@@ -442,7 +442,8 @@ final class SerumUITests: XCTestCase {
             app.launch()
             sleep(2)
             try app.performAccessibilityAudit(for: [.dynamicType, .textClipped, .contrast, .sufficientElementDescription, .hitRegion]) { issue in
-                let line = "\(seed)/\(sheet) · \(issue.auditType.rawValue) · \(issue.compactDescription) · \(issue.element?.label ?? "-")"
+                let where_ = issue.element.map { "\($0.elementType.rawValue) id=\($0.identifier) frame=\($0.frame)" } ?? "-"
+                let line = "\(seed)/\(sheet) · \(issue.auditType.rawValue) · \(issue.compactDescription) · \(issue.element?.label ?? "-") · \(issue.detailedDescription) · \(where_)"
                 report.append(line)
                 print("AUDIT", line)
                 // Kirpilan metin ve tanimsiz oge gercek hatadir; testi bozar.
