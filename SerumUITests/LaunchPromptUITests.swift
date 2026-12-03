@@ -44,13 +44,13 @@ final class LaunchPromptUITests: XCTestCase {
         XCTAssertEqual(close.label, "Kapat")
         close.tap()
         XCTAssertFalse(app.buttons["reviewPrimary"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.tabBars.buttons["Bugün"].exists)
+        XCTAssertTrue(app.buttons["Bugün"].exists)
     }
 
     /// Onizleme istenmeden ekran goruntusu/test modunda hicbir ekran kendiliginden acilmaz.
     func testNoPromptWithoutPreview() {
         let app = launch([])
-        XCTAssertTrue(app.tabBars.buttons["Bugün"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["Bugün"].waitForExistence(timeout: 30))
         XCTAssertFalse(app.buttons["reviewPrimary"].waitForExistence(timeout: 4))
         XCTAssertFalse(app.buttons["whatsNewContinue"].exists)
     }

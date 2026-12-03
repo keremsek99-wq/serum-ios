@@ -7,6 +7,10 @@ import CoreTransferable
 /// Ilac, bildirim, stok, yedek, Saglik, uyari ve gizlilik.
 struct SettingsView: View {
     @Bindable var medication: Medication
+    /// Bugun'den sayfa olarak acildiginda ustte Kapat dugmesi gosterilir.
+    var showsDismiss = false
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(Reminders.hourKey) private var reminderHour = Reminders.defaultHour
 
     @Environment(\.modelContext) private var context
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
@@ -29,15 +33,43 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("AYARLAR")
-                    .serumLabel()
-                    .kerning(2)
-                    .foregroundStyle(Theme.accent)
-                    .padding(.top, 24)
-                Text(medication.name)
-                    .serumDisplay(36)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityLabel("Seçili ilaç \(medication.name)")
+                HStack {
+                    Text("PROFİL")
+                        .serumLabel()
+                        .kerning(2)
+                        .foregroundStyle(Theme.accent)
+                    Spacer()
+                    if showsDismiss {
+                        Button("Kapat") { dismiss() }
+                            .serumText(15, weight: .semibold)
+                            .foregroundStyle(Theme.muted)
+                            .frame(minHeight: 44)
+                            .accessibilityIdentifier("profileClose")
+                    }
+                }
+                .padding(.top, 20)
+
+                // Tedavi karti: ilac, doz ve kayitlardan uc sayi.
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("TEDAVİN")
+                        .serumLabel(11)
+                        .kerning(2)
+                    Text(verbatim: "\(MedicationPreset.displayName(medication.name)) · \(DoseAmount.display(medication.doseText))")
+                        .serumDisplay(34)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityLabel("Seçili ilaç \(medication.name)")
+                    HStack(alignment: .top, spacing: 8) {
+                        heroStat(value: "\(weeksOnTreatment)", label: String(localized: "hafta"))
+                        heroStat(value: "\(ownDoseCount)", label: String(localized: "doz"))
+                        heroStat(value: Weight.change(weights).map { Weight.kg($0, signed: true) } ?? "—", label: String(localized: "ilk tartıdan beri"))
+                    }
+                }
+                .padding(18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 24))
+                .foregroundStyle(Theme.onAccent)
 
                 // Dort grup: Ilac, Serum+, Veri, Hakkinda. Evre Bugun'deki evre satirindan,
                 // stok Bugun'deki stok kutusundan acilir; burada tekrar edilmez.
@@ -93,6 +125,26 @@ struct SettingsView: View {
                 .serumText(14, weight: .semibold)
                 .tint(Theme.accent)
                 #endif
+
+                Text("HATIRLATMA")
+                    .settingsHeader()
+                HStack {
+                    Text("Doz günü bildirimi")
+                        .serumText(16, weight: .semibold)
+                    Spacer(minLength: 8)
+                    Picker("Doz günü bildirimi", selection: $reminderHour) {
+                        ForEach(Reminders.hourChoices, id: \.self) { hour in
+                            Text(verbatim: Reminders.hourLabel(hour)).tag(hour)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(Theme.accent)
+                    .accessibilityIdentifier("reminderHourPicker")
+                }
+                .padding(.horizontal, 16)
+                .frame(minHeight: 56)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                .accessibilityElement(children: .contain)
 
                 Text("VERİ")
                     .settingsHeader()
@@ -157,6 +209,10 @@ struct SettingsView: View {
                 Text("Gizlilik: hesap yok, izleme yok. Kayıtlar bu telefonda durur.")
                     .serumText(13)
                     .foregroundStyle(Theme.muted)
+                Link("Serum’u puanla", destination: ReviewLinks.writeReview)
+                    .serumText(15, weight: .semibold)
+                    .foregroundStyle(Theme.accent)
+                    .frame(minHeight: 44)
                 Link("Gizlilik politikası", destination: LegalLinks.privacy())
                     .serumText(13, weight: .semibold)
                     .foregroundStyle(Theme.accent)
@@ -174,6 +230,9 @@ struct SettingsView: View {
         }
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
+        .onChange(of: reminderHour) {
+            Reminders.sync(context: context)
+        }
         .onChange(of: healthOn) {
             if healthOn {
                 showHealthPrompt = true
@@ -208,6 +267,31 @@ struct SettingsView: View {
                 notice = String(localized: "Dosya seçilemedi.")
             }
         }
+    }
+
+    private var ownDoseCount: Int {
+        doses.filter { $0.medicationName == medication.name }.count
+    }
+
+    /// Ilk doz kaydindan bugune gecen hafta sayisi (en az 1; kayit yoksa 0).
+    private var weeksOnTreatment: Int {
+        guard let first = doses.filter({ $0.medicationName == medication.name }).map(\.date).min() else { return 0 }
+        let days = Calendar.current.dateComponents([.day], from: first, to: .now).day ?? 0
+        return max(1, days / 7 + 1)
+    }
+
+    private func heroStat(value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: value)
+                .serumDisplay(26)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(verbatim: label)
+                .serumText(12, weight: .semibold)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func openPlus() {

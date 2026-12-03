@@ -13,17 +13,14 @@ final class SerumUITests: XCTestCase {
 
         let core = app.buttons["Dozu kaydet"]
         XCTAssertTrue(core.waitForExistence(timeout: 30), "Cekirdek doz gununde buton olarak gorunmeli")
-        XCTAssertTrue(app.staticTexts["Bugün"].exists, "Sonraki doz 'Bugün' olmali")
+        XCTAssertTrue(app.staticTexts["Doz günü."].exists, "Baslik doz gununu soylemeli")
 
         core.press(forDuration: 1.8)
 
-        XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 10), "Kayittan sonra sonraki doz 7 gun olmali")
+        XCTAssertTrue(app.staticTexts["7 gün kaldı."].waitForExistence(timeout: 10), "Kayittan sonra sonraki doz 7 gun olmali")
         XCTAssertFalse(app.buttons["Dozu kaydet"].exists, "Kayittan sonra cekirdek buton olmamali")
 
-        let questionButton = app.buttons["Bugünün sorusu"]
-        XCTAssertTrue(questionButton.waitForExistence(timeout: 5))
-        questionButton.tap()
-
+        // Gunun sorusu ana ekranda, sayfa acmadan cevaplanir.
         let answer = app.buttons["YOK"]
         XCTAssertTrue(answer.waitForExistence(timeout: 10), "Doz gunu bulanti sorusu sorulmali")
         answer.tap()
@@ -42,7 +39,7 @@ final class SerumUITests: XCTestCase {
         core.press(forDuration: 0.2)
         sleep(2)
         XCTAssertTrue(app.buttons["Dozu kaydet"].exists, "Kisa dokunus kayit yapmamali")
-        XCTAssertTrue(app.staticTexts["Bugün"].exists)
+        XCTAssertTrue(app.staticTexts["Doz günü."].exists)
     }
 
     /// Stok kutusu maliyet ekranini acar; ornek kutunun tutari ve kalan flakon gorunur.
@@ -80,8 +77,11 @@ final class SerumUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-resetStore", "YES", "-uiTesting", "YES"]
         app.launch()
 
-        let preset = app.buttons["TİRZEPATİD"]
-        XCTAssertTrue(preset.waitForExistence(timeout: 30), "Bos depoda kurulum ekrani acilmali")
+        let begin = app.buttons["İlacını seç"]
+        XCTAssertTrue(begin.waitForExistence(timeout: 30), "Bos depoda karsilama ekrani acilmali")
+        begin.tap()
+        let preset = app.buttons["MOUNJARO"]
+        XCTAssertTrue(preset.waitForExistence(timeout: 10), "En cok kullanilan ilaclar tek dokunusla secilmeli")
         preset.tap()
         app.buttons["Devam"].tap()
 
@@ -95,7 +95,7 @@ final class SerumUITests: XCTestCase {
         let core = app.buttons["Dozu kaydet"]
         XCTAssertTrue(core.waitForExistence(timeout: 15), "Kurulumdan sonra ilk gun doz gunu olmali")
         core.press(forDuration: 1.8)
-        XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["7 gün kaldı."].waitForExistence(timeout: 10))
 
         app.buttons["Stok"].tap()
         let priceField = app.textFields["priceField"]
@@ -109,8 +109,8 @@ final class SerumUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-uiTesting", "YES"]
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 30), "Doz kaydi yeniden acilista korunmali")
-        XCTAssertFalse(app.buttons["TİRZEPATİD"].exists, "Kurulum ekrani tekrar gelmemeli")
+        XCTAssertTrue(app.staticTexts["7 gün kaldı."].waitForExistence(timeout: 30), "Doz kaydi yeniden acilista korunmali")
+        XCTAssertFalse(app.buttons["İlacını seç"].exists, "Kurulum ekrani tekrar gelmemeli")
         XCTAssertEqual(app.buttons["Stok"].value as? String, "3 doz", "Bir kalemde 4 doz, ayni gun kaydedilen doz dusmeli")
         app.buttons["Stok"].tap()
         XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Kutu kaydi yeniden acilista korunmali")
@@ -158,9 +158,9 @@ final class SerumUITests: XCTestCase {
         let core = app.buttons["Dozu kaydet"]
         XCTAssertTrue(core.waitForExistence(timeout: 10))
         core.press(forDuration: 1.8)
-        XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["7 gün kaldı."].waitForExistence(timeout: 10))
 
-        app.tabBars.buttons["Takip"].tap()
+        app.buttons["Yolculuk"].tap()
         let dossier = app.buttons["Doktor dosyası"]
         XCTAssertTrue(dossier.waitForExistence(timeout: 10))
         dossier.tap()
@@ -183,7 +183,7 @@ final class SerumUITests: XCTestCase {
         let confirm = app.buttons["Dünkü dozu kaydet"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Dunku doz tek dokunusla degil, onayla kaydedilmeli")
         confirm.tap()
-        XCTAssertTrue(app.staticTexts["6 gün"].waitForExistence(timeout: 10), "Dun yapilan dozdan sonra 6 gun kalmali")
+        XCTAssertTrue(app.staticTexts["6 gün kaldı."].waitForExistence(timeout: 10), "Dun yapilan dozdan sonra 6 gun kalmali")
     }
 
     /// Bugun degisen doz, "Dun yaptim" kaydina yazilmaz; dun eski dozla kalir.
@@ -207,9 +207,9 @@ final class SerumUITests: XCTestCase {
         let prompt = app.staticTexts["Dünkü doz 5 mg olarak kaydedilsin mi?"]
         XCTAssertTrue(prompt.waitForExistence(timeout: 5), "Onay, bugunku degil dunku dozu soylemeli")
         app.buttons["Dünkü dozu kaydet"].tap()
-        XCTAssertTrue(app.staticTexts["6 gün"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["6 gün kaldı."].waitForExistence(timeout: 10))
 
-        app.tabBars.buttons["Takip"].tap()
+        app.buttons["Yolculuk"].tap()
         XCTAssertTrue(app.buttons["Doktor dosyası"].waitForExistence(timeout: 10))
         app.buttons["Doktor dosyası"].tap()
         XCTAssertTrue(app.staticTexts["TEDAVİ ÖZETİ"].waitForExistence(timeout: 10))
@@ -230,13 +230,13 @@ final class SerumUITests: XCTestCase {
         let core = app.buttons["Dozu kaydet"]
         XCTAssertTrue(core.waitForExistence(timeout: 30))
         core.press(forDuration: 1.8)
-        XCTAssertTrue(app.staticTexts["7 gün"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["7 gün kaldı."].waitForExistence(timeout: 10))
 
         let undo = app.buttons["Geri al"]
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
         undo.tap()
         XCTAssertTrue(app.buttons["Dozu kaydet"].waitForExistence(timeout: 10), "Geri alinca ekran doz gunune donmeli")
-        XCTAssertTrue(app.staticTexts["Bugün"].exists)
+        XCTAssertTrue(app.staticTexts["Doz günü."].exists)
     }
 
     /// Kayitlar ekraninda tek kayit silinir; "Tum veriyi sil" kuruluma dondurur.
@@ -245,7 +245,10 @@ final class SerumUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "midweek"]
         app.launch()
 
-        app.tabBars.buttons["Geçmiş"].tap()
+        app.buttons["Yolculuk"].tap()
+        let records = app.buttons["Kayıtlar"]
+        XCTAssertTrue(records.waitForExistence(timeout: 10))
+        records.tap()
 
         XCTAssertTrue(app.staticTexts["DOZLAR · 3"].waitForExistence(timeout: 10))
         app.buttons["delete-dose-0"].tap()
@@ -258,34 +261,58 @@ final class SerumUITests: XCTestCase {
         let eraseConfirm = app.buttons["Her şeyi sil"]
         XCTAssertTrue(eraseConfirm.waitForExistence(timeout: 5))
         eraseConfirm.tap()
-        XCTAssertTrue(app.buttons["TİRZEPATİD"].waitForExistence(timeout: 15), "Tum veri silinince kurulum ekrani gelmeli")
+        XCTAssertTrue(app.buttons["İlacını seç"].waitForExistence(timeout: 15), "Tum veri silinince kurulum ekrani gelmeli")
     }
 
-    /// Sade ana ekran: ilac degistirme ve bolum basliktan kalkti, ikincil eylemler tek dugmede.
-    /// Bolum karti Takip'ten acilir ve yalnizca Paylas ile Kapat tasir.
-    func testTodayIsLeanAndChapterCardSharesFromTrack() {
+    /// Uc yer, tek arti: Bugun, ortada Ekle, Yolculuk. Ayarlar Bugun'deki profil sayfasinda.
+    func testThreePlacesAndAddSheet() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "midweek"]
         app.launch()
 
-        XCTAssertTrue(app.buttons["addMenu"].waitForExistence(timeout: 30))
-        XCTAssertFalse(app.buttons["İlacı değiştir"].exists, "Ilac degistirme yalnizca Ayarlar'da")
-        XCTAssertFalse(app.buttons["Yan etki"].exists, "Yan etki Ekle menusunun icinde")
-        XCTAssertFalse(app.buttons["Su ve protein"].exists, "Su Ekle menusunun icinde")
+        let add = app.buttons["addMenu"]
+        XCTAssertTrue(add.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["Yolculuk"].exists)
+        XCTAssertFalse(app.tabBars.firstMatch.exists, "Eski dort sekmeli cubuk kalkmali")
 
-        app.tabBars.buttons["Takip"].tap()
-        let card = app.buttons["Bölüm kartı"]
+        add.tap()
+        XCTAssertTrue(app.buttons["Kilo ekle"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Yan etki"].exists)
+        XCTAssertTrue(app.buttons["Geçmiş doz"].exists)
+        XCTAssertTrue(app.buttons["Yeni kutu"].exists)
+        app.buttons["Geçmiş doz"].tap()
+        XCTAssertTrue(app.buttons["savePastDose"].waitForExistence(timeout: 10), "Secilen kayit sayfasi Ekle kapaninca acilmali")
+        app.buttons["Vazgeç"].tap()
+
+        let journey = app.buttons["Yolculuk"]
+        XCTAssertTrue(journey.waitForExistence(timeout: 10))
+        journey.tap()
+        let card = app.buttons["Kartı paylaş"]
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         card.tap()
         XCTAssertTrue(app.staticTexts["3 DOZ KAYDEDİLDİ"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["shareChapter"].exists || app.links["shareChapter"].exists, "Kart paylasilabilmeli")
-        XCTAssertFalse(app.buttons["Kayıtlar"].exists, "Kartin altinda yalnizca Paylas ve Kapat")
         app.buttons["Kapat"].tap()
 
-        app.tabBars.buttons["Ayarlar"].tap()
-        XCTAssertTrue(app.buttons["İlacı değiştir"].waitForExistence(timeout: 10), "Ilac degistirme Ayarlar'da")
-        XCTAssertFalse(app.buttons["Stok ve maliyet"].exists, "Stok Bugun'deki kutudan acilir")
-        XCTAssertFalse(app.buttons["Evre ayrıntısı"].exists, "Evre Bugun'deki satirdan acilir")
+        let today = app.buttons["Bugün"]
+        XCTAssertTrue(today.waitForExistence(timeout: 10))
+        today.tap()
+        let settings = app.buttons["Ayarlar"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
+        XCTAssertTrue(app.buttons["İlacı değiştir"].waitForExistence(timeout: 10), "Ilac degistirme profilde")
+        XCTAssertTrue(app.buttons["profileClose"].exists)
+    }
+
+    /// Hafta arasinda ana ekran seviye egrisini ve tibbi olcum olmadigi notunu gosterir.
+    func testRestDayShowsLevelCurve() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-seedState", "midweek"]
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["4 gün kaldı."].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts["levelDisclaimer"].exists, "Egrinin yaninda tahmin notu durmali")
+        XCTAssertFalse(app.buttons["Dozu kaydet"].exists, "Hafta arasinda doz kaydi dugmesi olmamali")
     }
 
     /// App Store 3.1.2: paywall'da yenileme bilgisi, kullanim kosullari ve gizlilik politikasi baglantisi var.
@@ -367,7 +394,7 @@ final class SerumUITests: XCTestCase {
         let confirm = app.buttons["Sıfırla ve baştan başla"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.tap()
-        XCTAssertTrue(app.buttons["TİRZEPATİD"].waitForExistence(timeout: 15), "Sifirlamadan sonra kurulum ekrani gelmeli")
+        XCTAssertTrue(app.buttons["İlacını seç"].waitForExistence(timeout: 15), "Sifirlamadan sonra kurulum ekrani gelmeli")
     }
 
     /// Ayni gun iki kez kilo girilirse tek tarti tutulur; ikincisi birincinin yerini alir.
@@ -394,7 +421,10 @@ final class SerumUITests: XCTestCase {
             close.tap()
         }
 
-        app.tabBars.buttons["Geçmiş"].tap()
+        app.buttons["Yolculuk"].tap()
+        let records = app.buttons["Kayıtlar"]
+        XCTAssertTrue(records.waitForExistence(timeout: 10))
+        records.tap()
         XCTAssertTrue(app.staticTexts["TARTILAR · 4"].waitForExistence(timeout: 10), "3 ornek tarti + bugun icin tek tarti olmali")
         XCTAssertTrue(app.staticTexts["89,5 kg"].exists, "Bugunun tartisi son girilen deger olmali")
         XCTAssertFalse(app.staticTexts["90,0 kg"].exists, "Ilk girilen deger yerini birakmali")
@@ -412,7 +442,8 @@ final class SerumUITests: XCTestCase {
             app.launch()
             sleep(2)
             try app.performAccessibilityAudit(for: [.dynamicType, .textClipped, .contrast, .sufficientElementDescription, .hitRegion]) { issue in
-                let line = "\(seed)/\(sheet) · \(issue.auditType.rawValue) · \(issue.compactDescription) · \(issue.element?.label ?? "-")"
+                let where_ = issue.element.map { "\($0.elementType.rawValue) id=\($0.identifier) frame=\($0.frame)" } ?? "-"
+                let line = "\(seed)/\(sheet) · \(issue.auditType.rawValue) · \(issue.compactDescription) · \(issue.element?.label ?? "-") · \(issue.detailedDescription) · \(where_)"
                 report.append(line)
                 print("AUDIT", line)
                 // Kirpilan metin ve tanimsiz oge gercek hatadir; testi bozar.

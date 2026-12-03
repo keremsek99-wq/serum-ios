@@ -30,6 +30,21 @@ enum Reminders {
         }
     }
 
+    /// Doz gunu bildiriminin saati. Kullanici Profil'den veya kurulumda secer; varsayilan 09:00.
+    static let hourKey = "reminderHour"
+    static let defaultHour = 9
+    static let hourChoices = [7, 8, 9, 10, 12, 18, 20, 21]
+
+    static func hour(defaults: UserDefaults = .standard) -> Int {
+        let stored = defaults.object(forKey: hourKey) as? Int ?? defaultHour
+        return (0...23).contains(stored) ? stored : defaultHour
+    }
+
+    /// "09:00" bicimi.
+    static func hourLabel(_ hour: Int) -> String {
+        String(format: "%02d:00", hour)
+    }
+
     static func status() async -> Status {
         if isDisabled { return .unavailable }
         let settings = await UNUserNotificationCenter.current().notificationSettings()
@@ -79,7 +94,7 @@ enum Reminders {
         let calendar = Calendar.current
         for plan in plans {
             if let nextDose = plan.nextDose,
-               let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: nextDose), fire > .now {
+               let fire = calendar.date(bySettingHour: Reminders.hour(), minute: 0, second: 0, of: nextDose), fire > .now {
                 await schedule(
                     id: "serum.dose.\(plan.token)",
                     title: doseDayTitle(name: plan.name, multipleDrugs: plans.count > 1),
@@ -100,7 +115,7 @@ enum Reminders {
             }
             if plan.daysLate >= 1, !plan.skipped,
                let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)),
-               let fire = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: tomorrow), fire > .now {
+               let fire = calendar.date(bySettingHour: Reminders.hour(), minute: 0, second: 0, of: tomorrow), fire > .now {
                 await schedule(
                     id: "serum.late.\(plan.token)",
                     title: String(localized: "Doz kaydı duruyor"),

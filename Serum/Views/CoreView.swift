@@ -47,7 +47,8 @@ struct CoreView: View {
                     )
                 )
                 .padding(size * 0.127)
-                .opacity(0.3 + 0.7 * fill)
+                // Dusuk seviyede de limon kalsin: taban parlakligi yuksek, seviye ustune eklenir.
+                .opacity(0.55 + 0.45 * fill)
                 .shadow(color: colors.main.opacity(0.4 * fill), radius: 18 + 40 * fill)
 
             VStack(spacing: 4) {

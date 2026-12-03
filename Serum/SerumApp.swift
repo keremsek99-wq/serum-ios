@@ -35,6 +35,8 @@ struct SerumApp: App {
                 .modelContainer(container)
                 .environmentObject(PlusEntitlement.shared)
                 .dynamicTypeSize(.xSmall ... .accessibility2)
+                // Limon cekirdek koyu zeminde okunur; uygulama her zaman koyu gorunumle acilir.
+                .preferredColorScheme(.dark)
                 case .failed(let message):
                     RecoveryView(message: message) {
                         boot = Store.resetAndOpen()
