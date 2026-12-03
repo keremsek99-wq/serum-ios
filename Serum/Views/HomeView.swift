@@ -207,8 +207,12 @@ struct HomeView: View {
         now.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased(with: .current)
     }
 
+    /// GECICI TANI: "-homeProbe <harfler>" verilen bolumleri gizler (erisilebilirlik denetimi icin).
+    private var probe: String { UserDefaults.standard.string(forKey: "homeProbe") ?? "" }
+
     private func layout(compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            if !probe.contains("h") {
             HStack {
                 Text(verbatim: dateLine)
                     .serumLabel()
@@ -231,13 +235,17 @@ struct HomeView: View {
                 .accessibilityLabel("Ayarlar")
             }
             .frame(minHeight: 44)
+            }
 
+            if !probe.contains("l") {
             Text(headline)
                 .serumDisplay(compact ? 44 : 56)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+            }
 
             // Ilac ve doz satiri evre sayfasini acar (doz guncelleme ve Denge anahtari orada).
+            if !probe.contains("e") {
             Button {
                 showPhase = true
             } label: {
@@ -252,6 +260,7 @@ struct HomeView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Evre")
             .accessibilityValue(phaseLine)
+            }
 
             if showLateBanner {
                 VStack(alignment: .leading, spacing: 8) {
@@ -352,7 +361,9 @@ struct HomeView: View {
 
     @ViewBuilder
     private func restDayBody(compact: Bool) -> some View {
-        if let samples = curveSamples, let level {
+        if probe.contains("c") {
+            EmptyView()
+        } else if let samples = curveSamples, let level {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .lastTextBaseline) {
                     Text("VÜCUTTAKİ TAHMİNİ SEVİYE")
@@ -406,14 +417,20 @@ struct HomeView: View {
             .padding(.top, 10)
         }
 
-        weekStrip
-            .padding(.top, 12)
+        if !probe.contains("w") {
+            weekStrip
+                .padding(.top, 12)
+        }
 
-        questionCard
-            .padding(.top, 12)
+        if !probe.contains("q") {
+            questionCard
+                .padding(.top, 12)
+        }
 
         Spacer(minLength: 10)
-        stockRow
+        if !probe.contains("s") {
+            stockRow
+        }
     }
 
     private var stockRow: some View {
