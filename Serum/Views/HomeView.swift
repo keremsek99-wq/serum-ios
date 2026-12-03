@@ -454,11 +454,13 @@ struct HomeView: View {
                 let noted = symptoms.contains { calendar.isDate($0.date, inSameDayAs: day) }
                 VStack(spacing: 4) {
                     Text(verbatim: calendar.veryShortWeekdaySymbols[(calendar.component(.weekday, from: day) - 1) % 7])
-                        .font(.system(size: 14, weight: .semibold))
+                        // Yazi Dynamic Type ile buyur; daire sabit degil, en az 36 pt.
+                        .serumText(14, weight: .semibold)
                         .lineLimit(1)
                         .fixedSize()
                         .foregroundStyle(dosed ? Theme.onAccent : (offset > 0 ? Theme.muted : Theme.ink))
-                        .frame(width: 36, height: 36)
+                        .padding(6)
+                        .frame(minWidth: 36, minHeight: 36)
                         .background(dosed ? Theme.accentFill : Theme.surface, in: Circle())
                         .overlay(Circle().strokeBorder(offset == 0 ? Theme.ink : (upcoming ? Theme.accent : Color.clear), lineWidth: 2))
                     Circle()
