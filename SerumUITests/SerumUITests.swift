@@ -434,21 +434,6 @@ final class SerumUITests: XCTestCase {
     /// Xcode erisilebilirlik denetimi. Kirpilan metin ve eksik etiket testi bozar; digerleri kayda gecer.
     func testLargestTextSizeAccessibilityAudit() throws {
         var report: [String] = []
-        // GECICI TANI: hangi bolum gizlenince "Text clipped" kayboluyor?
-        for probe in ["-", "h", "l", "e", "c", "w", "q", "s", "t", "hlecwqs"] {
-            let app = XCUIApplication()
-            app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-seedState", "midweek", "-homeProbe", probe,
-                                   "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-            app.launch()
-            sleep(2)
-            var clipped = 0
-            try app.performAccessibilityAudit(for: [.textClipped]) { issue in
-                clipped += 1
-                return true
-            }
-            print("PROBE \(probe) clipped=\(clipped)")
-            app.terminate()
-        }
         for (seed, sheet) in [("midweek", ""), ("dossier", "records"), ("midweek", "cost")] {
             let app = XCUIApplication()
             app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-seedState", seed,
