@@ -242,6 +242,28 @@
         }
       }
     },
+    "%lld belirti notu": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld symptom note"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld symptom notes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld cevap": {
       "localizations": {
         "en": {
@@ -314,6 +336,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld gün kaldı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld days left."
           }
         }
       }
@@ -522,6 +554,46 @@
         }
       }
     },
+    "1 saniye, doz kaydedilir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 second logs the dose"
+          }
+        }
+      }
+    },
+    "2 gün önce": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 days ago"
+          }
+        }
+      }
+    },
+    "7 gün sonra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 7 days"
+          }
+        }
+      }
+    },
+    "7 gün önce": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days ago"
+          }
+        }
+      }
+    },
     "APPLE SAĞLIK": {
       "localizations": {
         "en": {
@@ -558,6 +630,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Name"
+          }
+        }
+      }
+    },
+    "Aldığın kutu ve fiyatı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The box you bought and its price"
           }
         }
       }
@@ -688,6 +770,16 @@
         }
       }
     },
+    "BASILI TUT": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRESS & HOLD"
+          }
+        }
+      }
+    },
     "BAŞKA İLAÇ": {
       "localizations": {
         "en": {
@@ -758,6 +850,16 @@
         }
       }
     },
+    "Başka ilaç ara": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search other medicines"
+          }
+        }
+      }
+    },
     "Başka ilaç ekle": {
       "localizations": {
         "en": {
@@ -784,6 +886,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn’t save the symptom. Try again."
+          }
+        }
+      }
+    },
+    "Belirti notu yok": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No symptom notes"
           }
         }
       }
@@ -860,6 +972,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "This screen appears at most once every four months."
+          }
+        }
+      }
+    },
+    "Bu güne zaten bir doz kaydı var.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dose is already logged for this day."
+          }
+        }
+      }
+    },
+    "Bu hafta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week"
           }
         }
       }
@@ -960,6 +1092,16 @@
         }
       }
     },
+    "Bugünkü tartın": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today’s weigh-in"
+          }
+        }
+      }
+    },
     "Bugünün sorusu": {
       "localizations": {
         "en": {
@@ -986,6 +1128,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Any nausea?"
+          }
+        }
+      }
+    },
+    "Bulantı, yorgunluk, diğer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nausea, fatigue, other"
           }
         }
       }
@@ -1270,6 +1422,26 @@
         }
       }
     },
+    "Doz günü bildirimi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose day notification"
+          }
+        }
+      }
+    },
+    "Doz günü haber verelim mi?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind you on dose day?"
+          }
+        }
+      }
+    },
     "Doz günü sabah 09:00’da haber verilir. İstersen Apple Sağlık’tan kilonu da okuruz. İkisi de sonra Ayarlar’dan kapatılır.": {
       "localizations": {
         "en": {
@@ -1286,6 +1458,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notifications are on for dose day and the last pen."
+          }
+        }
+      }
+    },
+    "Doz günü çekirdeğe 1 saniye bas. Kayıt bu kadar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On dose day, hold the core for 1 second. That’s the log."
           }
         }
       }
@@ -1348,6 +1530,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dose logging, reminders and backup always stay free."
+          }
+        }
+      }
+    },
+    "Doz tarihi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dose date"
           }
         }
       }
@@ -1430,6 +1622,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dulaglutide"
+          }
+        }
+      }
+    },
+    "Dün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday"
           }
         }
       }
@@ -1584,6 +1786,16 @@
         }
       }
     },
+    "GEÇMİŞ DOZ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PAST DOSE"
+          }
+        }
+      }
+    },
     "Geri al": {
       "localizations": {
         "en": {
@@ -1646,6 +1858,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "History"
+          }
+        }
+      }
+    },
+    "Geçmiş doz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past dose"
           }
         }
       }
@@ -1736,6 +1958,16 @@
         }
       }
     },
+    "HATIRLATMA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "REMINDERS"
+          }
+        }
+      }
+    },
     "Hafta ortası": {
       "localizations": {
         "en": {
@@ -1762,6 +1994,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weekly average, consistency and symptoms."
+          }
+        }
+      }
+    },
+    "Halka": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ring"
+          }
+        }
+      }
+    },
+    "Hangi doz?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which dose?"
+          }
+        }
+      }
+    },
+    "Hangi gün yaptın?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which day did you take it?"
           }
         }
       }
@@ -1852,12 +2114,32 @@
         }
       }
     },
+    "Henüz başlamadım": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not started yet"
+          }
+        }
+      }
+    },
     "Henüz belirti notu yok.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No symptom notes yet."
+          }
+        }
+      }
+    },
+    "Henüz doz kaydı yok.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No doses logged yet."
           }
         }
       }
@@ -1888,6 +2170,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No weigh-ins yet. You can add one from the Today tab."
+          }
+        }
+      }
+    },
+    "Henüz tartı yok. Ortadaki artıdan ekleyebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No weigh-ins yet. Add one with the plus button."
           }
         }
       }
@@ -2066,6 +2358,16 @@
         }
       }
     },
+    "Kartı paylaş": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share card"
+          }
+        }
+      }
+    },
     "Kaydedildi · Geri al": {
       "localizations": {
         "en": {
@@ -2142,6 +2444,16 @@
         }
       }
     },
+    "Kaydetmeyi unuttuğun doz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dose you forgot to log"
+          }
+        }
+      }
+    },
     "Kaydı sil": {
       "localizations": {
         "en": {
@@ -2194,6 +2506,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Records"
+          }
+        }
+      }
+    },
+    "Kayıtları açar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens records"
           }
         }
       }
@@ -2388,6 +2710,26 @@
         }
       }
     },
+    "NEREYE YAPACAKSIN?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHERE WILL YOU INJECT?"
+          }
+        }
+      }
+    },
+    "Ne ekleyeceksin?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What are you adding?"
+          }
+        }
+      }
+    },
     "Ne hissediyorsun?": {
       "localizations": {
         "en": {
@@ -2458,6 +2800,16 @@
         }
       }
     },
+    "PROFİL": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PROFILE"
+          }
+        }
+      }
+    },
     "Para birimi": {
       "localizations": {
         "en": {
@@ -2474,6 +2826,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Currency only changes the symbol shown. No exchange-rate conversion is applied: amounts you already entered keep the same number (for example, 1,200 entered in TL shows as 1,200)."
+          }
+        }
+      }
+    },
+    "Parlaklık": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness"
           }
         }
       }
@@ -2600,6 +2962,16 @@
         }
       }
     },
+    "SAAT": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIME"
+          }
+        }
+      }
+    },
     "SERUM": {
       "localizations": {
         "en": {
@@ -2640,6 +3012,16 @@
         }
       }
     },
+    "SON DOZLAR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RECENT DOSES"
+          }
+        }
+      }
+    },
     "SONRAKİ DOZ": {
       "localizations": {
         "en": {
@@ -2666,6 +3048,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "WATER AND PROTEIN"
+          }
+        }
+      }
+    },
+    "Saati ve Apple Sağlık bağlantısını sonra Profil’den değiştirebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can change the time and the Apple Health link later in Profile."
           }
         }
       }
@@ -2868,6 +3260,26 @@
         }
       }
     },
+    "Serum doz önermez. Doktorunun verdiği dozu seç.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum does not recommend doses. Pick the dose your doctor gave you."
+          }
+        }
+      }
+    },
+    "Serum doz önermez. O gün geçerli olan doz metniyle kaydedilir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serum does not recommend doses. It is logged with the dose text that applied on that day."
+          }
+        }
+      }
+    },
     "Serum kayıtları": {
       "localizations": {
         "en": {
@@ -3000,6 +3412,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serum can read your weight from Apple Health for the chart and write the weight you enter in Serum to Health. The estimated level is never written. Data is not used for ads or analytics and is not sent to iCloud. If you decline, the app works fully."
+          }
+        }
+      }
+    },
+    "Serum’u puanla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rate Serum"
           }
         }
       }
@@ -3142,6 +3564,16 @@
         }
       }
     },
+    "Son dozu ne zaman yaptın?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When was your last dose?"
+          }
+        }
+      }
+    },
     "Sonraki": {
       "localizations": {
         "en": {
@@ -3180,6 +3612,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Until next dose"
+          }
+        }
+      }
+    },
+    "Sonraki doza kalan süre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time left until the next dose."
           }
         }
       }
@@ -3356,6 +3798,16 @@
         }
       }
     },
+    "TEDAVİN": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YOUR TREATMENT"
+          }
+        }
+      }
+    },
     "Tabletler bitiyor": {
       "localizations": {
         "en": {
@@ -3448,6 +3900,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Treatment has settled in. Weight and side effects are tracked separately for each dose step."
+          }
+        }
+      }
+    },
+    "Tek bir çekirdek. Hepsi bu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One core. That’s it."
           }
         }
       }
@@ -3572,6 +4034,16 @@
         }
       }
     },
+    "Tüm kayıtları düzelt veya sil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix or delete any record"
+          }
+        }
+      }
+    },
     "Tüm veriyi sil": {
       "localizations": {
         "en": {
@@ -3672,6 +4144,26 @@
         }
       }
     },
+    "VÜCUTTAKİ TAHMİNİ SEVİYE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ESTIMATED LEVEL IN BODY"
+          }
+        }
+      }
+    },
+    "Vücuttaki tahmini ilaç seviyesi. Doz gününe yaklaştıkça söner.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated medicine level in your body. It dims as dose day gets closer."
+          }
+        }
+      }
+    },
     "Wegovy ürün bilgisi, sonraki planlı doza 2 günden fazla varsa kaçırılan dozun alınabileceğini, 2 günden azsa atlanacağını yazar.": {
       "localizations": {
         "en": {
@@ -3728,6 +4220,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "WHAT'S NEW"
+          }
+        }
+      }
+    },
+    "YOLCULUK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JOURNEY"
           }
         }
       }
@@ -3882,12 +4384,32 @@
         }
       }
     },
+    "Yeni kutu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New box"
+          }
+        }
+      }
+    },
     "Yok": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "None"
+          }
+        }
+      }
+    },
+    "Yolculuk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journey"
           }
         }
       }
@@ -3984,6 +4506,16 @@
         }
       }
     },
+    "doz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "doses"
+          }
+        }
+      }
+    },
     "gün": {
       "localizations": {
         "en": {
@@ -3996,6 +4528,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "gün"
+          }
+        }
+      }
+    },
+    "hafta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "weeks"
           }
         }
       }
@@ -4066,6 +4608,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "daily · 0.6–3 mg"
+          }
+        }
+      }
+    },
+    "ilk tartıdan beri": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "since first weigh-in"
           }
         }
       }
@@ -4228,6 +4780,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Change medicine"
+          }
+        }
+      }
+    },
+    "İlacını seç": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your medicine"
           }
         }
       }
