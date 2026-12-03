@@ -29,6 +29,7 @@ struct HomeView: View {
     /// Ekranin "simdi" bildigi an. Gun degisince ve uygulama one gelince yenilenir.
     @State private var now = Date.now
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var ownDoses: [DoseLog] { doses.filter { $0.medicationName == medication.name } }
 
@@ -129,11 +130,18 @@ struct HomeView: View {
 
     var body: some View {
         // Ekrana sigan duzen secilir; sigmazsa (kucuk ekran, buyuk yazi, gec doz seridi) kaydirilir.
-        ViewThatFits(in: .vertical) {
-            padded(compact: false)
-            padded(compact: true)
-            ScrollView { padded(compact: true) }
-                .scrollBounceBehavior(.basedOnSize)
+        Group {
+            if typeSize.isAccessibilitySize {
+                // Buyuk yazida sigdirmaya calisma: icerik sikismasin, her zaman kaydirilsin.
+                ScrollView { padded(compact: true) }
+            } else {
+                ViewThatFits(in: .vertical) {
+                    padded(compact: false)
+                    padded(compact: true)
+                    ScrollView { padded(compact: true) }
+                        .scrollBounceBehavior(.basedOnSize)
+                }
+            }
         }
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
@@ -207,12 +215,8 @@ struct HomeView: View {
         now.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased(with: .current)
     }
 
-    /// GECICI TANI: "-homeProbe <harfler>" verilen bolumleri gizler (erisilebilirlik denetimi icin).
-    private var probe: String { UserDefaults.standard.string(forKey: "homeProbe") ?? "" }
-
     private func layout(compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !probe.contains("h") {
             HStack {
                 Text(verbatim: dateLine)
                     .serumLabel()
@@ -235,17 +239,13 @@ struct HomeView: View {
                 .accessibilityLabel("Ayarlar")
             }
             .frame(minHeight: 44)
-            }
 
-            if !probe.contains("l") {
             Text(headline)
                 .serumDisplay(compact ? 44 : 56)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            }
 
             // Ilac ve doz satiri evre sayfasini acar (doz guncelleme ve Denge anahtari orada).
-            if !probe.contains("e") {
             Button {
                 showPhase = true
             } label: {
@@ -260,7 +260,6 @@ struct HomeView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Evre")
             .accessibilityValue(phaseLine)
-            }
 
             if showLateBanner {
                 VStack(alignment: .leading, spacing: 8) {
@@ -361,9 +360,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private func restDayBody(compact: Bool) -> some View {
-        if probe.contains("c") {
-            EmptyView()
-        } else if let samples = curveSamples, let level {
+        if let samples = curveSamples, let level {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .lastTextBaseline) {
                     Text("VÜCUTTAKİ TAHMİNİ SEVİYE")
@@ -417,20 +414,14 @@ struct HomeView: View {
             .padding(.top, 10)
         }
 
-        if !probe.contains("w") {
-            weekStrip
-                .padding(.top, 12)
-        }
+        weekStrip
+            .padding(.top, 12)
 
-        if !probe.contains("q") {
-            questionCard
-                .padding(.top, 12)
-        }
+        questionCard
+            .padding(.top, 12)
 
         Spacer(minLength: 10)
-        if !probe.contains("s") {
-            stockRow
-        }
+        stockRow
     }
 
     private var stockRow: some View {
@@ -513,20 +504,25 @@ struct HomeView: View {
                 Text(verbatim: question.text)
                     .serumDisplay(26)
                     .fixedSize(horizontal: false, vertical: true)
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                    ForEach(question.options, id: \.self) { option in
-                        Button {
-                            answer(question, with: option)
-                        } label: {
-                            Text(verbatim: option.uppercased(with: .current))
-                                .serumText(15, weight: .semibold)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                                .frame(maxWidth: .infinity, minHeight: 46)
-                                .background(Theme.ground, in: RoundedRectangle(cornerRadius: 14))
-                                .foregroundStyle(Theme.ink)
+                // Tembel izgara degil: yuksekligi dogru olculsun ki ekrana sigan duzen dogru secilsin.
+                VStack(spacing: 8) {
+                    ForEach(HomeView.pairs(question.options), id: \.self) { row in
+                        HStack(spacing: 8) {
+                            ForEach(row, id: \.self) { option in
+                                Button {
+                                    answer(question, with: option)
+                                } label: {
+                                    Text(verbatim: option.uppercased(with: .current))
+                                        .serumText(15, weight: .semibold)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.7)
+                                        .frame(maxWidth: .infinity, minHeight: 46)
+                                        .background(Theme.ground, in: RoundedRectangle(cornerRadius: 14))
+                                        .foregroundStyle(Theme.ink)
+                                }
+                                .buttonStyle(.plain)
+                            }
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -534,6 +530,11 @@ struct HomeView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24))
+    }
+
+    /// Secenekleri ikiser ikiser satirlara boler.
+    static func pairs(_ options: [String]) -> [[String]] {
+        stride(from: 0, to: options.count, by: 2).map { Array(options[$0..<min($0 + 2, options.count)]) }
     }
 
     /// Gunun sorusu ana ekranda tek dokunusla cevaplanir.

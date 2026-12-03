@@ -22,10 +22,7 @@ struct RootTabs: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            // GECICI TANI: "-homeProbe t" alt cubugu gizler.
-            if !(UserDefaults.standard.string(forKey: "homeProbe") ?? "").contains("t") { bar }
-        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { bar }
         .background(Theme.ground.ignoresSafeArea())
         // Secilen kayit sayfasi, "Ekle" sayfasi kapandiktan sonra acilir.
         .sheet(isPresented: $showAdd, onDismiss: {
