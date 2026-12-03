@@ -418,16 +418,19 @@ struct HomeView: View {
             showCost = true
         } label: {
             HStack(spacing: 10) {
+                // Buyuk yazida kirpilmasin: sol metin alt satira iner, sag deger tam genisligini alir.
                 Text(Stock.isLow(stockSlots) ? String(localized: "Kalem bitiyor") : String(localized: "Stok ve maliyet"))
                     .serumText(15, weight: .semibold)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Text(verbatim: stockLabel)
                     .serumText(15, weight: .semibold)
                     .foregroundStyle(Stock.isLow(stockSlots) ? Theme.danger : Theme.accent)
-                    .lineLimit(1)
+                    .fixedSize()
+                    .layoutPriority(1)
             }
+            .padding(.vertical, 8)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))

@@ -56,42 +56,7 @@ struct TrackView: View {
                         .serumText(14)
                         .foregroundStyle(Theme.muted)
                 }
-                Text("SEVİYE")
-                    .serumLabel(11)
-                    .foregroundStyle(Theme.muted)
-                if medications.isEmpty {
-                    Label("Henüz ilaç yok", systemImage: "cross.case")
-                        .serumText(14)
-                        .foregroundStyle(Theme.muted)
-                }
-                ForEach(medications, id: \.persistentModelID) { item in
-                    levelRow(item)
-                }
-                Text(MedicalDisclaimer.level)
-                    .serumText(12)
-                    .foregroundStyle(Theme.muted)
-
-                let trend = SymptomTrend.recent(notes: symptoms, withinDays: 28)
-                Text("BELİRTİ · 28 GÜN")
-                    .serumLabel(11)
-                    .foregroundStyle(Theme.muted)
-                if trend.isEmpty {
-                    Text("Henüz belirti notu yok.")
-                        .serumText(14)
-                        .foregroundStyle(Theme.muted)
-                } else {
-                    ForEach(trend, id: \.kind) { row in
-                        HStack {
-                            Text(row.kind)
-                            Spacer()
-                            Text("\(row.count) · son \(row.latestSeverity)")
-                                .foregroundStyle(Theme.muted)
-                        }
-                        .serumText(15)
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-
+                // Kayitlar ust yarida durur: alt cubugun arkasinda kalmaz, tek dokunusla acilir.
                 Text("SON DOZLAR")
                     .serumLabel(11)
                     .foregroundStyle(Theme.muted)
@@ -127,6 +92,42 @@ struct TrackView: View {
                 Button("Kayıtlar") { showRecords = true }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityHint("Tüm kayıtları düzelt veya sil")
+
+                Text("SEVİYE")
+                    .serumLabel(11)
+                    .foregroundStyle(Theme.muted)
+                if medications.isEmpty {
+                    Label("Henüz ilaç yok", systemImage: "cross.case")
+                        .serumText(14)
+                        .foregroundStyle(Theme.muted)
+                }
+                ForEach(medications, id: \.persistentModelID) { item in
+                    levelRow(item)
+                }
+                Text(MedicalDisclaimer.level)
+                    .serumText(12)
+                    .foregroundStyle(Theme.muted)
+
+                let trend = SymptomTrend.recent(notes: symptoms, withinDays: 28)
+                Text("BELİRTİ · 28 GÜN")
+                    .serumLabel(11)
+                    .foregroundStyle(Theme.muted)
+                if trend.isEmpty {
+                    Text("Henüz belirti notu yok.")
+                        .serumText(14)
+                        .foregroundStyle(Theme.muted)
+                } else {
+                    ForEach(trend, id: \.kind) { row in
+                        HStack {
+                            Text(row.kind)
+                            Spacer()
+                            Text("\(row.count) · son \(row.latestSeverity)")
+                                .foregroundStyle(Theme.muted)
+                        }
+                        .serumText(15)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
 
                 Button("Doktor dosyası") { showDossier = true }
                     .buttonStyle(PrimaryButtonStyle())
