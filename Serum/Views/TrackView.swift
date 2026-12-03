@@ -12,19 +12,38 @@ struct TrackView: View {
     @State private var showDossier = false
     @State private var showInsights = false
     @State private var showChapter = false
+    @State private var showRecords = false
+
+    private var ownDoses: [DoseLog] { doses.filter { $0.medicationName == medication.name } }
+
+    private var summaryLine: String {
+        let count = String(localized: "\(ownDoses.count) doz")
+        return "\(MedicationPreset.displayName(medication.name)) \(DoseAmount.display(medication.doseText)) · \(count)"
+    }
+
+    /// Dozdan sonraki 7 gunde isaretlenen belirti sayisi.
+    private func weekNote(for dose: DoseLog) -> String {
+        let end = dose.date.addingTimeInterval(7 * 86_400)
+        let count = symptoms.filter { $0.date >= dose.date && $0.date < end }.count
+        return count == 0 ? String(localized: "Belirti notu yok") : String(localized: "\(count) belirti notu")
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text("TAKİP")
+                Text("YOLCULUK")
                     .serumLabel()
                     .kerning(2)
                     .foregroundStyle(Theme.accent)
                     .padding(.top, 24)
-                Text(medication.name)
-                    .serumDisplay(36)
+                // Baslik tek bakista ozet: ilk tartidan beri degisim, yoksa ilac adi.
+                Text(verbatim: Weight.change(weights).map { Weight.kg($0, signed: true) } ?? MedicationPreset.displayName(medication.name))
+                    .serumDisplay(52)
                     .accessibilityAddTraits(.isHeader)
-                    .accessibilityLabel("İlaç \(medication.name)")
+                Text(verbatim: summaryLine)
+                    .serumText(15)
+                    .foregroundStyle(Theme.muted)
+                    .padding(.top, -10)
 
                 Text("KİLO")
                     .serumLabel(11)
@@ -33,7 +52,7 @@ struct TrackView: View {
                 if points.count >= 2 {
                     WeightTrendChart(points: points)
                 } else {
-                    Label(points.isEmpty ? String(localized: "Henüz tartı yok. Bugün sekmesinden ekleyebilirsin.") : String(localized: "İkinci tartıdan sonra grafik görünür."), systemImage: "scalemass")
+                    Label(points.isEmpty ? String(localized: "Henüz tartı yok. Ortadaki artıdan ekleyebilirsin.") : String(localized: "İkinci tartıdan sonra grafik görünür."), systemImage: "scalemass")
                         .serumText(14)
                         .foregroundStyle(Theme.muted)
                 }
@@ -73,6 +92,42 @@ struct TrackView: View {
                     }
                 }
 
+                Text("SON DOZLAR")
+                    .serumLabel(11)
+                    .foregroundStyle(Theme.muted)
+                if ownDoses.isEmpty {
+                    Text("Henüz doz kaydı yok.")
+                        .serumText(14)
+                        .foregroundStyle(Theme.muted)
+                }
+                ForEach(Array(ownDoses.suffix(4).reversed().enumerated()), id: \.offset) { _, dose in
+                    Button {
+                        showRecords = true
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: dose.date.formatted(.dateTime.day().month(.wide)))
+                                    .serumText(15, weight: .semibold)
+                                Text(verbatim: weekNote(for: dose))
+                                    .serumText(12)
+                                    .foregroundStyle(Theme.muted)
+                            }
+                            Spacer(minLength: 8)
+                            Text(verbatim: DoseAmount.display(dose.doseText))
+                                .serumDisplay(22)
+                        }
+                        .padding(.horizontal, 16)
+                        .frame(maxWidth: .infinity, minHeight: 58)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                        .contentShape(RoundedRectangle(cornerRadius: 16))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Kayıtları açar")
+                }
+                Button("Kayıtlar") { showRecords = true }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityHint("Tüm kayıtları düzelt veya sil")
+
                 Button("Doktor dosyası") { showDossier = true }
                     .buttonStyle(PrimaryButtonStyle())
                     .padding(.top, 8)
@@ -80,7 +135,7 @@ struct TrackView: View {
                     Button("İçgörüler") { showInsights = true }
                         .buttonStyle(SecondaryButtonStyle())
                         .accessibilityLabel("İçgörüler")
-                    Button("Bölüm kartı") { showChapter = true }
+                    Button("Kartı paylaş") { showChapter = true }
                         .buttonStyle(SecondaryButtonStyle())
                 }
             }
@@ -97,6 +152,9 @@ struct TrackView: View {
         }
         .sheet(isPresented: $showChapter) {
             ChapterCardView(medication: medication)
+        }
+        .sheet(isPresented: $showRecords) {
+            RecordsView()
         }
     }
 

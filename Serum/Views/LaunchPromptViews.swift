@@ -39,6 +39,10 @@ struct LaunchPromptHost: ViewModifier {
             .onChange(of: scenePhase) {
                 if scenePhase == .active { Task { await evaluate() } }
             }
+            // Degerlendirme ekrani acilista degil, bir doz kaydedildikten hemen sonra sorulur.
+            .onReceive(NotificationCenter.default.publisher(for: .serumDoseLogged)) { _ in
+                Task { await evaluate(afterDose: true) }
+            }
             .sheet(item: $sheet, onDismiss: afterDismiss) { item in
                 switch item {
                 case .whatsNew(let release):
@@ -50,15 +54,19 @@ struct LaunchPromptHost: ViewModifier {
     }
 
     @MainActor
-    private func evaluate() async {
+    private func evaluate(afterDose: Bool = false) async {
         let defaults = UserDefaults.standard
         // Ekran goruntusu ve testlerde ("-seedState", "-uiTesting") yalnizca acikca istenen onizleme acilir.
         let testMode = defaults.string(forKey: "seedState") != nil || defaults.bool(forKey: "uiTesting")
         if testMode, preview == nil { return }
         let today = LaunchPromptPolicy.dayKey(.now)
-        guard evaluatedDay != today, sheet == nil else { return }
-        evaluatedDay = today
-        if persists {
+        if afterDose {
+            guard sheet == nil else { return }
+        } else {
+            guard evaluatedDay != today, sheet == nil else { return }
+            evaluatedDay = today
+        }
+        if persists, !afterDose {
             LaunchPromptStore.update { LaunchPromptPolicy.recordOpen(&$0, now: .now) }
         }
         // Acilis animasyonu ve baska bir sayfanin acilmasi icin kisa bir bekleme.
@@ -69,7 +77,7 @@ struct LaunchPromptHost: ViewModifier {
         // Ortam degeri bu kopyada eski kalabilir; uygulamanin guncel durumu UIKit'ten okunur.
         guard UIApplication.shared.applicationState == .active, sheet == nil, !Self.somethingPresented() else {
             // Baska bir sayfa aciksa bu sefer gosterme; bir sonraki one geliste yeniden bakilir.
-            evaluatedDay = nil
+            if !afterDose { evaluatedDay = nil }
             return
         }
         if let preview {
@@ -94,6 +102,8 @@ struct LaunchPromptHost: ViewModifier {
             reviewAfterWhatsNew = LaunchPromptPolicy.reviewAllowed(state, earliestActivity: earliest, now: .now)
             sheet = .whatsNew(release)
         case .review:
+            // Acilista yalnizca Yenilikler gosterilir; puan istegi doz kaydini bekler.
+            guard afterDose else { break }
             LaunchPromptPolicy.markReviewShown(&state, now: .now)
             sheet = .review(rated: false)
         }
@@ -138,6 +148,11 @@ struct LaunchPromptHost: ViewModifier {
 
 extension View {
     func launchPrompts() -> some View { modifier(LaunchPromptHost()) }
+}
+
+extension Notification.Name {
+    /// Ana ekranda bir doz kaydedildiginde yayinlanir.
+    static let serumDoseLogged = Notification.Name("serum.doseLogged")
 }
 
 // MARK: - Kapat dugmesi
