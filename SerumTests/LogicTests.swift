@@ -213,7 +213,7 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(InjectionSite.next(after: "Kol"), .abdomen)
         XCTAssertNil(InjectionSite.next(after: nil))
         XCTAssertNil(InjectionSite.next(after: ""))
-        XCTAssertTrue(InjectionSite.hint(after: "Karın").contains("Uyluk"))
+        XCTAssertTrue(InjectionSite.hint(after: "Karın").contains(InjectionSite.thigh.title))
         XCTAssertFalse(InjectionSite.hint(after: nil).isEmpty)
     }
 
