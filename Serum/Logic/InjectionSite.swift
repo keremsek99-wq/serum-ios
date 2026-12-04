@@ -8,6 +8,9 @@ enum InjectionSite: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Ekranda gosterilen ad; kayitta Turkce ham deger kalir.
+    var title: String { String(localized: String.LocalizationValue(rawValue)) }
+
     /// Son kayitli bolgeden bir sonraki. Bilinmeyen veya bos metinde nil.
     static func next(after previous: String?) -> InjectionSite? {
         guard let previous, let current = InjectionSite(rawValue: previous) else { return nil }
@@ -20,6 +23,7 @@ enum InjectionSite: String, CaseIterable, Identifiable {
         guard let previous, !previous.isEmpty, let upcoming = next(after: previous) else {
             return String(localized: "Bölge seçmek zorunlu değil. Seçersen bir sonraki dozda sırayı hatırlatır.")
         }
-        return String(localized: "Son bölge \(previous). Sıradaki: \(upcoming.rawValue).")
+        let last = InjectionSite(rawValue: previous)?.title ?? previous
+        return String(localized: "Son bölge \(last). Sıradaki: \(upcoming.title).")
     }
 }

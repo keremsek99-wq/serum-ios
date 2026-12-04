@@ -9,6 +9,11 @@ struct DailyQuestion {
 
 /// Gunde tek soru. Soru, son dozdan bu yana gecen gune gore secilir.
 enum QuestionPicker {
+    /// Secenekler kayitta Turkce anahtarla tutulur; ekranda telefonun diline cevrilir.
+    static func display(_ option: String) -> String {
+        String(localized: String.LocalizationValue(option))
+    }
+
     /// Gunluk sorudan bagimsiz, her gun acilabilen tarti sorusu.
     static let weight = DailyQuestion(id: "tarti", kicker: String(localized: "Tartı"), text: String(localized: "Bugün kaç kilosun?"), options: [])
 
