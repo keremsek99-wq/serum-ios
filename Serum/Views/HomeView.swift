@@ -327,7 +327,7 @@ struct HomeView: View {
                     Button {
                         siteChoice = isOn ? "" : site.rawValue
                     } label: {
-                        Text(verbatim: site.rawValue)
+                        Text(verbatim: site.title)
                             .serumText(15, weight: .semibold)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -512,7 +512,7 @@ struct HomeView: View {
                                 Button {
                                     answer(question, with: option)
                                 } label: {
-                                    Text(verbatim: option.uppercased(with: .current))
+                                    Text(verbatim: QuestionPicker.display(option).uppercased(with: .current))
                                         .serumText(15, weight: .semibold)
                                         .lineLimit(1)
                                         .minimumScaleFactor(0.7)

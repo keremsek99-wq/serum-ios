@@ -91,7 +91,7 @@ struct QuestionView: View {
                                 saveFailed = true
                             }
                         } label: {
-                            Text(option.uppercased(with: .current))
+                            Text(verbatim: QuestionPicker.display(option).uppercased(with: .current))
                                 .serumDisplay(26)
                                 .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
                                 .padding(.horizontal, 20)
