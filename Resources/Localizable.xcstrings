@@ -770,6 +770,16 @@
         }
       }
     },
+    "Az": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low"
+          }
+        }
+      }
+    },
     "BASILI TUT": {
       "localizations": {
         "en": {
@@ -1776,6 +1786,16 @@
         }
       }
     },
+    "Fazla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High"
+          }
+        }
+      }
+    },
     "Fiyatı sen girersin. Serum fiyat veya doz önermez.": {
       "localizations": {
         "en": {
@@ -1964,6 +1984,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "REMINDERS"
+          }
+        }
+      }
+    },
+    "Hafif": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mild"
           }
         }
       }
@@ -2368,6 +2398,16 @@
         }
       }
     },
+    "Karın": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abdomen"
+          }
+        }
+      }
+    },
     "Kaydedildi · Geri al": {
       "localizations": {
         "en": {
@@ -2620,6 +2660,16 @@
         }
       }
     },
+    "Kol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arm"
+          }
+        }
+      }
+    },
     "Kullanım koşulları": {
       "localizations": {
         "en": {
@@ -2746,6 +2796,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "What are you taking?"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        }
+      }
+    },
+    "Orta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderate"
           }
         }
       }
@@ -4074,6 +4144,16 @@
         }
       }
     },
+    "Uyluk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thigh"
+          }
+        }
+      }
+    },
     "VERİ": {
       "localizations": {
         "en": {
@@ -4684,6 +4764,16 @@
         }
       }
     },
+    "Çok az": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Very low"
+          }
+        }
+      }
+    },
     "Ödenen tutar": {
       "localizations": {
         "en": {
@@ -5028,6 +5118,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "How is your appetite?"
+          }
+        }
+      }
+    },
+    "Şiddetli": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Severe"
           }
         }
       }
