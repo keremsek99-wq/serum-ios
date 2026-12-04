@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   screenshots:
@@ -86,6 +86,10 @@ jobs:
               shot 05-records -seedState dossier -openSheet records
               shot 06-cost -seedState midweek -openSheet cost
               shot 07-onboarding -seedState empty
+              # Serum 2.0: 11 haftalik ornek veriyle Bugun, Yolculuk ve Profil.
+              shot 08-home-rich -seedState dossier
+              shot 09-journey -seedState dossier -startTab 1
+              shot 10-profile -seedState dossier -startTab 3
               shot 90-iap-review-paywall -seedState midweek -openSheet paywall
             done
             # Currency option (not for upload): Settings and cost in USD, English.
@@ -171,6 +175,31 @@ jobs:
             echo '### App Store screenshots'
             find shots -name '*.png' | sort | sed 's/^/- /'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish store-size screenshots to the appstore-shots branch
+        # Manual runs only: lets the store page images be composed without downloading the artifact.
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/publish" && mkdir -p "$RUNNER_TEMP/publish"
+          cp -R shots/tr shots/en "$RUNNER_TEMP/publish/"
+          cd "$RUNNER_TEMP/publish"
+          echo "Store-size screenshots for $GITHUB_SHA" > README.md
+          git init -q -b appstore-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "ci: store screenshots for $GITHUB_SHA"
+          for attempt in 1 2 3; do
+            if git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" appstore-shots; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
 
       - name: Upload
         if: always()
