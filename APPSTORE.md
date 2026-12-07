@@ -29,16 +29,16 @@ Prices are not written in the store description. Apple shows the price on the pr
 - The description mentions auto-renewal, the 24-hour cancel window, the privacy policy and the Terms of Use (guideline 3.1.2).
 - Nothing claims to recommend, calculate or adjust a dose (guideline 1.4.2). Only negations like “doz önermez” / “does not recommend” are allowed.
 
-## Version page (version 1.0)
+## Version page (version 1.1.1)
 
-The store name stays **Serum: Doz Takibi** in both languages (the name already registered in App Store Connect). An English name would be a separate decision.
+The store name for version 1.1.1 is **Serum: GLP-1 Doz Takibi** (tr) and **Serum: GLP-1 Shot Tracker** (en-US). Kerem approved this App Store name change on 7 December 2026. The home-screen name stays **Serum**. This name is a category label for a personal log, not a medical claim: the app does not recommend, calculate or change doses.
 
 
 @@name-tr
-Serum: Doz Takibi
+Serum: GLP-1 Doz Takibi
 @@
 @@name-en
-Serum: Doz Takibi
+Serum: GLP-1 Shot Tracker
 @@
 @@subtitle-tr
 Doz, kilo ve stok telefonda
@@ -56,13 +56,13 @@ Keep the dose day, weight and pen stock in one place. No account; records stay o
 semaglutid,tirzepatid,liraglutid,dulaglutid,enjeksiyon,iğne,hatırlatıcı,kalem,belirti,takip
 @@
 @@keywords-en
-semaglutide,tirzepatide,liraglutide,dulaglutide,injection,shot,reminder,tracker,symptom,diary
+semaglutide,tirzepatide,liraglutide,dulaglutide,injection,reminder,symptom,diary
 @@
 @@whatsnew-tr
-İlk sürüm. Doz, kilo, belirti ve kalem stoku telefonda kalır. Hatırlatma, widget, doktor özeti PDF’i, isteğe bağlı Apple Sağlık, Türkçe ve İngilizce, büyük yazı desteği ve Serum+.
+Mağaza adı güncellendi: Serum: GLP-1 Doz Takibi. Serum hâlâ doktorunun verdiği tedaviyi kaydeder; doz önermez, hesaplamaz veya değiştirmez.
 @@
 @@whatsnew-en
-First release. Dose, weight, symptoms and pen stock stay on your phone. Reminders, a widget, a doctor summary PDF, optional Apple Health, Turkish and English, large text support, and Serum+.
+The App Store name is now Serum: GLP-1 Shot Tracker. Serum still only logs the treatment your doctor set; it does not recommend, calculate or change doses.
 @@
 @@description-tr
 Serum, GLP-1 tedavisini telefonda tutan bir kayıt defteridir. Doz gününü, kilonu, belirtilerini ve kalem stokunu sen girersin. Serum doz önermez, birim veya tık hesaplamaz, teşhis koymaz ve tedavi sağlamaz. Doktorunun belirlediği tedaviyi kaydetmene yardım eder.
@@ -229,9 +229,13 @@ The paywall lists Serum+ Monthly and Serum+ Yearly (auto-renewable subscriptions
 Serum+ unlocks: unlimited doctor PDF reports (free: one per month), logging a dose from the home screen widget, the Insights screen, and tracking more than one medication. Dose logging, the level estimate, reminders, weight, warnings and backup stay free.
 
 Serum is a personal log. It does not recommend, calculate or change medication doses. There is no dose calculator, no units-to-draw math and no preset schedule for an unapproved drug. The level percentage is a rough estimate and the screen says it is not a medical measurement. Apple Health is optional and only used for body weight; the app works if permission is denied.
+
+The App Store name includes “GLP-1” as a category label because the app is a personal log for GLP-1 treatment the user’s doctor already prescribed. It is not a claim that Serum provides, prescribes or adjusts medication.
 @@
 @@review-tr
 Hesap veya giriş gerekmez. Serum+ satın alma ekranı ilk doz kaydedildikten sonra açılır: kurulumu bitir, Bugün sekmesinde "Dozu kaydet"e bir kez bas, sonra Ayarlar sekmesinde "Serum+"a dokun. Ekranda Serum+ Aylık ve Yıllık (otomatik yenilenen abonelik) ile Serum+ Ömür Boyu (tek seferlik) var; "Satın almaları geri yükle", Kullanım koşulları ve Gizlilik bağlantıları aynı ekranda. Serum bir kayıt defteridir; doz önermez, hesaplamaz veya değiştirmez. Seviye yüzdesi kaba bir tahmindir ve tıbbi ölçüm değildir. Apple Sağlık isteğe bağlıdır ve yalnızca kilo için kullanılır.
+
+Mağaza adındaki “GLP-1”, kullanıcının doktorunun zaten verdiği GLP-1 tedavisini kaydetmek içindir; Serum’un ilaç sağladığı, yazdığı veya dozu değiştirdiği anlamına gelmez.
 @@
 
 ## Screenshots
