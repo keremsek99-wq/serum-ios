@@ -1,0 +1,51 @@
+name: asc-push
+
+# Pushes APPSTORE.md text and store/screenshots frames to an App Store
+# Connect version through the API. Manual only; uses the TestFlight secrets.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "App Store version string (must already exist in App Store Connect)"
+        required: true
+        default: "1.2"
+      screenshots:
+        description: "Also replace screenshots from store/screenshots"
+        type: boolean
+        default: true
+      primary_locale:
+        description: "Set the app's primary language (e.g. en-US); empty keeps it"
+        required: false
+        default: ""
+      dry_run:
+        description: "Only print what would change"
+        type: boolean
+        default: false
+
+concurrency:
+  group: asc-push
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography
+      - name: Push to App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_APP_ID: "6840014077"
+        run: |
+          args="--version ${{ inputs.version }}"
+          if [ "${{ inputs.screenshots }}" = "true" ]; then args="$args --screenshots store/screenshots"; fi
+          if [ -n "${{ inputs.primary_locale }}" ]; then args="$args --primary-locale ${{ inputs.primary_locale }}"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi
+          python3 .github/scripts/asc_push.py $args
