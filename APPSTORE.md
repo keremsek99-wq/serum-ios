@@ -29,9 +29,11 @@ Prices are not written in the store description. Apple shows the price on the pr
 - The description mentions auto-renewal, the 24-hour cancel window, the privacy policy and the Terms of Use (guideline 3.1.2).
 - Nothing claims to recommend, calculate or adjust a dose (guideline 1.4.2). Only negations like “doz önermez” / “does not recommend” are allowed.
 
-## Version page (version 1.1.1)
+## Version page (version 1.2)
 
-The store name for version 1.1.1 is **Serum: GLP-1 Doz Takibi** (tr) and **Serum: GLP-1 Shot Tracker** (en-US). Kerem approved this App Store name change on 7 December 2026. The home-screen name stays **Serum**. This name is a category label for a personal log, not a medical claim: the app does not recommend, calculate or change doses.
+The store name (since version 1.1.1) is **Serum: GLP-1 Doz Takibi** (tr) and **Serum: GLP-1 Shot Tracker** (en-US). Kerem approved this App Store name change on 7 December 2026. The home-screen name stays **Serum**. This name is a category label for a personal log, not a medical claim: the app does not recommend, calculate or change doses.
+
+Version 1.2 keeps the name and changes the subtitle, keywords and promotional text so the search result says the category in plain words (weight-loss injection, vial, pen). Brand names stay out of every field (guideline 2.3.7).
 
 
 @@name-tr
@@ -41,31 +43,31 @@ Serum: GLP-1 Doz Takibi
 Serum: GLP-1 Shot Tracker
 @@
 @@subtitle-tr
-Doz, kilo ve stok telefonda
+Zayıflama iğnesi & kilo takibi
 @@
 @@subtitle-en
-Dose, weight & pen stock
+Weight loss injection diary
 @@
 @@promo-tr
-Doz gününü, kiloyu ve kalem stokunu tek yerde tut. Hesap yok, kayıtlar telefonda kalır. Serum doz önermez; doktorunun verdiği tedaviyi kaydeder.
+Zayıflama iğneni tek yerde takip et: doz günü, tahmini seviye, kilo ve kalem ya da flakon stoku. Hesap yok, kayıtlar telefonda. Serum doz önermez.
 @@
 @@promo-en
-Keep the dose day, weight and pen stock in one place. No account; records stay on your phone. Serum does not recommend doses; it logs the treatment your doctor set.
+Track your weight loss shot in one place: dose day, estimated level, weight and pen or vial stock. No account; records stay on your phone. Serum does not recommend doses.
 @@
 @@keywords-tr
-semaglutid,tirzepatid,liraglutid,dulaglutid,enjeksiyon,iğne,hatırlatıcı,kalem,belirti,takip
+semaglutid,tirzepatid,liraglutid,dulaglutid,enjeksiyon,iğne,flakon,kalem,hatırlatma,belirti
 @@
 @@keywords-en
-semaglutide,tirzepatide,liraglutide,dulaglutide,injection,reminder,symptom,diary
+semaglutide,tirzepatide,liraglutide,dulaglutide,reminder,symptom,vial,pen,dose,log,weekly,jab
 @@
 @@whatsnew-tr
-Mağaza adı güncellendi: Serum: GLP-1 Doz Takibi. Serum hâlâ doktorunun verdiği tedaviyi kaydeder; doz önermez, hesaplamaz veya değiştirmez.
+Flakon desteği: ilacın flakonla geliyorsa stok artık flakon sayar. Kurulumda ya da Stok ekranında kalem veya flakon seçebilirsin. Telefon İngilizceyken soru seçenekleri ve enjeksiyon bölgeleri de İngilizce görünür. Serum doz önermez; doktorunun verdiği tedaviyi kaydeder.
 @@
 @@whatsnew-en
-The App Store name is now Serum: GLP-1 Shot Tracker. Serum still only logs the treatment your doctor set; it does not recommend, calculate or change doses.
+Vial support: if your medicine comes in vials, stock now counts vials. Pick pen or vial during setup or on the stock screen. Answer options and injection sites now follow your phone’s language. Serum does not recommend doses; it logs the treatment your doctor set.
 @@
 @@description-tr
-Serum, GLP-1 tedavisini telefonda tutan bir kayıt defteridir. Doz gününü, kilonu, belirtilerini ve kalem stokunu sen girersin. Serum doz önermez, birim veya tık hesaplamaz, teşhis koymaz ve tedavi sağlamaz. Doktorunun belirlediği tedaviyi kaydetmene yardım eder.
+Serum, GLP-1 tedavisini telefonda tutan bir kayıt defteridir. Doz gününü, kilonu, belirtilerini ve kalem ya da flakon stokunu sen girersin. Serum doz önermez, birim veya tık hesaplamaz, teşhis koymaz ve tedavi sağlamaz. Doktorunun belirlediği tedaviyi kaydetmene yardım eder.
 
 HESAP YOK, SUNUCU YOK
 Kayıtlar bu telefonda kalır. Hesap açmazsın, reklam ve izleme yoktur.
@@ -76,7 +78,7 @@ Kayıtlar bu telefonda kalır. Hesap açmazsın, reklam ve izleme yoktur.
 • Tahmini seviye: ilacın yarılanma ömrüne göre kaba bir eğri. Tıbbi ölçüm değildir.
 • Kilo grafiği; istersen Apple Sağlık ile kilo paylaşımı.
 • Belirti, su ve protein notları.
-• Kalem ve kutu stoku, maliyet takibi; TRY, USD, EUR, GBP veya GEL ile.
+• Kalem ya da flakon stoku, maliyet takibi; TRY, USD, EUR, GBP veya GEL ile.
 • JSON ve CSV yedek, ayda bir doktor özeti PDF’i.
 • Türkçe ve İngilizce, büyük yazı ve VoiceOver desteği.
 
@@ -86,7 +88,7 @@ SERUM+
 • İçgörüler ekranı.
 • Birden fazla ilaç.
 
-Serum+ Aylık ve Yıllık otomatik yenilenen aboneliklerdir. Serum+ Ömür Boyu bir kez alınır ve yenilenmez. Ödeme, satın almayı onayladığında Apple Kimliği hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla yenilenir; yenileme ücreti dönem bitmeden önceki 24 saat içinde alınır. Aboneliği App Store hesap ayarlarından yönetebilir veya iptal edebilirsin. Ücretsiz deneme yoktur.
+Serum+ Aylık ve Yıllık otomatik yenilenen aboneliklerdir. Serum+ Ömür Boyu bir kez alınır ve yenilenmez. Ödeme, satın almayı onayladığında Apple Kimliği hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla yenilenir; yenileme ücreti dönem bitmeden önceki 24 saat içinde alınır. Aboneliği App Store hesap ayarlarından yönetebilir veya iptal edebilirsin. Yıllık planda uygun hesaplar için 1 haftalık ücretsiz deneme vardır; deneme bitmeden en az 24 saat önce iptal edilmezse yıllık ücret alınır.
 
 Serum tıbbi bir cihaz değildir. İlacın, dozun veya planın hakkındaki kararlar için doktoruna danış.
 
@@ -94,7 +96,7 @@ Gizlilik politikası: https://serum-app-murex.vercel.app/privacy.html
 Kullanım koşulları (Apple standart EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 @@
 @@description-en
-Serum is an on-device log for GLP-1 treatment. You enter the dose day, your weight, symptoms and pen stock. Serum does not recommend doses, calculate units or clicks, diagnose, or treat. It helps you keep a record of the treatment your doctor set.
+Serum is an on-device log for GLP-1 treatment. You enter the dose day, your weight, symptoms and pen or vial stock. Serum does not recommend doses, calculate units or clicks, diagnose, or treat. It helps you keep a record of the treatment your doctor set.
 
 NO ACCOUNT, NO SERVER
 Records stay on this phone. There is no sign-up, no advertising and no tracking.
@@ -105,7 +107,7 @@ FREE
 • Estimated level: a rough curve from the medicine’s half-life. It is not a medical measurement.
 • Weight chart, with optional Apple Health weight sharing.
 • Notes for symptoms, water and protein.
-• Pen and box stock with cost tracking, in TRY, USD, EUR, GBP or GEL.
+• Pen or vial stock with cost tracking, in TRY, USD, EUR, GBP or GEL.
 • JSON and CSV backup, and one doctor summary PDF a month.
 • Turkish and English, with large text and VoiceOver support.
 
@@ -115,12 +117,46 @@ SERUM+
 • The Insights screen.
 • More than one medicine.
 
-Serum+ Monthly and Yearly are auto-renewable subscriptions. Serum+ Lifetime is bought once and does not renew. Payment is charged to your Apple Account when you confirm the purchase. A subscription renews for the same period and price unless it is canceled at least 24 hours before the end of the current period; the renewal is charged within the 24 hours before the period ends. You can manage or cancel it in your App Store account settings. There is no free trial.
+Serum+ Monthly and Yearly are auto-renewable subscriptions. Serum+ Lifetime is bought once and does not renew. Payment is charged to your Apple Account when you confirm the purchase. A subscription renews for the same period and price unless it is canceled at least 24 hours before the end of the current period; the renewal is charged within the 24 hours before the period ends. You can manage or cancel it in your App Store account settings. The yearly plan includes a 1-week free trial for eligible accounts; unless canceled at least 24 hours before the trial ends, the yearly price is charged.
 
 Serum is not a medical device. Ask your doctor about any decision on your medicine, dose or plan.
 
 Privacy Policy: https://serum-app-murex.vercel.app/en/privacy.html
 Terms of Use (Apple standard EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+@@
+
+## Other English storefronts (version 1.2)
+
+Each storefront searches its own localization, so the UK, Australia and Canada get their own name, subtitle and keywords. In the UK and Australia people say "jab", in the US and Canada "shot". Description, promotional text and What’s New are the US English text. Each locale also needs the English screenshots; without them App Store Connect falls back to the primary language.
+
+**Primary language:** switch App Information › Primary Language from Turkish to English (U.S.). A storefront with no matching localization (Germany, France, Spain, Brazil, the Gulf) shows the primary language, so today those visitors see the Turkish page.
+
+@@name-en-gb
+Serum: GLP-1 Jab Tracker
+@@
+@@subtitle-en-gb
+Weight loss jab diary
+@@
+@@keywords-en-gb
+semaglutide,tirzepatide,liraglutide,dulaglutide,injection,shot,symptom,vial,pen,dose,log,reminder
+@@
+@@name-en-au
+Serum: GLP-1 Jab Tracker
+@@
+@@subtitle-en-au
+Weight loss jab diary
+@@
+@@keywords-en-au
+semaglutide,tirzepatide,liraglutide,dulaglutide,injection,reminder,symptom,vial,pen,dose,shot,log
+@@
+@@name-en-ca
+Serum: GLP-1 Shot Tracker
+@@
+@@subtitle-en-ca
+Weight loss injection diary
+@@
+@@keywords-en-ca
+semaglutide,tirzepatide,liraglutide,dulaglutide,reminder,symptom,vial,pen,dose,log,weekly,jab
 @@
 
 ## In-app purchases (live in App Store Connect)
@@ -176,7 +212,7 @@ One payment, no subscription: Serum+ unlocked for good.
 | serum.plus.yearly | 6840552165 | Auto-renewable | 1 year | ₺599.99 |
 | serum.plus.lifetime | 6840551955 | Non-consumable | none | ₺1,299.99 |
 
-Other territories use Apple’s equalized prices; all three are available in 175 territories. No introductory offer. No free trial. Family Sharing off. Each product has a review screenshot (the English 6.9" paywall) and the review note below.
+Other territories use Apple’s equalized prices; all three are available in 175 territories. Introductory offer: 1-week free trial on Serum+ Yearly in 175 territories since 29 November 2026 (none on Monthly or Lifetime). Family Sharing off. Each product has a review screenshot (the English 6.9" paywall) and the review note below.
 
 ## App Privacy questionnaire
 
