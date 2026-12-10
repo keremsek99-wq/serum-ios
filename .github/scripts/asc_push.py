@@ -126,6 +126,9 @@ def push_text(app, version, f):
 
 def push_shots(ids, root):
     for loc, lid in ids.items():
+        if lid == "dry":
+            print(f"  {loc}: new localization, screenshots planned after creation")
+            continue
         lang = "tr" if loc == "tr" else "en"
         sets = {s["attributes"]["screenshotDisplayType"]: s for s in get_all(f"/appStoreVersionLocalizations/{lid}/appScreenshotSets")}
         for size, display in DISPLAY.items():
