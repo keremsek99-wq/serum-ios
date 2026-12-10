@@ -318,6 +318,28 @@
         }
       }
     },
+    "%lld flakon": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld vial"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld vials"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld gün": {
       "localizations": {
         "en": {
@@ -956,6 +978,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "More than one medication"
+          }
+        }
+      }
+    },
+    "Birim": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unit"
           }
         }
       }
@@ -1806,6 +1838,36 @@
         }
       }
     },
+    "Flakon": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vial"
+          }
+        }
+      }
+    },
+    "Flakon bitiyor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vial is running low"
+          }
+        }
+      }
+    },
+    "Flakon sayısı %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vials: %lld"
+          }
+        }
+      }
+    },
     "GEÇMİŞ DOZ": {
       "localizations": {
         "en": {
@@ -2330,6 +2392,16 @@
         }
       }
     },
+    "Kalem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pen"
+          }
+        }
+      }
+    },
     "Kalem bitiyor": {
       "localizations": {
         "en": {
@@ -2342,6 +2414,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kalem bitiyor"
+          }
+        }
+      }
+    },
+    "Kalem mi, flakon mu?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pen or vial?"
           }
         }
       }
@@ -3706,6 +3788,16 @@
         }
       }
     },
+    "Stok ve hatırlatmalar buna göre sayılır. Sonra Stok ekranından değiştirebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stock and reminders count in this unit. You can change it later on the stock screen."
+          }
+        }
+      }
+    },
     "Stok ve maliyet": {
       "localizations": {
         "en": {
@@ -4592,6 +4684,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "doses"
+          }
+        }
+      }
+    },
+    "flakon": {
+      "comment": "Stock unit, singular",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vial"
           }
         }
       }
