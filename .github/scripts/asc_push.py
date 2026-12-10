@@ -85,6 +85,10 @@ def upsert(kind, parent_rel, parent_type, parent_id, existing, locale, attrs):
     print(f"  {kind} {locale}: create")
     r = call("POST", f"/{kind}", {"data": {"type": kind, "attributes": {"locale": locale, **attrs},
                                            "relationships": {parent_rel: {"data": {"type": parent_type, "id": parent_id}}}}})
+    # App Store Connect can drop URL fields on create; write them again.
+    urls = {k: v for k, v in attrs.items() if k.endswith("Url")}
+    if urls and r["data"]["id"] != "dry":
+        call("PATCH", f"/{kind}/{r['data']['id']}", {"data": {"type": kind, "id": r["data"]["id"], "attributes": urls}})
     return r["data"]["id"]
 
 
