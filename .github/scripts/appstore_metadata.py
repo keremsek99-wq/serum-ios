@@ -12,6 +12,8 @@ LIMITS = {
 }
 IAP_NAME, IAP_DESC = 30, 55
 LANGS = ("tr", "en")
+# Extra storefront locales: checked when present, not required.
+EXTRA_LANGS = ("en-gb", "en-au", "en-ca")
 REQUIRED = [f"{k}-{lang}" for k in ("name", "subtitle", "promo", "keywords", "whatsnew", "description", "group", "review") for lang in LANGS]
 REQUIRED += [f"iap-{p}-{f}-{lang}" for p in ("monthly", "yearly", "lifetime") for f in ("name", "desc") for lang in LANGS]
 # Guideline 2.3.7: no other company's brand names in keywords. Molecule names are generic.
@@ -45,7 +47,7 @@ def check(f):
         if key not in f:
             errors.append(f"missing field @@{key}")
     for key, value in f.items():
-        base = key.rsplit("-", 1)[0]
+        base = key.split("-", 1)[0]
         limit = LIMITS.get(base)
         if key.startswith("iap-"):
             limit = IAP_NAME if "-name-" in key else IAP_DESC
@@ -53,7 +55,7 @@ def check(f):
             errors.append(f"@@{key}: {len(value)} characters, limit {limit}")
         if not value.strip():
             errors.append(f"@@{key}: empty")
-    for lang in LANGS:
+    for lang in LANGS + tuple(l for l in EXTRA_LANGS if f"name-{l}" in f):
         kw = f.get(f"keywords-{lang}", "")
         if len(kw.encode("utf-8")) > 100:
             errors.append(f"@@keywords-{lang}: {len(kw.encode('utf-8'))} UTF-8 bytes, limit 100")
@@ -70,6 +72,12 @@ def check(f):
                 errors.append(f"@@keywords-{lang}: brand name '{item}' (guideline 2.3.7)")
         if any(k in kw.lower() for k in ("retatrut",)):
             errors.append(f"@@keywords-{lang}: Retatrutid is not offered in the app")
+        if lang in EXTRA_LANGS:
+            for key in (f"name-{lang}", f"subtitle-{lang}"):
+                m = DOSE_CLAIM["en"].search(f.get(key, ""))
+                if m:
+                    errors.append(f"@@{key}: reads like a dose recommendation: '{m.group(0)}' (guideline 1.4.2)")
+            continue
         desc = f.get(f"description-{lang}", "").lower()
         for phrase in DISCLOSURE[lang]:
             if phrase not in desc:

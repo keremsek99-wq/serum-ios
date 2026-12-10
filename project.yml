@@ -44,7 +44,7 @@ targets:
         DEVELOPMENT_TEAM: Y2QMC43SDB
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: "1.1.1"
+        MARKETING_VERSION: "1.2"
         CURRENT_PROJECT_VERSION: "8"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSHealthShareUsageDescription: "Serum, kilo kayıtlarını Apple Sağlık'tan okuyup kilo grafiğini günceller. Veri yalnızca bu telefonda kalır; reklam veya analiz için kullanılmaz."
@@ -54,6 +54,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Serum
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Alternate icons ship in the binary so App Store product page tests can show them.
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_TESTABILITY: YES
@@ -124,7 +126,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: SerumWidget/Info.plist
-        MARKETING_VERSION: "1.1.1"
+        MARKETING_VERSION: "1.2"
         CURRENT_PROJECT_VERSION: "8"
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"

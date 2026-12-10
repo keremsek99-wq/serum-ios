@@ -26,22 +26,30 @@ enum Stock {
     }
 
     /// Eski kayitlarda her kalem 1 dozdur; o zaman birim "kalem". Yeni kayit doz sayisini soyler.
-    static func label(remaining slots: Int?, boxes: [SupplyBox]) -> String {
+    static func label(remaining slots: Int?, boxes: [SupplyBox], unit: String = StockUnit.pen) -> String {
         guard let slots else { return String(localized: "Ekle") }
         if boxes.allSatisfy({ max(1, $0.dosesPerPen) == 1 }) {
-            return String(localized: "\(slots) kalem")
+            return count(slots, unit: unit)
         }
         return String(localized: "\(slots) doz")
     }
 
     /// Stok birimi ekranda telefonun diliyle: "kalem" EN'de "pen", "tablet" "tablet".
     static func unitWord(_ unit: String) -> String {
-        unit == "tablet" ? String(localized: "tablet", comment: "Stock unit, singular") : String(localized: "kalem", comment: "Stock unit, singular")
+        switch unit {
+        case StockUnit.tablet: return String(localized: "tablet", comment: "Stock unit, singular")
+        case StockUnit.vial: return String(localized: "flakon", comment: "Stock unit, singular")
+        default: return String(localized: "kalem", comment: "Stock unit, singular")
+        }
     }
 
     /// Sayi ve birim, cogul ekiyle: "3 kalem" / "3 pens", "1 tablet" / "1 tablet".
     static func count(_ value: Int, unit: String) -> String {
-        unit == "tablet" ? String(localized: "\(value) tablet") : String(localized: "\(value) kalem")
+        switch unit {
+        case StockUnit.tablet: return String(localized: "\(value) tablet")
+        case StockUnit.vial: return String(localized: "\(value) flakon")
+        default: return String(localized: "\(value) kalem")
+        }
     }
 
     static func reminder(remaining: Int, intervalDays: Int, unit: String = "kalem") -> String {

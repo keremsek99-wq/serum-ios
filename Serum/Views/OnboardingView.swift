@@ -11,6 +11,10 @@ struct OnboardingView: View {
     /// Son doz kac gun once yapildi. nil: henuz baslamadi, kayit acilmaz.
     @State private var lastDoseDaysAgo: Int?
     @AppStorage(Reminders.hourKey) private var reminderHour = Reminders.defaultHour
+    /// Kullanici secmediyse ilacin ve bolgenin varsayilani (Turkiye'de Mounjaro flakon).
+    @State private var unitChoice: String?
+
+    private var stockUnit: String { unitChoice ?? StockUnit.defaultUnit(preset: preset) }
     @State private var query = ""
     @State private var preset: MedicationPreset?
     @State private var customName = ""
@@ -247,6 +251,21 @@ struct OnboardingView: View {
                     .serumText(12)
                     .foregroundStyle(Theme.muted)
 
+                if preset?.route != .oral {
+                    Text("Kalem mi, flakon mu?")
+                        .serumDisplay(28)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
+                    HStack(spacing: 8) {
+                        choiceChip(String(localized: "Kalem"), isOn: stockUnit == StockUnit.pen) { unitChoice = StockUnit.pen }
+                        choiceChip(String(localized: "Flakon"), isOn: stockUnit == StockUnit.vial) { unitChoice = StockUnit.vial }
+                    }
+                    Text("Stok ve hatırlatmalar buna göre sayılır. Sonra Stok ekranından değiştirebilirsin.")
+                        .serumText(12)
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
                 Text("Son dozu ne zaman yaptın?")
                     .serumDisplay(28)
                     .fixedSize(horizontal: false, vertical: true)
@@ -356,6 +375,9 @@ struct OnboardingView: View {
             halfLifeDays: profile.halfLifeDays
         )
         context.insert(medication)
+        if preset?.route != .oral {
+            StockUnit.set(stockUnit, for: profile.name)
+        }
         if let daysAgo = lastDoseDaysAgo {
             let date = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
             context.insert(DoseLog(date: date, medicationName: profile.name, doseText: trimmedDose))

@@ -106,7 +106,7 @@ struct HomeView: View {
     }
 
     private var stockLabel: String {
-        Stock.label(remaining: stockSlots, boxes: ownBoxes)
+        Stock.label(remaining: stockSlots, boxes: ownBoxes, unit: StockUnit.current(for: medication.name))
     }
 
     private var showLateBanner: Bool { daysLate >= 1 }
@@ -430,7 +430,7 @@ struct HomeView: View {
         } label: {
             HStack(spacing: 10) {
                 // Buyuk yazida kirpilmasin: sol metin alt satira iner, sag deger tam genisligini alir.
-                Text(Stock.isLow(stockSlots) ? String(localized: "Kalem bitiyor") : String(localized: "Stok ve maliyet"))
+                Text(Stock.isLow(stockSlots) ? Reminders.stockTitle(unit: StockUnit.current(for: medication.name)) : String(localized: "Stok ve maliyet"))
                     .serumText(15, weight: .semibold)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)

@@ -167,7 +167,7 @@ enum Reminders {
                 name: medication.name,
                 nextDose: next,
                 remaining: Stock.remaining(boxes: boxes, doses: doses, medicationName: medication.name),
-                unit: MedicationPreset.matching(name: medication.name)?.stockUnit ?? "kalem",
+                unit: StockUnit.current(for: medication.name, defaults: defaults),
                 daysLate: late,
                 skipped: false
             )
@@ -197,7 +197,11 @@ enum Reminders {
 
     /// Tablet ilaclarda "kalem" denmez.
     static func stockTitle(unit: String) -> String {
-        unit == "tablet" ? String(localized: "Tabletler bitiyor") : String(localized: "Kalem bitiyor")
+        switch unit {
+        case StockUnit.tablet: return String(localized: "Tabletler bitiyor")
+        case StockUnit.vial: return String(localized: "Flakon bitiyor")
+        default: return String(localized: "Kalem bitiyor")
+        }
     }
 
     /// Birden fazla ilac varsa bildirim hangi ilac icin oldugunu soyler.

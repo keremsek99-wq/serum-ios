@@ -147,7 +147,7 @@ struct RecordsView: View {
                 header(String(localized: "KUTULAR"), count: boxes.count)
                 ForEach(Array(boxes.enumerated()), id: \.element.persistentModelID) { index, box in
                     row(id: "box-\(index)", value: Money.format(box.pricePaid)) {
-                        Text("\(box.date.formatted(Self.dayFormat)) · \(box.vialCount) kalem · \(box.dosesPerPen) doz")
+                        Text(verbatim: "\(box.date.formatted(Self.dayFormat)) · \(Stock.count(box.vialCount, unit: StockUnit.current(for: box.medicationName))) · \(String(localized: "\(box.vialCount * max(1, box.dosesPerPen)) doz"))")
                             .serumText(14)
                             .foregroundStyle(Theme.muted)
                     } onDelete: {

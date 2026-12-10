@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#0A0A0A"/>
+<defs><radialGradient id="b" cx="36%" cy="30%" r="70%"><stop offset="0" stop-color="#F6FFC2"/><stop offset=".45" stop-color="#D7FF3A"/><stop offset="1" stop-color="#7E9A0C"/></radialGradient></defs>
+<circle cx="512" cy="512" r="380" fill="none" stroke="#2E2E2E" stroke-width="30"/>
+<path d="M512 132 A380 380 0 0 1 892 512" fill="none" stroke="#D7FF3A" stroke-width="30" stroke-linecap="round"/>
+<circle cx="512" cy="512" r="300" fill="url(#b)"/></svg>

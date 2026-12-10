@@ -53,7 +53,7 @@ final class SerumUITests: XCTestCase {
         stock.tap()
 
         XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Toplam harcama gorunmeli")
-        XCTAssertTrue(app.staticTexts["Son kalem. Yeni kutuyu bu hafta al."].exists, "4 kalemden 3 doz dusuldu, 1 kalem kalmali")
+        XCTAssertTrue(app.staticTexts["Son flakon. Yeni kutuyu bu hafta al."].exists, "Turkiye'de tirzepatid flakon: 4 flakondan 3 doz dusuldu, 1 flakon kalmali")
     }
 
     /// Doktor dosyasi iki doz basamagini ve toplam kilo degisimini dogru hesaplar.
@@ -111,7 +111,7 @@ final class SerumUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["7 gün kaldı."].waitForExistence(timeout: 30), "Doz kaydi yeniden acilista korunmali")
         XCTAssertFalse(app.buttons["İlacını seç"].exists, "Kurulum ekrani tekrar gelmemeli")
-        XCTAssertEqual(app.buttons["Stok"].value as? String, "3 doz", "Bir kalemde 4 doz, ayni gun kaydedilen doz dusmeli")
+        XCTAssertEqual(app.buttons["Stok"].value as? String, "3 flakon", "Mounjaro Turkiye'de flakon: kutu 4 flakon, ayni gun kaydedilen doz dusmeli")
         app.buttons["Stok"].tap()
         XCTAssertTrue(app.staticTexts["16.031,91 TL"].firstMatch.waitForExistence(timeout: 10), "Kutu kaydi yeniden acilista korunmali")
     }

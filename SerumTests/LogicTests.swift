@@ -896,6 +896,37 @@ final class LogicTests: XCTestCase {
         XCTAssertNil(decoded.medications.first?.doseTextChangedAt)
     }
 
+    // MARK: - Stock unit (kalem / flakon / tablet)
+
+    func testStockUnitDefaultsToVialForTirzepatideInTurkey() {
+        let mounjaro = MedicationPreset.all.first { $0.id == "mounjaro" }
+        let ozempic = MedicationPreset.all.first { $0.id == "ozempic" }
+        let rybelsus = MedicationPreset.all.first { $0.id == "rybelsus" }
+        XCTAssertEqual(StockUnit.defaultUnit(preset: mounjaro, region: "TR"), StockUnit.vial)
+        XCTAssertEqual(StockUnit.defaultUnit(preset: mounjaro, region: "US"), StockUnit.pen)
+        XCTAssertEqual(StockUnit.defaultUnit(preset: ozempic, region: "TR"), StockUnit.pen)
+        XCTAssertEqual(StockUnit.defaultUnit(preset: rybelsus, region: "TR"), StockUnit.tablet)
+        XCTAssertEqual(StockUnit.defaultUnit(preset: nil, region: "TR"), StockUnit.pen)
+    }
+
+    func testStockUnitChoiceIsStoredPerMedication() {
+        let defaults = UserDefaults(suiteName: "stockUnitTest")!
+        defaults.removePersistentDomain(forName: "stockUnitTest")
+        StockUnit.set(StockUnit.vial, for: "Ozempic", defaults: defaults)
+        XCTAssertEqual(StockUnit.current(for: "Ozempic", defaults: defaults), StockUnit.vial)
+        defaults.set("bogus", forKey: StockUnit.key(for: "Ozempic"))
+        XCTAssertNotEqual(StockUnit.current(for: "Ozempic", defaults: defaults), "bogus")
+        XCTAssertEqual(StockUnit.boxDefaults(StockUnit.vial).count, 4)
+        XCTAssertEqual(StockUnit.boxDefaults(StockUnit.vial).dosesPerUnit, 1)
+        XCTAssertEqual(StockUnit.boxDefaults(StockUnit.pen).dosesPerUnit, 4)
+    }
+
+    func testVialWording() {
+        XCTAssertEqual(Stock.reminder(remaining: 1, intervalDays: 7, unit: StockUnit.vial), "Son flakon. Yeni kutuyu bu hafta al.")
+        XCTAssertEqual(Reminders.stockTitle(unit: StockUnit.vial), "Flakon bitiyor")
+        XCTAssertEqual(Stock.count(3, unit: StockUnit.vial), "3 flakon")
+    }
+
     // MARK: - Currency
 
     func testCurrencyDefaultsToTRYAndFormatsWithTheLocale() {
