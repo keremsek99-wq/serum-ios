@@ -177,8 +177,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish store-size screenshots to the appstore-shots branch
-        # Manual runs only: lets the store page images be composed without downloading the artifact.
-        if: github.event_name == 'workflow_dispatch'
+        # Manual runs and pull requests: lets the store page images be composed without downloading the artifact.
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
