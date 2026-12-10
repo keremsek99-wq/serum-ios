@@ -18,11 +18,14 @@ struct CostView: View {
     @State private var priceText = ""
     @State private var vialCount = 1
     @State private var dosesPerPen = 4
+    /// Kalem veya flakon. Ilac adina gore saklanir; Turkiye'de Mounjaro icin varsayilan flakondur.
+    @State private var unit = StockUnit.pen
 
     private var total: Double { boxes.reduce(0) { $0 + $1.pricePaid } }
     private var totalVials: Int { boxes.reduce(0) { $0 + $1.vialCount } }
     private var remaining: Int? { Stock.remaining(boxes: boxes, doses: doses) }
-    private var stockUnit: String { MedicationPreset.matching(name: medication.name)?.stockUnit ?? "kalem" }
+    private var stockUnit: String { unit }
+    private var isInjection: Bool { MedicationPreset.matching(name: medication.name)?.route != .oral }
     @AppStorage(Currency.storageKey) private var currencyCode = Currency.TRY.rawValue
     private var parsedPrice: Double? { Money.parse(priceText) }
 
@@ -56,12 +59,6 @@ struct CostView: View {
                         .serumText(14)
                         .foregroundStyle(Theme.muted)
                         .padding(.top, 6)
-                }
-                if let change = Weight.change(weights), change < -0.05, total > 0 {
-                    Text("Verilen kilo başına \(Money.format(total / abs(change)))")
-                        .serumText(14)
-                        .foregroundStyle(Theme.muted)
-                        .padding(.top, 2)
                 }
 
                 if let remaining {
@@ -126,19 +123,31 @@ struct CostView: View {
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
                         .accessibilityLabel("Ödenen tutar")
                         .accessibilityIdentifier("priceField")
-                    Stepper("Kalem sayısı \(vialCount)", value: $vialCount, in: 1...12)
+                    if isInjection {
+                        // Turkiye'de Mounjaro flakon, Ozempic kalem: birimi kullanici secer.
+                        Picker("Birim", selection: $unit) {
+                            Text("Kalem").tag(StockUnit.pen)
+                            Text("Flakon").tag(StockUnit.vial)
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("stockUnitPicker")
+                    }
+                    Stepper(unit == StockUnit.vial ? String(localized: "Flakon sayısı \(vialCount)") : String(localized: "Kalem sayısı \(vialCount)"), value: $vialCount, in: 1...60)
                         .serumText(14, weight: .semibold)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 56)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-                    Stepper("Kalemde \(dosesPerPen) doz", value: $dosesPerPen, in: 1...12)
-                        .serumText(14, weight: .semibold)
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 56)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                    if unit == StockUnit.pen {
+                        Stepper("Kalemde \(dosesPerPen) doz", value: $dosesPerPen, in: 1...12)
+                            .serumText(14, weight: .semibold)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 56)
+                            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
+                    }
                     Button("Kutuyu kaydet") {
                         guard let price = parsedPrice else { return }
-                        context.insert(SupplyBox(doseText: medication.doseText, vialCount: vialCount, pricePaid: price, dosesPerPen: dosesPerPen, medicationName: medication.name))
+                        let perUnit = unit == StockUnit.pen ? dosesPerPen : 1
+                        context.insert(SupplyBox(doseText: medication.doseText, vialCount: vialCount, pricePaid: price, dosesPerPen: perUnit, medicationName: medication.name))
                         if context.saveReporting() {
                             priceText = ""
                             Reminders.sync(context: context)
@@ -174,6 +183,19 @@ struct CostView: View {
         .background(Theme.ground.ignoresSafeArea())
         .foregroundStyle(Theme.ink)
         .presentationDragIndicator(.visible)
+        .onAppear {
+            unit = StockUnit.current(for: medication.name)
+            let start = StockUnit.boxDefaults(unit)
+            vialCount = start.count
+            dosesPerPen = start.dosesPerUnit
+        }
+        .onChange(of: unit) { _, newUnit in
+            StockUnit.set(newUnit, for: medication.name)
+            let start = StockUnit.boxDefaults(newUnit)
+            vialCount = start.count
+            dosesPerPen = start.dosesPerUnit
+            Reminders.sync(context: context)
+        }
         .task {
             reminderStatus = await Reminders.status()
             nextReminder = await Reminders.nextScheduled()
