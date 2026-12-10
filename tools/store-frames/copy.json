@@ -1,0 +1,78 @@
+{
+ "tr": [
+  [
+   "08-home-rich",
+   "GLP-1 TAKİBİ",
+   "Zayıflama iğneni <em>takip et.</em>",
+   "Doz günü, tahmini seviye ve kilo tek ekranda."
+  ],
+  [
+   "01-dose-day",
+   "HATIRLATMA",
+   "Doz gününü <em>kaçırma.</em>",
+   "Bildirim gelir, çekirdeğe bir saniye bas, kaydedilir."
+  ],
+  [
+   "09-journey",
+   "İLERLEME",
+   "Kilo değişimini <em>gör.</em>",
+   "Her doz basamağında ne değiştiği tek bakışta."
+  ],
+  [
+   "03-dossier",
+   "DOKTOR DOSYASI",
+   "Doktoruna <em>götür.</em>",
+   "Doz basamakları ve kilo değişimi tek sayfalık PDF’te."
+  ],
+  [
+   "04-phase",
+   "EVRE",
+   "Platoyu <em>tanı.</em>",
+   "Kilo duraksadığında Serum evreyi gösterir. Doz kararı doktorunla."
+  ],
+  [
+   "07-onboarding",
+   "GİZLİLİK",
+   "Hesap yok. <em>Telefonunda kalır.</em>",
+   "Kalem ya da flakon, ilacını seç ve başla. Serum doz önermez."
+  ]
+ ],
+ "en": [
+  [
+   "08-home-rich",
+   "GLP-1 TRACKER",
+   "Track your weight loss <em>shot.</em>",
+   "Dose day, estimated level and weight on one screen."
+  ],
+  [
+   "01-dose-day",
+   "REMINDERS",
+   "Don’t miss your <em>dose day.</em>",
+   "A reminder arrives, hold the core for a second, done."
+  ],
+  [
+   "09-journey",
+   "PROGRESS",
+   "See your weight <em>change.</em>",
+   "What changed at each dose step, at a glance."
+  ],
+  [
+   "03-dossier",
+   "DOCTOR SUMMARY",
+   "Take it to your <em>doctor.</em>",
+   "Dose steps and weight change on a one-page PDF."
+  ],
+  [
+   "04-phase",
+   "PHASE",
+   "Spot the <em>plateau.</em>",
+   "When weight stalls, Serum shows the phase. Dose decisions stay with your doctor."
+  ],
+  [
+   "07-onboarding",
+   "PRIVACY",
+   "No account. <em>Stays on your phone.</em>",
+   "Pen or vial, pick your medicine and start. Serum does not recommend doses."
+  ]
+ ]
+}
