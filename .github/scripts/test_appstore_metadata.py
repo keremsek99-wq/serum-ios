@@ -10,6 +10,7 @@ assert m.check(good) == [], m.check(good)
 
 bad = dict(good)
 bad["name-en"] = "x" * 31
+bad["subtitle-en"] = "Dose, weight & pen stock"
 bad["keywords-en"] = "ozempic,pen,shot,shot"
 bad["iap-monthly-desc-en"] = "y" * 56
 bad["description-en"] = "Serum recommends a dose for you."
