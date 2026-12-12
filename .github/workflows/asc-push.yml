@@ -18,6 +18,14 @@ on:
         description: "Set the app's primary language (e.g. en-US); empty keeps it"
         required: false
         default: ""
+      experiment:
+        description: "Fill a product page optimization test with this name (uses screenshots_dir); empty = the version"
+        required: false
+        default: ""
+      screenshots_dir:
+        description: "Frames folder"
+        required: false
+        default: "store/screenshots"
       dry_run:
         description: "Only print what would change"
         type: boolean
@@ -45,7 +53,8 @@ jobs:
           ASC_APP_ID: "6840014077"
         run: |
           args="--version ${{ inputs.version }}"
-          if [ "${{ inputs.screenshots }}" = "true" ]; then args="$args --screenshots store/screenshots"; fi
+          if [ "${{ inputs.screenshots }}" = "true" ]; then args="$args --screenshots ${{ inputs.screenshots_dir }}"; fi
           if [ -n "${{ inputs.primary_locale }}" ]; then args="$args --primary-locale ${{ inputs.primary_locale }}"; fi
+          if [ -n "${{ inputs.experiment }}" ]; then args="$args --experiment '${{ inputs.experiment }}'"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi
-          python3 .github/scripts/asc_push.py $args
+          eval python3 .github/scripts/asc_push.py $args
