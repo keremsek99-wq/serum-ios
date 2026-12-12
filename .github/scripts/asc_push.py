@@ -47,7 +47,10 @@ def token():
 
 
 def call(method, path, body=None):
-    url = path if path.startswith("http") else API + path
+    if path.startswith("/v2/"):
+        url = API[:-3] + path
+    else:
+        url = path if path.startswith("http") else API + path
     if DRY and method != "GET":
         print(f"  [dry-run] {method} {path} {json.dumps(body, ensure_ascii=False)[:300] if body else ''}")
         return {"data": {"id": "dry", "attributes": {}}}
@@ -128,13 +131,15 @@ def push_text(app, version, f):
     return ids
 
 
-def push_shots(ids, root):
+def push_shots(ids, root, parent="appStoreVersionLocalization"):
+    """ids: locale -> id of a version localization or an experiment treatment localization."""
+    plural = parent + "s"
     for loc, lid in ids.items():
         if lid == "dry":
             print(f"  {loc}: new localization, screenshots planned after creation")
             continue
         lang = "tr" if loc == "tr" else "en"
-        sets = {s["attributes"]["screenshotDisplayType"]: s for s in get_all(f"/appStoreVersionLocalizations/{lid}/appScreenshotSets")}
+        sets = {s["attributes"]["screenshotDisplayType"]: s for s in get_all(f"/{plural}/{lid}/appScreenshotSets")}
         for size, display in DISPLAY.items():
             files = sorted(pathlib.Path(root, lang, size).glob("*.jpg"))
             if not files:
@@ -147,7 +152,7 @@ def push_shots(ids, root):
             else:
                 sid = call("POST", "/appScreenshotSets", {"data": {"type": "appScreenshotSets",
                            "attributes": {"screenshotDisplayType": display},
-                           "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": lid}}}}})["data"]["id"]
+                           "relationships": {parent: {"data": {"type": plural, "id": lid}}}}})["data"]["id"]
             print(f"  {loc} {display}: {len(files)} frames")
             for p in files:
                 blob = p.read_bytes()
@@ -165,6 +170,38 @@ def push_shots(ids, root):
                      "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(blob).hexdigest()}}})
 
 
+def push_experiment(app, name, root, traffic):
+    """Product page optimization test: one treatment with the frames in root. Not submitted."""
+    exps = [e for e in get_all(f"/apps/{app}/appStoreVersionExperimentsV2") if e["attributes"].get("name") == name]
+    if exps:
+        eid = exps[0]["id"]
+        print(f"Experiment '{name}' {eid} ({exps[0]['attributes'].get('state')})")
+    else:
+        print(f"Experiment '{name}': create, {traffic}% to the treatment")
+        eid = call("POST", "/v2/appStoreVersionExperiments", {"data": {"type": "appStoreVersionExperiments",
+                   "attributes": {"name": name, "trafficProportion": traffic},
+                   "relationships": {"app": {"data": {"type": "apps", "id": app}}}}})["data"]["id"]
+    treatments = get_all(f"/v2/appStoreVersionExperiments/{eid}/appStoreVersionExperimentTreatments") if eid != "dry" else []
+    if treatments:
+        tid = treatments[0]["id"]
+    else:
+        tid = call("POST", "/appStoreVersionExperimentTreatments", {"data": {"type": "appStoreVersionExperimentTreatments",
+                   "attributes": {"name": "Panorama"},
+                   "relationships": {"appStoreVersionExperimentV2": {"data": {"type": "appStoreVersionExperiments", "id": eid}}}}})["data"]["id"]
+    rows = {r["attributes"]["locale"]: r for r in get_all(f"/appStoreVersionExperimentTreatments/{tid}/appStoreVersionExperimentTreatmentLocalizations")} if tid != "dry" else {}
+    ids = {}
+    for loc in LOCALES.values():
+        if loc in rows:
+            ids[loc] = rows[loc]["id"]
+            continue
+        print(f"  treatment {loc}: create")
+        ids[loc] = call("POST", "/appStoreVersionExperimentTreatmentLocalizations", {"data": {
+            "type": "appStoreVersionExperimentTreatmentLocalizations", "attributes": {"locale": loc},
+            "relationships": {"appStoreVersionExperimentTreatment": {"data": {"type": "appStoreVersionExperimentTreatments", "id": tid}}}}})["data"]["id"]
+    push_shots(ids, root, parent="appStoreVersionExperimentTreatmentLocalization")
+    print("Experiment ready. Submit it for review in App Store Connect (Product Page Optimization).")
+
+
 def main():
     global DRY
     ap = argparse.ArgumentParser()
@@ -173,6 +210,8 @@ def main():
     ap.add_argument("--screenshots", default="")
     ap.add_argument("--primary-locale", default="")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--experiment", default="", help="name of a product page optimization test to fill instead of the version")
+    ap.add_argument("--traffic", type=int, default=50)
     a = ap.parse_args()
     DRY = a.dry_run
     f = meta.fields(pathlib.Path(a.file).read_text(encoding="utf-8"))
@@ -180,6 +219,10 @@ def main():
     if problems:
         sys.exit("APPSTORE.md has problems:\n" + "\n".join(problems))
     app = os.environ["ASC_APP_ID"]
+    if a.experiment:
+        push_experiment(app, a.experiment, a.screenshots, a.traffic)
+        print("done")
+        return
     ids = push_text(app, a.version, f)
     if a.primary_locale:
         print(f"Primary language -> {a.primary_locale}")
