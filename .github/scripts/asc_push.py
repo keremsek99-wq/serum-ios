@@ -170,7 +170,7 @@ def push_shots(ids, root, parent="appStoreVersionLocalization"):
                      "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(blob).hexdigest()}}})
 
 
-def push_experiment(app, name, root, traffic):
+def push_experiment(app, name, root, traffic, submit=False):
     """Product page optimization test: one treatment with the frames in root. Not submitted."""
     exps = [e for e in get_all(f"/apps/{app}/appStoreVersionExperimentsV2") if e["attributes"].get("name") == name]
     if exps:
@@ -198,8 +198,19 @@ def push_experiment(app, name, root, traffic):
         ids[loc] = call("POST", "/appStoreVersionExperimentTreatmentLocalizations", {"data": {
             "type": "appStoreVersionExperimentTreatmentLocalizations", "attributes": {"locale": loc},
             "relationships": {"appStoreVersionExperimentTreatment": {"data": {"type": "appStoreVersionExperimentTreatments", "id": tid}}}}})["data"]["id"]
-    push_shots(ids, root, parent="appStoreVersionExperimentTreatmentLocalization")
-    print("Experiment ready. Submit it for review in App Store Connect (Product Page Optimization).")
+    if root:
+        push_shots(ids, root, parent="appStoreVersionExperimentTreatmentLocalization")
+    if not submit:
+        print("Experiment ready. Run again with --submit to send it to App Review.")
+        return
+    print("Submitting the experiment for review")
+    sub = call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+               "relationships": {"app": {"data": {"type": "apps", "id": app}}}}})["data"]["id"]
+    call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+         "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub}},
+         "appStoreVersionExperimentV2": {"data": {"type": "appStoreVersionExperiments", "id": eid}}}}})
+    call("PATCH", f"/reviewSubmissions/{sub}", {"data": {"type": "reviewSubmissions", "id": sub, "attributes": {"submitted": True}}})
+    print(f"  review submission {sub}: submitted. After approval, start the test in App Store Connect.")
 
 
 def main():
@@ -212,6 +223,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--experiment", default="", help="name of a product page optimization test to fill instead of the version")
     ap.add_argument("--traffic", type=int, default=50)
+    ap.add_argument("--submit", action="store_true", help="send the experiment to App Review")
     a = ap.parse_args()
     DRY = a.dry_run
     f = meta.fields(pathlib.Path(a.file).read_text(encoding="utf-8"))
@@ -220,7 +232,7 @@ def main():
         sys.exit("APPSTORE.md has problems:\n" + "\n".join(problems))
     app = os.environ["ASC_APP_ID"]
     if a.experiment:
-        push_experiment(app, a.experiment, a.screenshots, a.traffic)
+        push_experiment(app, a.experiment, a.screenshots, a.traffic, a.submit)
         print("done")
         return
     ids = push_text(app, a.version, f)
