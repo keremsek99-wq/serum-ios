@@ -26,6 +26,10 @@ on:
         description: "Frames folder"
         required: false
         default: "store/screenshots"
+      submit_experiment:
+        description: "Send the experiment to App Review"
+        type: boolean
+        default: false
       dry_run:
         description: "Only print what would change"
         type: boolean
@@ -56,5 +60,6 @@ jobs:
           if [ "${{ inputs.screenshots }}" = "true" ]; then args="$args --screenshots ${{ inputs.screenshots_dir }}"; fi
           if [ -n "${{ inputs.primary_locale }}" ]; then args="$args --primary-locale ${{ inputs.primary_locale }}"; fi
           if [ -n "${{ inputs.experiment }}" ]; then args="$args --experiment '${{ inputs.experiment }}'"; fi
+          if [ "${{ inputs.submit_experiment }}" = "true" ]; then args="$args --submit"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi
           eval python3 .github/scripts/asc_push.py $args
