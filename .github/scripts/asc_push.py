@@ -179,7 +179,7 @@ def push_experiment(app, name, root, traffic):
     else:
         print(f"Experiment '{name}': create, {traffic}% to the treatment")
         eid = call("POST", "/v2/appStoreVersionExperiments", {"data": {"type": "appStoreVersionExperiments",
-                   "attributes": {"name": name, "trafficProportion": traffic},
+                   "attributes": {"name": name, "trafficProportion": traffic, "platform": "IOS"},
                    "relationships": {"app": {"data": {"type": "apps", "id": app}}}}})["data"]["id"]
     treatments = get_all(f"/v2/appStoreVersionExperiments/{eid}/appStoreVersionExperimentTreatments") if eid != "dry" else []
     if treatments:
