@@ -206,13 +206,13 @@ Serum+ Lifetime
 One payment, no subscription: Serum+ unlocked for good.
 @@
 
-| Product id | App Store Connect id | Kind | Period | Turkey price |
-| --- | --- | --- | --- | --- |
-| serum.plus.monthly | 6840552151 | Auto-renewable | 1 month | ₺89.99 |
-| serum.plus.yearly | 6840552165 | Auto-renewable | 1 year | ₺599.99 |
-| serum.plus.lifetime | 6840551955 | Non-consumable | none | ₺1,299.99 |
+| Product id | App Store Connect id | Kind | Period | Turkey price | US price (from 23.12.2026) |
+| --- | --- | --- | --- | --- | --- |
+| serum.plus.monthly | 6840552151 | Auto-renewable | 1 month | ₺89.99 | $4.99 (was $1.99) |
+| serum.plus.yearly | 6840552165 | Auto-renewable | 1 year | ₺599.99 | $29.99 (was $9.99) |
+| serum.plus.lifetime | 6840551955 | Non-consumable | none | ₺1,299.99 | $59.99 (was $19.99) |
 
-Other territories use Apple’s equalized prices; all three are available in 175 territories. Introductory offer: 1-week free trial on Serum+ Yearly in 175 territories since 29 November 2026 (none on Monthly or Lifetime). Family Sharing off. Each product has a review screenshot (the English 6.9" paywall) and the review note below.
+Pricing rule: Turkey keeps its own TRY prices. The other 174 territories follow the US price (subscriptions: Apple-equalized; lifetime: set from $59.99 on 23.12.2026 as a manual price, so Apple no longer adjusts it for exchange rates). Existing subscribers keep the price they pay (price preserved). Reference: US GLP-1 trackers sit at $24.99–59.99 a year, leaders at $39.99 (December 2026); revisit $39.99 once Serum has 10+ ratings. All three are available in 175 territories. Introductory offer: 1-week free trial on Serum+ Yearly in 175 territories since 29 November 2026 (none on Monthly or Lifetime). Family Sharing off. Each product has a review screenshot (the English 6.9" paywall) and the review note below.
 
 ## App Privacy questionnaire
 
